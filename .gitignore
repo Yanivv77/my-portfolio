@@ -23,6 +23,8 @@
 
 # next.js
 /.next/
+# throwaway build dir used by the TODO-guard test
+/.next-todo-check/
 /out/
 
 # production
@@ -77,3 +79,13 @@ __pycache__/
 .claude/skills/redesign-existing-projects
 .claude/skills/stitch-design-taste
 .claude/skills/emil-design-eng
+
+# local audit captures, source media masters and archives (not shipped)
+/screenshots/
+/media-src/
+/portfolio.pdf
+/kleos-hd.webm
+/my-portfolio-main-old.zip
+
+# Windows download metadata
+*Zone.Identifier

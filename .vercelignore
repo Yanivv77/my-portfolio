@@ -1,0 +1,15 @@
+# Dev-only folders - not needed for the deployed site
+.claude
+.agents
+.planning
+.github
+tests
+test-results
+playwright.config.ts
+BRIEF.md
+# video/image masters (encoded copies live in public/media)
+media-src
+screenshots
+AUDIT.md
+PLAN.md
+MISSING_CONTENT.md
