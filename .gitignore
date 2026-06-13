@@ -41,3 +41,31 @@ yarn-error.log*
 next-env.d.ts
 
 .planning
+
+# agent skills (installed via skills CLI; project-local, not committed)
+.agents/
+skills-lock.json
+
+# local Claude settings + python artifacts (auto-committed by installer)
+.claude/settings.local.json
+__pycache__/
+*.pyc
+
+# redundant per-harness skill copies (we use Claude Code)
+.github/skills/
+
+# taste-skill symlinks into .agents/ (would dangle if committed)
+.claude/skills/brandkit
+.claude/skills/design-taste-frontend
+.claude/skills/design-taste-frontend-v1
+.claude/skills/full-output-enforcement
+.claude/skills/gpt-taste
+.claude/skills/high-end-visual-design
+.claude/skills/image-to-code
+.claude/skills/imagegen-frontend-mobile
+.claude/skills/imagegen-frontend-web
+.claude/skills/industrial-brutalist-ui
+.claude/skills/minimalist-ui
+.claude/skills/redesign-existing-projects
+.claude/skills/stitch-design-taste
+.claude/skills/emil-design-eng
