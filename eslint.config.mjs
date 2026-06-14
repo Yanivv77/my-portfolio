@@ -15,6 +15,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Installed tooling / non-source (gitignored), not part of the app:
+    ".claude/**",
+    ".agents/**",
+    ".planning/**",
+    ".github/**",
+    // E2E specs are type-checked & run by Playwright, not the app toolchain.
+    "tests/**",
   ]),
 ]);
 

@@ -13,6 +13,14 @@
 # testing
 /coverage
 
+# local Playwright suite — kept local, run against the prod build (not committed)
+/tests/
+/test-results/
+/playwright.config.ts
+
+# legacy unused hero plates (superseded by the video hero)
+/public/hero/
+
 # next.js
 /.next/
 /out/
