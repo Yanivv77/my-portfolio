@@ -1,26 +1,1150 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   YANIV — design tokens
+   Dawn: a soft plum world at first light. Three gentle accents (lavender,
+   blush, amber) spread quietly across the page; the colour crescendo is the
+   liquid-light hero loop. Peaceful, not stark.
+   ========================================================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* — Dawn: soft plum, first light. Not black; colour carried gently. — */
+  --bg: #1c1924; /* deep soft plum */
+  --bg-2: #2a2030; /* warmer plum (gradient end) */
+  --bg-deep: #16131c;
+  --surface: #272233;
+  --surface-2: #322a3e;
+
+  /* — Ink (soft, warm-neutral) — */
+  --ink: #efeaf0; /* primary — ~13:1 on bg */
+  --ink-soft: #c6bdd0; /* body/secondary — ~8:1 */
+  --ink-mute: #a99eb8; /* metadata/captions — ~5.4:1 */
+
+  /* — Three gentle accents (dawn). Used softly, spread for colour. — */
+  --lavender: #b3a6e0;
+  --blush: #e7a6b8;
+  --amber: #e8c08a;
+  --accent: #b3a6e0; /* lavender — primary (focus, links) */
+  --accent-bright: #c6bbef; /* small text / focus — higher contrast */
+  --accent-dim: #8f82c0;
+  --accent-2: #e7a6b8; /* blush */
+  --accent-3: #e8c08a; /* amber */
+
+  /* — Hairlines (warm light-on-plum, alpha) — */
+  --hairline: rgba(239, 234, 240, 0.1);
+  --hairline-strong: rgba(239, 234, 240, 0.2);
+
+  /* — Fluid type scale (≥1.25 ratio) — */
+  --step--1: clamp(0.75rem, 0.72rem + 0.15vw, 0.84rem);
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.6rem);
+  --step-2: clamp(1.6rem, 1.4rem + 1vw, 2.4rem);
+  --step-3: clamp(2.1rem, 1.7rem + 2vw, 3.6rem);
+  --step-4: clamp(2.8rem, 2rem + 4vw, 5.6rem);
+
+  /* — Motion — */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.2s;
+  --dur: 0.45s;
+  --dur-slow: 0.9s;
+  --dur-intro: 1.2s;
+
+  /* — Semantic z-index scale (no magic numbers) — */
+  --z-base: 0;
+  --z-raised: 1;
+  --z-grain: 2;
+  --z-nav: 50;
+  --z-skip: 70;
+  --z-cursor: 90;
+
+  --measure: 62ch;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-dim: var(--accent-dim);
+  --color-lavender: var(--lavender);
+  --color-blush: var(--blush);
+  --color-amber: var(--amber);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-archivo);
+  --font-mono: var(--font-spline-mono);
+
+  --text-step--1: var(--step--1);
+  --text-step-0: var(--step-0);
+  --text-step-1: var(--step-1);
+  --text-step-2: var(--step-2);
+  --text-step-3: var(--step-3);
+  --text-step-4: var(--step-4);
+
+  --ease-out: var(--ease-out);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ============================================================================
+   Base
+   ========================================================================== */
+
+* {
+  min-width: 0;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--bg);
+  /* Native smooth scroll is the reduced-motion-safe default; Lenis takes over
+     for full-motion users and is removed entirely under reduced motion. */
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* dawn: a soft plum wash with gentle accent light gathered down the page */
+  background:
+    radial-gradient(
+      1200px 820px at 88% 3%,
+      rgba(231, 166, 184, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      1050px 800px at 0% 24%,
+      rgba(179, 166, 224, 0.13),
+      transparent 58%
+    ),
+    radial-gradient(
+      1100px 820px at 94% 54%,
+      rgba(232, 192, 138, 0.1),
+      transparent 58%
+    ),
+    radial-gradient(
+      1050px 880px at 6% 78%,
+      rgba(179, 166, 224, 0.11),
+      transparent 58%
+    ),
+    radial-gradient(
+      1150px 900px at 72% 99%,
+      rgba(231, 166, 184, 0.1),
+      transparent 60%
+    ),
+    linear-gradient(178deg, #1c1924 0%, #211a28 50%, #2a2030 100%);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent);
+  color: oklch(0.99 0 0);
+}
+
+:is(h1, h2, h3) {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ============================================================================
+   Focus — one designed, visible state on every interactive element.
+   A crisp lavender ring offset from the element so it reads on any surface.
+   ========================================================================== */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Custom cursor active → hide native cursor on interactive elements (set by JS
+   adding `cursor-hidden` to <html>); reduced motion / touch keep the native. */
+html.cursor-hidden,
+html.cursor-hidden a,
+html.cursor-hidden button {
+  cursor: none;
+}
+
+/* ============================================================================
+   Reveal system — content is VISIBLE by default. The hidden start state only
+   exists once JS confirms full motion (html.reveal-ready). No JS / reduced
+   motion / headless render → nothing is ever gated behind a class. Never ships
+   a blank section.
+   ========================================================================== */
+
+.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  /* a soft-focus reveal that echoes the liquid hero — content drifts up and
+     comes into focus rather than just sliding */
+  filter: blur(7px);
+  transition:
+    opacity 1s var(--ease-out-quint),
+    transform 1s var(--ease-out-quint),
+    filter 1s var(--ease-out-quint);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform, filter;
+}
+
+.reveal-ready .reveal[data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* Reduced-motion users still get a reveal — but a plain fade, no transform. */
+.reveal-fade .reveal {
+  opacity: 0;
+  transition: opacity var(--dur) linear;
+}
+.reveal-fade .reveal[data-revealed="true"] {
+  opacity: 1;
+}
+
+/* ============================================================================
+   Grain — a single fixed overlay; texture without weight.
+   ========================================================================== */
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================================
+   Utilities
+   ========================================================================== */
+
+.mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-feature-settings: "tnum" 1;
+}
+
+.measure {
+  max-width: var(--measure);
+}
+
+.hairline {
+  border-color: var(--hairline);
+}
+
+/* Link with an underline that draws in on hover/focus — a quiet seam detail. */
+.link-underline {
+  position: relative;
+  display: inline-block;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur) var(--ease-out);
+}
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ============================================================================
+   The signature — kinetic wordmark
+   ========================================================================== */
+
+.kinetic-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.kinetic-name {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 0.9;
+  padding-block: 0.03em;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  /* no-JS / pre-fit fallback size; JS fits it to the viewport */
+  font-size: clamp(3.5rem, 16vw, 13rem);
+  font-variation-settings:
+    "wght" var(--wght, 660),
+    "wdth" var(--wdth, 125);
+  text-shadow:
+    0 2px 50px rgba(18, 15, 24, 0.55),
+    0 1px 14px rgba(18, 15, 24, 0.5);
+}
+
+/* Hide-until-JS purely in CSS: only when scripting is on does the name start
+   hidden and fade in. No JS → it's simply visible. No hydration coupling. */
+@media (scripting: enabled) {
+  .kinetic-name {
+    opacity: 0;
+    animation: kn-rise var(--dur-intro) var(--ease-out) 0.06s forwards;
+  }
+}
+
+@keyframes kn-rise {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   Lenis (smooth scroll) — recommended baseline so it never blocks scroll.
+   ========================================================================== */
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ============================================================================
+   Shell, sections, shared heading system
+   ========================================================================== */
+
+.shell {
+  width: 100%;
+  max-width: 92rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5.5rem);
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(5rem, 13vh, 11rem);
+}
+
+:where(section[id], main[id]) {
+  scroll-margin-top: 5.5rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
+.section-title {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-variation-settings:
+    "wght" 660,
+    "wdth" 112;
+  font-size: var(--step-3);
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  color: var(--ink);
+}
+
+.section-meta {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  letter-spacing: 0.02em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================================
+   Skip link
+   ========================================================================== */
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: var(--z-skip);
+  padding: 0.6rem 1rem;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  font-size: var(--step--1);
+  transform: translateY(-160%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ============================================================================
+   Nav
+   ========================================================================== */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--z-nav);
+  border-bottom: 1px solid transparent;
+  transition:
+    background var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out),
+    backdrop-filter var(--dur) var(--ease-out);
+}
+.nav.is-scrolled {
+  background: oklch(0.1 0 0 / 0.7);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border-bottom-color: var(--hairline);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: clamp(3.75rem, 8vh, 4.75rem);
+}
+.nav-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-variation-settings: "wght" 620;
+  font-size: var(--step-0);
+  color: var(--ink);
+}
+.nav-brand-role {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  letter-spacing: 0.02em;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.9rem, 2.5vw, 2.2rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-link {
+  font-size: var(--step--1);
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.nav-link:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 30rem) {
+  .nav-brand-role {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   Hero
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--bg-deep);
+}
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-base);
+}
+.hero-media-img,
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* nudge the ink to the right, leaving more dark plum under the wordmark */
+  object-position: 30% 50%;
+}
+.hero-video {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+}
+.hero-video.is-ready {
+  opacity: 1;
+}
+/* soft asymmetric scrim — gentle legibility on the left/bottom where the type
+   sits, fading off so the liquid colour still reads. Not an all-edge vignette. */
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  pointer-events: none;
+  background:
+    linear-gradient(
+      96deg,
+      rgba(20, 17, 26, 0.8) 0%,
+      rgba(20, 17, 26, 0.36) 32%,
+      rgba(20, 17, 26, 0) 64%
+    ),
+    linear-gradient(0deg, rgba(20, 17, 26, 0.55) 0%, rgba(20, 17, 26, 0) 30%);
+}
+/* portrait crops the loop tighter, so colour sits behind more text — lift the
+   top and bottom scrim a touch for legibility without dimming the whole frame */
+@media (max-width: 640px) {
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(20, 17, 26, 0.5) 0%,
+      rgba(20, 17, 26, 0.12) 30%,
+      rgba(20, 17, 26, 0.18) 60%,
+      rgba(20, 17, 26, 0.62) 100%
+    );
+  }
+}
+.hero-grid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  padding-block: clamp(6rem, 14vh, 9rem) clamp(2.25rem, 6vh, 4rem);
+  text-shadow: 0 1px 16px rgba(18, 15, 24, 0.5);
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem clamp(1.25rem, 4vw, 3rem);
+  align-items: center;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+}
+.meta-key {
+  color: var(--ink-mute);
+  margin-right: 0.5rem;
+}
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
+  animation: pulse 2.6s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* name + supporting line, grouped so the thesis sits left-aligned just under
+   the wordmark (moved up from the old bottom-right corner) */
+.hero-lead {
+  display: flex;
+  flex-direction: column;
+}
+.hero-thesis {
+  margin-top: clamp(1.25rem, 3vw, 2.25rem);
+  max-width: 46ch;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.hero-thesis em {
+  font-style: normal;
+  color: var(--ink);
+  font-variation-settings: "wght" 620;
+}
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.scroll-cue-line {
+  width: clamp(2rem, 6vw, 4rem);
+  height: 1px;
+  background: var(--ink-mute);
+  transform-origin: left;
+  animation: cue 3s var(--ease-out) infinite;
+}
+@keyframes cue {
+  0%,
+  100% {
+    transform: scaleX(0.4);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* ============================================================================
+   Manifesto
+   ========================================================================== */
+
+.manifesto {
+  padding-block: clamp(7rem, 18vh, 14rem);
+}
+.manifesto-index {
+  font-size: var(--step--1);
+  color: var(--amber);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+.manifesto-line {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-variation-settings:
+    "wght" 480,
+    "wdth" 100;
+  font-size: var(--step-2);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  max-width: 30ch;
+  color: var(--ink);
+  text-wrap: balance;
+}
+@media (min-width: 48rem) {
+  .manifesto-line {
+    max-width: 26ch;
+    font-size: clamp(1.8rem, 3.2vw, 3rem);
+  }
+}
+
+/* ============================================================================
+   Selected work
+   ========================================================================== */
+
+.work-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.project {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: clamp(1rem, 3vw, 2.5rem) clamp(1.25rem, 4vw, 3.5rem);
+  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+  border-top: 1px solid var(--hairline);
+  align-items: start;
+  transition: opacity var(--dur) var(--ease-out);
+}
+.project-index {
+  grid-column: 1;
+  font-size: var(--step-0);
+  color: var(--ink-mute);
+  padding-top: 0.4em;
+  transition: color var(--dur) var(--ease-out);
+}
+.project-body {
+  grid-column: 2;
+}
+.project-aside {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  flex-wrap: wrap;
+  margin-top: 1.75rem;
+}
+.project-domain {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+.project-name {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-variation-settings:
+    "wght" 660,
+    "wdth" 118;
+  font-size: clamp(2.4rem, 7vw, 5rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.project-thesis {
+  margin-top: 1.1rem;
+  font-size: var(--step-1);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+.project-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.project-stack li {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--hairline);
+  border-radius: 100px;
+}
+.project-sig {
+  width: clamp(74px, 11vw, 124px);
+  flex-shrink: 0;
+}
+.project-credit {
+  display: inline-flex;
+  gap: 0.5rem;
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+}
+
+/* desktop: split body / aside into an asymmetric two-column field */
+@media (min-width: 56rem) {
+  .project {
+    grid-template-columns: 3rem minmax(0, 1.05fr) minmax(13rem, 0.95fr);
+    align-items: start;
+  }
+  .project-aside {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: 0.4em;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 1.5rem;
+  }
+}
+
+/* hover/focus seam: the index lights, the mark stirs */
+.project:hover .project-index {
+  color: var(--accent-bright);
+}
+.psig {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--ink-mute);
+  transition:
+    transform var(--dur-slow) var(--ease-out),
+    color var(--dur) var(--ease-out);
+}
+.psig-stroke {
+  stroke: currentColor;
+}
+.psig-fill {
+  fill: currentColor;
+  opacity: 0.55;
+}
+.psig-accent {
+  stroke: var(--accent);
+}
+.psig-accent-fill {
+  fill: var(--accent-bright);
+}
+.project:hover .psig {
+  transform: scale(1.06) rotate(-1.5deg);
+  color: var(--ink-soft);
+}
+
+/* ============================================================================
+   Metric (count-up seam)
+   ========================================================================== */
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.metric-figure {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.12em;
+  font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+  font-variation-settings: "wght" 480;
+  line-height: 1;
+  color: var(--ink);
+}
+.metric-unit {
+  font-size: 0.46em;
+  color: var(--ink-mute);
+}
+.metric-label {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+}
+@media (min-width: 56rem) {
+  .metric {
+    align-items: flex-end;
+  }
+}
+
+/* ============================================================================
+   Approach
+   ========================================================================== */
+
+.approach-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+.approach-copy p {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.approach-copy em {
+  font-style: normal;
+  color: var(--ink);
+}
+.principles {
+  list-style: none;
+  margin: clamp(2rem, 4vw, 3rem) 0 0;
+  padding: 0;
+}
+.principles li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem 0;
+  border-top: 1px solid var(--hairline);
+  font-size: var(--step-0);
+  color: var(--ink-soft);
+}
+.principles-n {
+  flex-shrink: 0;
+  color: var(--lavender);
+}
+.principles li:nth-child(2) .principles-n {
+  color: var(--blush);
+}
+.principles li:nth-child(3) .principles-n {
+  color: var(--amber);
+}
+@media (min-width: 60rem) {
+  .approach-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .section-title {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+/* ============================================================================
+   Contact + colophon
+   ========================================================================== */
+
+.contact-line {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-variation-settings:
+    "wght" 640,
+    "wdth" 108;
+  font-size: clamp(2.4rem, 7vw, 5.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+  color: var(--ink);
+}
+.contact-action {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+.magnetic {
+  display: inline-block;
+  transform: translate(var(--mx, 0), var(--my, 0));
+  transition: transform 0.3s var(--ease-out);
+}
+.magnetic-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cta {
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  font-variation-settings: "wght" 520;
+  color: var(--ink);
+  padding: 0.4rem 0.2rem;
+}
+.cta-arrow {
+  width: 0.9em;
+  height: 0.9em;
+  stroke: var(--accent-bright);
+  stroke-width: 1.7;
+  transition: transform var(--dur) var(--ease-out);
+}
+.cta:hover .cta-arrow,
+.cta:focus-visible .cta-arrow {
+  transform: translateX(7px);
+}
+.colophon {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  max-width: 60ch;
+  font-size: var(--step--1);
+  line-height: 1.7;
+  color: var(--ink-mute);
+}
+
+/* ============================================================================
+   Footer
+   ========================================================================== */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  padding-block: 2.5rem;
+  margin-top: clamp(2rem, 6vw, 5rem);
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-mute);
+  font-size: var(--step--1);
+}
+.footer-mid {
+  color: var(--ink-mute);
+}
+.footer-top {
+  color: var(--ink-soft);
+}
+
+/* ============================================================================
+   Custom cursor
+   ========================================================================== */
+
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--x, -100px), var(--y, -100px), 0)
+    translate(-50%, -50%);
+  will-change: transform;
+}
+.cursor-ring {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--accent-bright);
+  transition:
+    opacity 0.3s var(--ease-out),
+    width 0.25s var(--ease-out),
+    height 0.25s var(--ease-out),
+    background 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out);
+}
+.cursor-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--ink);
+  transition: opacity 0.3s var(--ease-out);
+}
+html.cursor-on .cursor-ring,
+html.cursor-on .cursor-dot {
+  opacity: 1;
+}
+.cursor-ring.is-active {
+  width: 58px;
+  height: 58px;
+  border-color: var(--accent);
+  background: oklch(0.605 0.176 356 / 0.08);
+}
+.cursor-ring.is-down {
+  width: 22px;
+  height: 22px;
+}
+
+/* ============================================================================
+   State surfaces — loading, 404, error. Same world, designed not defaulted.
+   ========================================================================== */
+
+.state {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.4rem;
+  padding-block: clamp(6rem, 16vh, 10rem);
+}
+.state-meta {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.state-code {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-variation-settings:
+    "wght" 660,
+    "wdth" 120;
+  font-size: clamp(4.5rem, 19vw, 14rem);
+  line-height: 0.86;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.state-code em {
+  font-style: normal;
+  color: var(--accent);
+}
+.state-line {
+  font-size: var(--step-1);
+  color: var(--ink-soft);
+  max-width: 46ch;
+  line-height: 1.45;
+}
+.state-actions {
+  display: flex;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+.state-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.3rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 100px;
+  font-size: var(--step-0);
+  color: var(--ink);
+  transition:
+    border-color var(--dur) var(--ease-out),
+    background var(--dur) var(--ease-out),
+    color var(--dur) var(--ease-out);
+}
+.state-btn:hover {
+  border-color: var(--accent);
+  background: oklch(0.605 0.176 356 / 0.09);
+}
+.state-btn--ghost {
+  border-color: var(--hairline);
+  color: var(--ink-soft);
+}
+
+.loader {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+.loader-bar {
+  width: 168px;
+  height: 2px;
+  background: var(--surface-2);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.loader-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: load 1.1s var(--ease-out) infinite;
+}
+@keyframes load {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(380%);
+  }
+}
+.loader-text {
+  font-size: var(--step--1);
+  color: var(--ink-mute);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ============================================================================
+   Reduced motion — disable decorative motion, keep fades. The JS layer also
+   reads matchMedia and never starts Lenis / cursor / velocity for these users.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .grain {
+    display: none;
+  }
+  /* never play the hero loop for reduced-motion users — the poster shows */
+  .hero-video {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* Opacity transitions (fades) are allowed to remain — they are not motion. */
 }

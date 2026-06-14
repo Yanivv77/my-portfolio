@@ -36,6 +36,13 @@ yarn-error.log*
 # vercel
 .vercel
 
+# generated-media source (regenerable, not served by the site)
+/hero-loop-source.mp4
+
+# playwright output (test infra is not committed)
+/test-results/
+/playwright-report/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
