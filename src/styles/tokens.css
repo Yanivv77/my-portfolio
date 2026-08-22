@@ -1,0 +1,125 @@
+/* ============================================================
+   Design tokens: type, space, layout, shape, elevation, layers.
+   With src/lib/color-tokens.ts (palette) and src/lib/motion-tokens.ts
+   (durations, easings), these are the only places raw values may appear;
+   scripts/check-tokens.mjs enforces it. Components use var(--…) only.
+   ============================================================ */
+
+:root {
+  /* ---------- type ----------
+     One face for display and text (Geist, display at tight tracking and
+     500 weight), one mono (Geist Mono) for data, labels and metadata. */
+  --font-text: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-text);
+  --font-code: var(--font-mono), ui-monospace, monospace;
+  --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
+
+  /* Fluid scale. Nothing renders below 14px. */
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  /* Body copy: 17px on phones up to 19px on wide screens, for long reads. */
+  --text-base: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --text-lead: clamp(1.0625rem, 0.98rem + 0.45vw, 1.3125rem);
+  --text-h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-xl: 1.75rem;
+  --text-metric: clamp(1.75rem, 1.4rem + 1vw, 2.375rem);
+  --text-h2: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
+  --text-title: clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem);
+  --text-name: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
+  --text-page: clamp(1.875rem, 0.9rem + 4.6vw, 5.25rem);
+  --text-display: clamp(2.375rem, 1.1rem + 4.9vw, 5.5rem);
+  --text-hero: clamp(2.5rem, 1rem + 4.2vw, 4.75rem);
+  /* Showcase headline: the serif in sentence case, the one large voice. */
+  --text-showcase: clamp(2.625rem, 1.2rem + 4vw, 5.25rem);
+  --text-scene: clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem);
+  --leading-showcase: 0.98;
+  --track-serif: -0.01em;
+  /* Showcase thumbnails (also the tap target). */
+  --thumb: 3.5rem;
+  /* Selected work: the scroll each further scene takes while pinned. */
+  --scene-run: 80svh;
+  /* Hero portrait: wide screens, phones; the ring light's line. */
+  --portrait: 19rem;
+  --portrait-sm: 5rem;
+  /* About: beside the story on wide screens, above it on phones. */
+  --portrait-lg: 22rem;
+  --portrait-md: 12rem;
+  /* The About link's portrait chip. */
+  --orb-face: 3.5rem;
+  --ring-w: 1.5px;
+
+  --track-display: -0.04em;
+  --track-title: -0.03em;
+  --track-tight: -0.015em;
+  --track-mono: 0;
+
+  --leading-display: 0.98;
+  --leading-title: 1.05;
+  --leading-body: 1.6;
+
+  --weight-display: 500;
+  --weight-strong: 600;
+
+  /* Body line length. */
+  --measure: 68ch;
+
+  --underline-offset: 0.22em;
+  --underline-thickness: 1px;
+
+  /* ---------- space: 4px base, 8 steps ---------- */
+  --space-1: 0.25rem; /*  4 */
+  --space-2: 0.5rem; /*  8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.5rem; /* 24 */
+  --space-6: 2rem; /* 32 */
+  --space-7: 3rem; /* 48 */
+  --space-8: 4rem; /* 64 */
+
+  /* The one vertical rhythm between sections. */
+  --section-gap: clamp(3rem, 8vh, 6rem);
+
+  /* ---------- layout ---------- */
+  --shell: 76rem;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  /* 12 columns on desktop, 4 on phones, fixed gutters. */
+  --grid-cols: 4;
+  --grid-gap: var(--space-4);
+  --header-h: 3.5rem;
+  --tap: 2.75rem;
+  --tap-sm: 2.25rem;
+  /* Where keyboard focus and anchor jumps land, clear of the sticky bars. */
+  --scroll-offset: 5rem;
+  --scroll-offset-deep: 8rem;
+
+  /* ---------- shape: two radii ---------- */
+  --radius: 10px;
+  --radius-pill: 999px;
+
+  /* ---------- lines and elevation ---------- */
+  --hairline: 1px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  /* Hairline edges drawn inside the box (no layout cost). */
+  --edge: inset 0 0 0 var(--hairline) var(--line);
+  --edge-strong: inset 0 0 0 var(--hairline) var(--line-strong);
+  --edge-ink: inset 0 0 0 var(--hairline) var(--fg);
+  /* Two elevation levels: resting and raised (hover). */
+  --shadow-1: 0 1px 2px -1px var(--shadow);
+  --shadow-2: 0 18px 40px -24px var(--shadow);
+
+  --blur-bar: 12px;
+
+  /* ---------- layers ---------- */
+  --z-raised: 3;
+  --z-subnav: 30;
+  --z-header: 40;
+  --z-skip: 100;
+}
+
+@media (min-width: 760px) {
+  :root {
+    --grid-cols: 12;
+    --grid-gap: var(--space-5);
+  }
+}
