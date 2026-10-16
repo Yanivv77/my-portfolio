@@ -1,68 +1,76 @@
+import Link from "next/link";
+
+import { Portrait } from "@/components/Portrait";
 import { subject } from "@/lib/content";
-import { AnimatedHeading } from "./AnimatedHeading";
-import { FadeIn } from "./FadeIn";
-import { Navbar } from "./Navbar";
 
+/**
+ * Home hero: who first. The facts line, the headline, one line about recent
+ * work and the two actions, with the portrait on the right inside the same
+ * ring of light every case study's scene has, so the person and the work
+ * read as one system. Short on purpose: the Selected work section starts
+ * inside the first screen. Static and complete on first paint (the h1 is
+ * the LCP element; the portrait is smaller than it).
+ */
 export function Hero() {
+  const facts = [
+    { label: "Role", value: subject.role },
+    { label: "Experience", value: subject.experience },
+    { label: "Stack", value: subject.stack.join(" · "), noTranslate: true },
+  ];
+
+  const { positioning, positioningEmphasis: em } = subject;
+  const at = positioning.indexOf(em);
+  const headline =
+    at === -1 ? (
+      positioning
+    ) : (
+      <>
+        {positioning.slice(0, at)}
+        <em>{em}</em>
+        {positioning.slice(at + em.length)}
+      </>
+    );
+
   return (
-    <section className="hero" aria-label="Intro">
-      {/* Full-screen background video — raw, no overlay. Decorative, so the
-          subtree is hidden from assistive tech via the wrapper. */}
-      <div className="hero-bg" aria-hidden="true">
-        <video
-          className="hero-video"
-          autoPlay
-          loop
-          muted
-          playsInline
-          poster="/hero-poster.jpg"
-        >
-          <source src="/hero-bg.mp4" type="video/mp4" />
-        </video>
-      </div>
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="shell hero-grid">
+        <div className="hero-copy">
+          <dl className="hero-facts">
+            {facts.map((f) => (
+              <div
+                key={f.label}
+                className="hero-fact"
+                data-fact={f.label.toLowerCase()}
+              >
+                <dt className="sr-only">{f.label}</dt>
+                <dd translate={f.noTranslate ? "no" : undefined}>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
 
-      {/* Localized legibility scrim — darkens only the lower-left where the text
-          sits and fades to fully transparent, so the video stays vivid above. */}
-      <div className="hero-scrim" aria-hidden="true" />
+          <h1 id="hero-title" className="hero-title">
+            {headline}
+          </h1>
 
-      <div className="hero-shell">
-        <div className="hero-nav-wrap">
-          <Navbar />
-        </div>
-
-        <div className="hero-content">
-          <div className="hero-grid">
-            <div className="hero-main">
-              <p className="kicker">{subject.role}</p>
-              <AnimatedHeading
-                text={"Full-stack apps,\nAI where it\ncounts."}
-                className="wordmark"
-              />
-              <FadeIn delay={800} duration={1000}>
-                <p className="hero-lead">
-                  React and Next.js on the front, Node.js on the back,
-                  TypeScript throughout. Open to frontend and full-stack roles.
-                </p>
-              </FadeIn>
-              <FadeIn delay={1200} duration={1000}>
-                <div className="hero-actions">
-                  <a className="btn" href={`mailto:${subject.email}`}>
-                    Get in touch
-                  </a>
-                  <a className="btn btn-glass" href="#work">
-                    See the work
-                  </a>
-                </div>
-              </FadeIn>
-            </div>
-
-            <div className="hero-aside">
-              <FadeIn delay={1400} duration={1000}>
-                <div className="hero-tag liquid-glass">{subject.kicker}</div>
-              </FadeIn>
-            </div>
+          <p className="hero-current">{subject.current}</p>
+          <div className="hero-actions">
+            <a href="#selected-work" className="btn">
+              See my work{" "}
+              <span className="btn-arrow" aria-hidden="true">
+                ↓
+              </span>
+            </a>
+            <Link href="/about" className="btn btn-quiet hero-about">
+              About me
+            </Link>
           </div>
         </div>
+
+        <Portrait
+          className="hero-portrait"
+          sizes="(min-width: 960px) 22rem, 6rem"
+          preload
+        />
       </div>
     </section>
   );
