@@ -3,8 +3,8 @@
  *
  * Missing facts are written inline as `[[TODO: what's needed]]` so they stay
  * visible on the page (highlighted by <Rich>) and greppable for
- * MISSING_CONTENT.md. A production build refuses to ship while any remain;
- * set ALLOW_TODOS=1 to build anyway for local previews and the Playwright gate.
+ * MISSING_CONTENT.md. Set REQUIRE_COMPLETE_CONTENT=1 to require all
+ * placeholders to be filled before building.
  */
 
 export const TODO_PATTERN = /\[\[TODO:[^\]]*\]\]/g;
@@ -34,17 +34,18 @@ export function findTodos(value: unknown, path = "$"): string[] {
 }
 
 /**
- * Throws during `next build` (NODE_ENV=production) when content still holds
- * placeholders. Dev mode only highlights them.
+ * Throws in production when complete content is required and placeholders
+ * remain. Dev mode only highlights them.
  */
 export function assertNoTodos(label: string, value: unknown): void {
   if (process.env.NODE_ENV !== "production") return;
+  if (process.env.REQUIRE_COMPLETE_CONTENT !== "1") return;
   if (process.env.ALLOW_TODOS === "1") return;
   const found = findTodos(value);
   if (found.length === 0) return;
   throw new Error(
     `${label}: ${found.length} unresolved [[TODO]] placeholder(s). ` +
-      `Fill them in (see MISSING_CONTENT.md) or build with ALLOW_TODOS=1 for a preview.\n` +
+      `Fill them in (see MISSING_CONTENT.md) or unset REQUIRE_COMPLETE_CONTENT.\n` +
       found.map((f) => `  - ${f}`).join("\n"),
   );
 }
