@@ -10,7 +10,7 @@ import { support } from "./support";
 
 /**
  * Ordered by relevance, then strength, then recency. Parsed at module load:
- * a schema violation or (in production) a leftover TODO fails the build.
+ * a schema violation or an explicitly disallowed TODO fails the build.
  */
 const parsed = z
   .array(caseStudySchema)

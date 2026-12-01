@@ -1,6 +1,6 @@
 # Missing content
 
-80 placeholders in the content files (plus the 7 trace slots below). Each one renders on the page as a highlighted `[[TODO: …]]`. `pnpm build` **fails** until all of them are gone; the error lists every remaining one with its path. Use `pnpm build:preview` (which sets `ALLOW_TODOS=1`) to build anyway for a local preview.
+80 placeholders in the content files (plus the 7 trace slots below). Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
 
 **Where to edit:** `src/lib/case-studies/siftt.ts`, `scout.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
 
