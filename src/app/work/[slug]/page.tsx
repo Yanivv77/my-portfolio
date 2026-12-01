@@ -15,6 +15,7 @@ import {
   getNextCaseStudy,
 } from "@/lib/case-studies";
 import { hasTodo, stripTodos } from "@/lib/todo";
+import { siteConfig } from "@/lib/site";
 import { Diagram } from "./_components/Diagram";
 import { SectionNav } from "./_components/SectionNav";
 
@@ -35,10 +36,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: `/work/${study.slug}` },
+    alternates: siteConfig.url
+      ? { canonical: `/work/${study.slug}` }
+      : undefined,
     openGraph: {
       type: "article",
-      url: `/work/${study.slug}`,
+      url: siteConfig.url ? `/work/${study.slug}` : undefined,
       title,
       description,
     },

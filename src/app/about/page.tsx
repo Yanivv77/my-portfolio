@@ -4,13 +4,17 @@ import { ContactCta } from "@/components/ContactCta";
 import { Portrait } from "@/components/Portrait";
 import { Rich } from "@/components/Rich";
 import { about, otherWork, subject } from "@/lib/content";
+import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
   description:
     "Yaniv Bialik is an AI engineer who builds production LLM pipelines, document extraction and browser agents, with a background in real-estate tech.",
-  alternates: { canonical: "/about" },
-  openGraph: { url: "/about", title: `About · ${subject.name}` },
+  alternates: siteConfig.url ? { canonical: "/about" } : undefined,
+  openGraph: {
+    url: siteConfig.url ? "/about" : undefined,
+    title: `About · ${subject.name}`,
+  },
 };
 
 export default function AboutPage() {

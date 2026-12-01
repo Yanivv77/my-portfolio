@@ -38,7 +38,3 @@ jobs:
       - run: pnpm format:check
 
       - run: pnpm build
-        env:
-          # CI only validates that the build compiles; the real value is set
-          # on the deploy platform, where a missing var fails the build.
-          NEXT_PUBLIC_SITE_URL: http://localhost:3000

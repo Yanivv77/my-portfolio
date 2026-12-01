@@ -11,9 +11,9 @@ import { Showcase } from "./_components/Showcase";
 export const metadata: Metadata = {
   title: { absolute: siteConfig.title },
   description: siteConfig.description,
-  alternates: { canonical: "/" },
+  alternates: siteConfig.url ? { canonical: "/" } : undefined,
   openGraph: {
-    url: "/",
+    url: siteConfig.url ? "/" : undefined,
     title: siteConfig.title,
     description: siteConfig.description,
   },
