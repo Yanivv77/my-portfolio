@@ -1872,16 +1872,9 @@ html[data-header="hidden"] .section-nav {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2);
+  padding: var(--space-3) var(--space-6);
   border-radius: var(--radius-pill);
   background: var(--bg-raise);
-}
-
-.about-orb-img {
-  inline-size: var(--orb-face);
-  block-size: var(--orb-face);
-  border-radius: var(--radius-pill);
-  object-fit: cover;
 }
 
 .about-orb-text {

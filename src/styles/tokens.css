@@ -44,8 +44,6 @@
   /* About: beside the story on wide screens, above it on phones. */
   --portrait-lg: 22rem;
   --portrait-md: 12rem;
-  /* The About link's portrait chip. */
-  --orb-face: 3.5rem;
   --ring-w: 1.5px;
 
   --track-display: -0.04em;
