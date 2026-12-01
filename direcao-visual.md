@@ -1,0 +1,26 @@
+# Visual direction
+
+Made with the `site-direcao-de-arte` skill, against the portfolio advice in _Product Design Portfolio Final Final_ (chapter 5, "Design your portfolio") and the cinematic pack's art-direction rules. 2026-12-01.
+
+**Who reads it:** a recruiter or hiring manager with about a minute per portfolio, usually on a laptop, often late in a day of reading. They need to see the work fast and read it without effort.
+
+**The direction in one line:** a dark, calm page where the work carries the color and everything else stays quiet.
+
+## Decisions
+
+| Choice                  | What it is                                                                                                                                                                          | Why                                                                                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Work first              | The first screen is the case-study showcase: headline, one line about me, then a case study with its outcome and link. The three case cards follow straight after.                  | Book, ch. 5: "First show, then tell. The first 15 seconds of seeing a portfolio matter a lot."                                                                                              |
+| Teasers show the result | A card shows a real screen of the work when there is one (AI Customer Support, sample data), zoomed onto its key area. Siftt and Scout show their render until a key screen exists. | Book, ch. 5: the teaser visual is "the final result of the work", "easily readable, without too many details, and not too small". Abstract-only visuals leave it unclear what the work was. |
+| One visual system       | One generated render per case study (Gemini still, Kling loop), in its own color world. The CSS 3D covers are gone.                                                                 | Two art styles on one page compete for the eye. Pack rule: one hero object per scene, no glow on everything.                                                                                |
+| Color                   | Near-black tinted page, warm off-white ink, one orange accent. Each case study brings its own world color (oxblood, teal, midnight) and glow, used only in its scene.               | Pack rule: one background, one text, one accent. Color belongs to the work, not the chrome.                                                                                                 |
+| Type                    | Instrument Serif for the showcase headline and scene titles, in sentence case. Geist for everything else, Geist Mono for facts and numbers.                                         | The pack's own pairing for premium tech. Sentence case: word shapes read faster than capitals.                                                                                              |
+| Reading comfort         | Body copy 17–19px, line height 1.6, measure under 70ch, secondary text at ≥ 9:1 contrast on the scene colors and AA everywhere (27 pairs checked by `pnpm lint:tokens`).            | Easy on the eyes for long case studies; the checker fails the build on any pair under 4.5:1.                                                                                                |
+| No bright boxes         | The result number sits on a hairline at the foot of the scene panel, not on a white card. The Support screen is dimmed slightly.                                                    | A white card on a dark page pulls the eye off the work and glares.                                                                                                                          |
+| Motion                  | Slow crossfades between scenes, a 5 s ambient loop, a hover lift on cards. Pause/Play on the showcase. Nothing moves under reduced motion.                                          | Pack (`site-animacoes`): movement that serves reading, with a pause control and a static alternative.                                                                                       |
+| Simple structure        | Home (showcase, cards, other work, contact), one page per case study linking to the next, About. Sticky header with Work, About and an email link; email again in the footer.       | Book, ch. 5: keep architecture simple, link case studies to one another, put a mailto in the header and footer.                                                                             |
+
+## Still to do
+
+- Key screens for Siftt and Scout (synthetic data), to replace their renders on the cards. Listed in `MISSING_CONTENT.md`.
+- Support screenshots at ≥ 2560px wide for retina screens (the book: "blurry or unreadable images" read as lack of care).

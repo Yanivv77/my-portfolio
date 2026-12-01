@@ -1,18 +1,31 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
+
+/** 404, in the site's own voice: a one-line status readout, then the way back. */
 export default function NotFound() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6 text-center">
-      <h2 className="text-2xl font-semibold tracking-tight">Page not found</h2>
-      <p className="max-w-md text-zinc-600 dark:text-zinc-400">
-        The page you are looking for does not exist or has been moved.
+    <main id="main" className="shell state-screen">
+      <p className="state-status">
+        <span className="state-code">404</span>
+        <span>no route matched this address</span>
       </p>
-      <Link
-        href="/"
-        className="bg-foreground text-background flex h-12 items-center justify-center rounded-full px-6 font-medium transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc]"
-      >
-        Return home
-      </Link>
-    </div>
+      <h1 className="display state-title">Nothing at this address.</h1>
+      <p className="state-body">
+        The page may have moved. The work is one click away.
+      </p>
+      <div className="state-actions">
+        <Link className="btn" href="/#work">
+          See the case studies
+        </Link>
+        <Link className="btn btn-quiet" href="/">
+          Home
+        </Link>
+      </div>
+    </main>
   );
 }

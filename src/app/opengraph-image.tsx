@@ -1,36 +1,22 @@
-import { ImageResponse } from "next/og";
+import { caseStudies } from "@/lib/case-studies";
+import { subject } from "@/lib/content";
+import { ogCard, ogSize, publicImageDataUri } from "@/lib/og";
 
-import { siteConfig } from "@/lib/site";
-
-export const alt = siteConfig.name;
-export const size = {
-  width: 1200,
-  height: 630,
-};
+export const alt = `${subject.name}, ${subject.role}`;
+export const size = ogSize;
 export const contentType = "image/png";
 
-export default function Image() {
-  return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 24,
-        background: "#0a0a0a",
-        color: "#ededed",
-      }}
-    >
-      <div style={{ fontSize: 96, fontWeight: 600, letterSpacing: -2 }}>
-        Yaniv
-      </div>
-      <div style={{ fontSize: 36, color: "#a1a1aa" }}>
-        {siteConfig.description}
-      </div>
-    </div>,
-    size,
-  );
+export default async function Image() {
+  // Feature real work: the highest-ranked case study that has a screenshot.
+  const withImage = caseStudies.find((s) => "src" in s.card.visual);
+  const visual = withImage?.card.visual;
+  return ogCard({
+    kicker: `${subject.name} · ${subject.role}`,
+    title: subject.positioning,
+    line: subject.current,
+    image:
+      visual && "src" in visual
+        ? await publicImageDataUri(visual.src)
+        : undefined,
+  });
 }
