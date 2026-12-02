@@ -23,7 +23,7 @@ const parsed = z
       seen.add(s.slug);
     }
   })
-  .safeParse([siftt, scout, support]);
+  .safeParse([support, siftt, scout]);
 
 if (!parsed.success) {
   throw new Error(
