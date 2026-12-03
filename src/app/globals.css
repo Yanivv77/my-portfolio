@@ -4130,6 +4130,67 @@ a:focus-visible:not(.btn, .nav-email) {
   }
 }
 
+/* Phones and tablets, pinned: the pinned screen is exactly one screen
+   tall and clips, so a fixed square plate pushed the thumbnails and the
+   scroll rail off its foot whenever the screen was shorter than the
+   content (browser toolbars, small phones, tablets). The plate takes only
+   the height left after the copy, thumbnails and rail, never taller than
+   it is wide (the crops above are tuned for a square). */
+@media (max-width: 959px) and (min-height: 700px) {
+  .showcase-pin {
+    padding-bottom: var(--space-4);
+  }
+  .showcase-media {
+    flex: 1 1 0;
+    /* Never wider than the render itself (16:9), or the crop can't center. */
+    min-block-size: 56.25vw;
+    max-block-size: 100vw;
+    aspect-ratio: auto;
+    container-type: size;
+  }
+  /* The plate's shape now varies, so the crop is worked out from its real
+     size: the 16:9 render is scaled to the plate's height (177.8cqh wide)
+     and shifted so its object's center (--cx across the render) sits in
+     the middle, kept within the render's edges. */
+  .scene-media {
+    --cx: 0.648;
+  }
+  .scene-media[data-world="siftt"] {
+    --cx: 0.58;
+  }
+  .scene-media[data-world="scout"] {
+    --cx: 0.651;
+  }
+  .scene-media :is(.scene-still, .scene-video),
+  .scene-media[data-world] :is(.scene-still, .scene-video) {
+    object-position: min(
+        0%,
+        max(100cqw - 177.8cqh, 50cqw - var(--cx) * 177.8cqh)
+      )
+      50%;
+  }
+}
+
+/* Short pinned phones (browser toolbars showing): tighter spacing so the
+   plate keeps its 16:9 minimum and the rail stays on screen. */
+@media (max-width: 959px) and (min-height: 700px) and (max-height: 779px) {
+  .showcase-panels {
+    padding-top: var(--space-4);
+  }
+  .scene-panel {
+    gap: var(--space-4);
+  }
+  .showcase-nav {
+    padding-top: var(--space-3);
+  }
+  .showcase-rail {
+    margin-top: var(--space-3);
+  }
+  .showcase-pin {
+    padding-bottom: var(--space-3);
+  }
+}
+
 /* The next-case card moves as one: its words step toward the next case
    together while the object eases closer. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
