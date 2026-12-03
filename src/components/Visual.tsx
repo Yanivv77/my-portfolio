@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import type { Visual as VisualData } from "@/lib/case-studies/schema";
+import { showTodos } from "@/lib/todo";
 import { Rich } from "./Rich";
 
 /** A case-study image, or a clearly marked slot where one is still missing. */
@@ -16,6 +17,8 @@ export function Visual({
   className?: string;
 }) {
   if ("todo" in visual) {
+    // Not shown to visitors: the figure around it collapses (globals.css).
+    if (!showTodos) return <span className="todo-gap" data-whole="" hidden />;
     return (
       <div
         className={`visual visual-todo ${className}`}

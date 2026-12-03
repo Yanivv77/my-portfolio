@@ -71,16 +71,27 @@ const VISUALS: Record<string, CaseVisual> = {
   "ai-customer-support": {
     world: "support",
     scene: scene("support", SUPPORT_ALT),
-    teaser: {
-      src: "/media/work/support/overview.png",
-      width: 1920,
-      height: 1080,
-      alt: "The support overview: emails handled, share answered without a person, median time to reply, and emails per day (sample data)",
-      kind: "screen",
-    },
+    // The render, like the other two cards, so the three read as one set
+    // (the light app screen glared beside two dark renders). The real
+    // screens stay in the case study's demo and results. The scene poster
+    // (1920 px) is plenty for a card.
+    teaser: { ...scene("support", SUPPORT_ALT), kind: "render" },
   },
 };
 
 export function caseVisual(slug: string): CaseVisual | undefined {
   return VISUALS[slug];
+}
+
+/** A case's scene as a still plus its loop (the Contact ring's media). */
+export function sceneMedia(slug: string) {
+  const scene = VISUALS[slug]?.scene;
+  if (!scene) return undefined;
+  return {
+    src: scene.src,
+    width: scene.width,
+    height: scene.height,
+    mp4: scene.video.mp4,
+    webm: scene.video.webm,
+  };
 }

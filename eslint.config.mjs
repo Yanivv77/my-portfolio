@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Production builds for local design QA (NEXT_DIST_DIR=.next-qa, gitignored).
+    ".next-qa/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

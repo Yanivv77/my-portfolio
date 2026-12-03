@@ -26,11 +26,10 @@ export const support = {
     summary: `AI agents answer an e-bike shop’s customer emails from its own knowledge base, in English or Hebrew, in about a minute, and hand anything risky to a person with a suggested next step. ${todo("AI Customer Support → hero → measured result: golden-set pass rate and/or share of emails answered without a person")}`,
   },
   headlines: {
-    problem:
-      "Fast replies are easy to automate. Safe replies are the hard part.",
+    problem: "Reply in a minute, and never guess on a risky question.",
     architecture: "The model proposes, Python decides.",
     result: "Every decision is logged with the knowledge it used.",
-    failureModes: "Anything risky ends with a person, not a guess.",
+    failureModes: "Anything risky goes to a person.",
   },
   demo: {
     status: "ready",
@@ -79,7 +78,7 @@ export const support = {
     ],
   },
   problem: [
-    "A small shop gets the same customer questions by email again and again. Answering fast is easy to automate. Answering safely is the hard part: a swollen battery, a refund, an angry customer or a question nobody has written an answer for must never get a confident guess.",
+    "A small shop gets the same customer questions by email again and again. Fast answers are easy to automate, but a swollen battery, a refund, an angry customer or a question with no written answer must never get a confident guess.",
   ],
   challenges: [
     {
@@ -95,7 +94,7 @@ export const support = {
     {
       id: "regressions",
       kind: "technical",
-      hmw: "How might we change a prompt without quietly breaking answers that used to work?",
+      hmw: "How might we change a prompt without breaking answers that used to work?",
     },
     {
       id: "business",
@@ -135,7 +134,7 @@ export const support = {
     ),
   ],
   architecture: {
-    diagramTitle: "The model proposes, Python decides",
+    diagramTitle: "From a customer’s email to a sent reply, in six steps",
     steps: [
       {
         label: "Customer email",
@@ -182,11 +181,11 @@ export const support = {
     ],
     decisions: [
       {
-        title: "The model proposes, Python decides",
+        title: "Python makes the final call",
         choice:
           "The AI fills in a typed Pydantic form (topic, language, is this a safety issue, does the knowledge base answer it, does my reply promise anything). Plain Python makes the final call.",
         tradeoff:
-          "The rules are maintained by hand and some answerable emails get escalated, but rules that must never bend don’t depend on a prompt.",
+          "The rules are kept by hand and some answerable emails get escalated, but the rules that can’t bend don’t depend on a prompt.",
         resolves: ["safety"],
       },
       {
@@ -215,7 +214,7 @@ export const support = {
         choice:
           "23 hand-written emails in English and Hebrew, scored with pydantic-evals on section, action and reply language.",
         tradeoff:
-          "A small, hand-built set that has to be grown by hand, but a prompt change can’t quietly break it.",
+          "The set is small and grows by hand, but a prompt change that breaks it is caught before it ships.",
         resolves: ["regressions"],
       },
     ],
@@ -322,7 +321,7 @@ export const support = {
       handling: "A second claim fails, so no email gets two replies.",
     },
     {
-      failure: "A prompt change quietly makes answers worse.",
+      failure: "A prompt change makes answers worse.",
       detection:
         "The 23-email golden set checks section, action and reply language.",
       handling: todo(

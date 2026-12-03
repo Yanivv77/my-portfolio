@@ -62,8 +62,8 @@ export const scout = {
     ],
   },
   problem: [
-    "Ask a language model which roles at a company fit you and it will happily make some up: titles, locations, links, the lot. An answer you can act on has to come from the company’s live careers board.",
-    "Careers boards are hostile ground too: single-page apps, login walls, bot checks, or no board at all.",
+    "Ask a language model which roles at a company fit you and it will make some up: titles, locations, links. A useful answer has to come from the company’s live careers board.",
+    "Those boards are hard for an agent to read: single-page apps, login walls, bot checks, or no board at all.",
   ],
   challenges: [
     {
@@ -74,7 +74,7 @@ export const scout = {
     {
       id: "hostile",
       kind: "technical",
-      hmw: "How might we get an agent through single-page apps, login walls and bot checks without cutting corners?",
+      hmw: "How might we get an agent through single-page apps, login walls and bot checks without bypassing them?",
     },
     {
       id: "business",
@@ -169,8 +169,7 @@ export const scout = {
         title: "Zod at every boundary",
         choice:
           "The agent’s scrape and the matcher’s output are both validated against schemas.",
-        tradeoff:
-          "A malformed scrape fails the run visibly instead of being patched over by the model.",
+        tradeoff: "A malformed scrape fails the run where the user can see it.",
       },
       {
         title: "Hand the wheel to the human",
@@ -264,8 +263,7 @@ export const scout = {
     {
       failure: "The company has no careers board the agent can find.",
       detection: "The run ends in the no_board state.",
-      handling:
-        "The UI says so plainly instead of showing an empty or made-up list.",
+      handling: "The UI says no board was found.",
     },
     {
       failure: "The site blocks the browser.",
@@ -275,7 +273,7 @@ export const scout = {
     {
       failure: "The search returns nothing that matches.",
       detection: "The run ends in the no_results state.",
-      handling: "An honest empty result, not a stretch match.",
+      handling: "Scout shows an empty result.",
     },
   ],
   learnings: [

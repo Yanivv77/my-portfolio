@@ -16,7 +16,9 @@ export const palette = {
   bg: [0.17, 0.008, 255],
   "bg-raise": [0.205, 0.009, 255],
   "bg-sunk": [0.14, 0.008, 255],
-  "bg-glass": [0.17, 0.008, 255, 0.86],
+  // Sticky bars: solid. Any translucency let the headings scrolling under
+  // them show through (0.86, then 0.95 were both still readable).
+  "bg-glass": [0.17, 0.008, 255, 1],
   fg: [0.95, 0.012, 85],
   "fg-muted": [0.79, 0.012, 85],
   "fg-dim": [0.68, 0.01, 85],

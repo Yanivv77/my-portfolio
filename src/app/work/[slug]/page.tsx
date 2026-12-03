@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { ViewTransition, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 
 import { ContactCta } from "@/components/ContactCta";
-import { caseVisual } from "@/lib/case-visuals";
+import { caseVisual, sceneMedia } from "@/lib/case-visuals";
 import { DemoVideo } from "@/components/DemoVideo";
+import { PageTransition } from "@/components/PageTransition";
 import { Rich } from "@/components/Rich";
 import { Visual } from "@/components/Visual";
 import {
@@ -31,8 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) return {};
-  const title = `${study.title}: ${study.kicker}`;
-  const description = stripTodos(study.hero.summary);
+  // Search results cut titles past ~70 characters (with the "Yaniv Bialik —"
+  // template) and descriptions past ~160, so both are fitted.
+  const long = `${study.title}: ${study.kicker}`;
+  const title = long.length <= 55 ? long : study.title;
+  const description = fitDescription(stripTodos(study.hero.summary));
   return {
     title,
     description,
@@ -46,6 +50,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
     },
   };
+}
+
+/** Challenge kinds as readers name them (the data keeps short keys). */
+const HMW_KIND = {
+  user: "User need",
+  business: "Business goal",
+  technical: "Technical limit",
+} as const;
+
+/**
+ * At most 160 characters: whole sentences when they fill most of that, else
+ * whole words (a lone short first sentence says too little).
+ */
+function fitDescription(text: string, max = 160): string {
+  if (text.length <= max) return text;
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [];
+  let out = "";
+  for (const s of sentences) {
+    if ((out + s).trim().length > max) break;
+    out += s;
+  }
+  if (out.trim().length >= 100) return out.trim();
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(" "))}…`;
 }
 
 /**
@@ -127,338 +155,422 @@ export default async function CaseStudyPage({ params }: Props) {
   if (!study) notFound();
   const next = getNextCaseStudy(study.slug);
   const { demo, meta, architecture, headlines } = study;
-  const teaser = caseVisual(study.slug)?.teaser;
+  const visual = caseVisual(study.slug);
+  const teaser = visual?.teaser;
+  const nextVisual = caseVisual(next.slug);
 
   return (
-    <main id="main" className="cs">
-      <header data-section="hero" className="shell cs-hero">
-        <p className="eyebrow">
-          <Link href="/#work" className="back-link">
-            ← Case studies
-          </Link>
-          <span aria-hidden="true"> · </span>
-          {study.kicker}
-        </p>
-        <h1 className="display cs-title">{study.title}</h1>
-        {/* One lead, not two: the summary. The subtitle said the same thing
+    // Keyed by case, so moving to the next case study is a real page change.
+    <PageTransition key={study.slug}>
+      {/* The page opens in its Selected work scene's color world (globals.css). */}
+      <main id="main" className="cs" data-world={visual?.world}>
+        <header data-section="hero" className="shell cs-hero">
+          {/* The case's object, in its own light on the right of the hero
+            (wide screens): the same render as its Selected work scene, which
+            morphs into it on the way here. Decorative. */}
+          {visual ? (
+            <Image
+              className="cs-object"
+              src={visual.scene.src}
+              width={visual.scene.width}
+              height={visual.scene.height}
+              alt=""
+              aria-hidden="true"
+              sizes="(min-width: 960px) 50vw, 100vw"
+              loading="eager"
+              quality={60}
+              style={
+                {
+                  "--vt-object": `case-object-${study.slug}`,
+                } as CSSProperties
+              }
+            />
+          ) : null}
+          <p className="eyebrow">
+            <Link href="/#work" className="back-link">
+              ← Case studies
+            </Link>
+            <span aria-hidden="true"> · </span>
+            {study.kicker}
+          </p>
+          {/* motion-id: vt-morph. Same name as the showcase and next-case
+            titles, so either morphs into this one. */}
+          <h1
+            className="display cs-title"
+            style={
+              { "--vt-title": `case-title-${study.slug}` } as CSSProperties
+            }
+          >
+            {study.title}
+          </h1>
+          {/* One lead, not two: the summary. The subtitle said the same thing
             in fewer words; it stays in the data for snippets and previews.
             The summary is also the text that stays this page's LCP on
             phones (shorter, the demo poster takes over and loads late). */}
-        <p className="cs-summary">
-          <Rich text={study.hero.summary} />
-        </p>
-        {/* Bottom line up front: the top three results, before any process.
+          <p className="cs-summary">
+            <Rich text={study.hero.summary} />
+          </p>
+          {/* Bottom line up front: the top three results, before any process.
             The full list, with notes, stays in the Impact section below. */}
-        <dl className="impact impact-hero">
-          {study.impact.slice(0, 3).map((m) => (
-            <div key={m.label} className="impact-item">
-              <dt>{m.label}</dt>
-              <dd className="impact-value">
-                <Rich text={m.value} />
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </header>
-
-      <section data-section="demo" aria-label="Demo" className="shell cs-demo">
-        <ViewTransition name={`case-media-${study.slug}`} share="morph">
-          <div className="cs-demo-media">
-            {demo.status === "ready" ? (
-              <>
-                <DemoVideo
-                  mp4={demo.mp4}
-                  webm={demo.webm}
-                  width={demo.poster.width}
-                  height={demo.poster.height}
-                  title={`${study.title} demo, ${demo.durationSec} second muted loop`}
-                  describedBy="demo-transcript"
-                >
-                  {/* The poster is this page's LCP element: preload it from <head>
-                  so it's requested alongside the CSS, sized per viewport. */}
-                  <Image
-                    src={demo.poster.src}
-                    width={demo.poster.width}
-                    height={demo.poster.height}
-                    alt=""
-                    sizes="(max-width: 1290px) 100vw, 1216px"
-                    quality={60}
-                    preload
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                </DemoVideo>
-                <details className="transcript">
-                  <summary>What the demo shows</summary>
-                  <ol id="demo-transcript">
-                    {demo.transcript.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ol>
-                </details>
-              </>
-            ) : (
-              // No recording yet: the same teaser as the Home card (so the
-              // card morphs straight into it), with the gap noted.
-              <figure className="cs-cover">
-                {teaser ? (
-                  <Image
-                    className="cs-cover-img"
-                    src={teaser.src}
-                    width={teaser.width}
-                    height={teaser.height}
-                    alt={teaser.alt}
-                    sizes="(max-width: 1290px) 100vw, 1216px"
-                    quality={75}
-                  />
-                ) : null}
-                <figcaption className="cs-cover-note">
-                  <Rich text={demo.todo} />
-                </figcaption>
-              </figure>
-            )}
-          </div>
-        </ViewTransition>
-      </section>
-
-      <SectionNav />
-
-      <div className="shell cs-grid">
-        <section
-          data-section="meta"
-          aria-label="Project facts"
-          className="cs-meta"
-        >
-          <dl>
-            <div>
-              <dt>Role</dt>
-              <dd>
-                <Rich text={meta.role} />
-              </dd>
-            </div>
-            <div>
-              <dt>Team</dt>
-              <dd>
-                <Rich text={meta.team} />
-              </dd>
-            </div>
-            <div>
-              <dt>Timeline</dt>
-              <dd>
-                <Rich text={meta.timeline} />
-              </dd>
-            </div>
-            <div>
-              <dt>Stack</dt>
-              <dd>{meta.stack.join(" · ")}</dd>
-            </div>
-            <div className="cs-meta-wide">
-              <dt>What I built myself</dt>
-              <dd>
-                <ul>
-                  {meta.builtByMe.map((b) => (
-                    <li key={b}>
-                      <Rich text={b} />
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-            {meta.links.length > 0 ? (
-              <div className="cs-meta-wide">
-                <dt>Links</dt>
-                <dd className="cs-links">
-                  {meta.links.map((l) =>
-                    hasTodo(l.href) ? (
-                      <span key={l.label}>
-                        {l.label}: <Rich text={l.href} />
-                      </span>
-                    ) : (
-                      <a key={l.label} href={l.href} rel="noreferrer">
-                        {l.label} ↗
-                      </a>
-                    ),
-                  )}
-                </dd>
-              </div>
-            ) : null}
-          </dl>
-        </section>
-
-        <div className="cs-main">
-          <Section
-            name="problem"
-            label="The problem"
-            headline={headlines.problem}
-          >
-            <Paragraphs items={study.problem} />
-            {study.challenges.length > 0 ? (
-              <ul className="cs-hmw" aria-label="Challenges">
-                {study.challenges.map((c) => (
-                  <li key={c.id}>
-                    <span className="cs-hmw-kind">{c.kind}</span>
-                    <Rich text={c.hmw} />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </Section>
-
-          <Section
-            name="before"
-            label="How it was done before"
-            headline={headlines.before}
-          >
-            <Paragraphs items={study.before} />
-          </Section>
-        </div>
-      </div>
-
-      {/* Full shell width, so the flow can read as one row on wide screens. */}
-      <div className="shell cs-arch">
-        <Section
-          name="architecture"
-          label="Architecture"
-          headline={headlines.architecture}
-        >
-          {study.process ? (
-            <>
-              <h3 className="cs-subheading">How it came together</h3>
-              <ol className="process">
-                {study.process.stages.map((st) => (
-                  <li key={st.title} className="process-stage">
-                    <h4>{st.title}</h4>
-                    <p>
-                      <Rich text={st.body} />
-                    </p>
-                  </li>
-                ))}
-              </ol>
-              <div className="process-difficulty">
-                <p>
-                  <span className="label">What broke</span>{" "}
-                  <Rich text={study.process.difficulty.problem} />
-                </p>
-                <p>
-                  <span className="label">The fix</span>{" "}
-                  <Rich text={study.process.difficulty.fix} />
-                </p>
-              </div>
-              <h3 className="cs-subheading">The system</h3>
-            </>
-          ) : null}
-          <Diagram arch={architecture} />
-          <h3 className="cs-subheading">Key decisions</h3>
-          <ol className="decisions">
-            {architecture.decisions.map((d) => (
-              <li key={d.title} className="decision">
-                <h4>{d.title}</h4>
-                <p>
-                  <Rich text={d.choice} />
-                </p>
-                <p className="decision-tradeoff">
-                  <span className="label">Trade-off</span>{" "}
-                  <Rich text={d.tradeoff} />
-                </p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      </div>
-
-      <section
-        data-section="result"
-        aria-labelledby="s-result"
-        className="shell cs-section cs-wide"
-      >
-        <SectionHeading
-          id="s-result"
-          label="The result"
-          headline={headlines.result}
-        />
-        <div className="results">
-          {study.result.map((r) => (
-            <figure key={r.caption} className="result">
-              <Visual
-                visual={r.visual}
-                sizes="(max-width: 760px) 100vw, 1200px"
-              />
-              <figcaption>{r.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* Full width from here on: failure modes are the section that proves
-          engineering maturity, so they get room to read as a table. */}
-      <div className="shell cs-tail">
-        <Section name="impact" label="Impact" headline={headlines.impact}>
-          <dl className="impact">
-            {study.impact.map((m) => (
+          <dl className="impact impact-hero">
+            {study.impact.slice(0, 3).map((m) => (
               <div key={m.label} className="impact-item">
                 <dt>{m.label}</dt>
                 <dd className="impact-value">
                   <Rich text={m.value} />
                 </dd>
-                {m.note ? <dd className="impact-note">{m.note}</dd> : null}
               </div>
             ))}
           </dl>
-        </Section>
+        </header>
 
-        <Section
-          name="failure-modes"
-          label="Where it fails, and what happens then"
-          headline={headlines.failureModes}
+        <section
+          data-section="demo"
+          aria-label="Demo"
+          className="shell cs-demo"
         >
-          <div className="failures-head" aria-hidden="true">
-            <span>Failure</span>
-            <span>Detected by</span>
-            <span>Handled by</span>
+          <ViewTransition name={`case-media-${study.slug}`} share="morph">
+            <div className="cs-demo-media">
+              {demo.status === "ready" ? (
+                <>
+                  <DemoVideo
+                    mp4={demo.mp4}
+                    webm={demo.webm}
+                    width={demo.poster.width}
+                    height={demo.poster.height}
+                    title={`${study.title} demo, ${demo.durationSec} second muted loop`}
+                    describedBy="demo-transcript"
+                  >
+                    {/* The poster is this page's LCP element: preload it from <head>
+                  so it's requested alongside the CSS, sized per viewport. */}
+                    <Image
+                      src={demo.poster.src}
+                      width={demo.poster.width}
+                      height={demo.poster.height}
+                      alt=""
+                      sizes="(max-width: 1290px) 100vw, 1216px"
+                      quality={60}
+                      preload
+                      loading="eager"
+                      fetchPriority="high"
+                    />
+                  </DemoVideo>
+                  <details className="transcript">
+                    <summary>What the demo shows</summary>
+                    <ol id="demo-transcript">
+                      {demo.transcript.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ol>
+                  </details>
+                </>
+              ) : (
+                // No recording yet: the same teaser as the Home card (so the
+                // card morphs straight into it), with the gap noted.
+                <figure className="cs-cover">
+                  {teaser ? (
+                    <Image
+                      className="cs-cover-img"
+                      src={teaser.src}
+                      width={teaser.width}
+                      height={teaser.height}
+                      alt={teaser.alt}
+                      sizes="(max-width: 1290px) 100vw, 1216px"
+                      quality={75}
+                    />
+                  ) : null}
+                  <figcaption className="cs-cover-note">
+                    <Rich text={demo.todo} />
+                  </figcaption>
+                </figure>
+              )}
+            </div>
+          </ViewTransition>
+        </section>
+
+        {/* The section bar is sticky inside this wrapper only, so it lets go
+          after the last section instead of riding over the next case and
+          the contact block. */}
+        <div className="cs-flow">
+          <SectionNav />
+
+          <div className="shell cs-grid">
+            <section
+              data-section="meta"
+              aria-label="Project facts"
+              className="cs-meta"
+            >
+              <dl>
+                <div>
+                  <dt>Role</dt>
+                  <dd>
+                    <Rich text={meta.role} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Team</dt>
+                  <dd>
+                    <Rich text={meta.team} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Timeline</dt>
+                  <dd>
+                    <Rich text={meta.timeline} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Stack</dt>
+                  <dd>{meta.stack.join(" · ")}</dd>
+                </div>
+                <div className="cs-meta-wide">
+                  <dt>What I built myself</dt>
+                  <dd>
+                    <ul>
+                      {meta.builtByMe.map((b) => (
+                        <li key={b}>
+                          <Rich text={b} />
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+                {meta.links.length > 0 ? (
+                  <div className="cs-meta-wide">
+                    <dt>Links</dt>
+                    <dd className="cs-links">
+                      {meta.links.map((l) =>
+                        hasTodo(l.href) ? (
+                          <span key={l.label}>
+                            {l.label}: <Rich text={l.href} />
+                          </span>
+                        ) : (
+                          <a key={l.label} href={l.href} rel="noreferrer">
+                            {l.label} ↗
+                          </a>
+                        ),
+                      )}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            </section>
+
+            <div className="cs-main">
+              <Section
+                name="problem"
+                label="The problem"
+                headline={headlines.problem}
+              >
+                <Paragraphs items={study.problem} />
+                {study.challenges.length > 0 ? (
+                  <ul className="cs-hmw" aria-label="Challenges">
+                    {study.challenges.map((c) => (
+                      <li key={c.id}>
+                        <span className="cs-hmw-kind">{HMW_KIND[c.kind]}</span>
+                        <Rich text={c.hmw} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </Section>
+
+              <Section
+                name="before"
+                label="How it was done before"
+                headline={headlines.before}
+              >
+                <Paragraphs items={study.before} />
+              </Section>
+            </div>
           </div>
-          <ol className="failures">
-            {study.failureModes.map((f) => (
-              <li key={f.failure} className="failure">
-                <p className="failure-what">
-                  <Rich text={f.failure} />
-                </p>
-                <dl>
-                  <div>
-                    <dt>Detected by</dt>
-                    <dd>
-                      <Rich text={f.detection} />
-                    </dd>
+
+          {/* Full shell width, so the flow can read as one row on wide screens. */}
+          <div className="shell cs-arch">
+            <Section
+              name="architecture"
+              label="Architecture"
+              headline={headlines.architecture}
+            >
+              {study.process ? (
+                <>
+                  <h3 className="cs-subheading">How it came together</h3>
+                  <ol className="process">
+                    {study.process.stages.map((st) => (
+                      <li key={st.title} className="process-stage">
+                        <h4>{st.title}</h4>
+                        <p>
+                          <Rich text={st.body} />
+                        </p>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="process-difficulty">
+                    <p>
+                      <span className="label">What broke</span>{" "}
+                      <Rich text={study.process.difficulty.problem} />
+                    </p>
+                    <p>
+                      <span className="label">The fix</span>{" "}
+                      <Rich text={study.process.difficulty.fix} />
+                    </p>
                   </div>
-                  <div>
-                    <dt>Handled by</dt>
-                    <dd>
-                      <Rich text={f.handling} />
+                  <h3 className="cs-subheading">The system</h3>
+                </>
+              ) : null}
+              <Diagram arch={architecture} />
+              <h3 className="cs-subheading">Key decisions</h3>
+              <ol className="decisions">
+                {architecture.decisions.map((d) => (
+                  <li key={d.title} className="decision">
+                    <h4>{d.title}</h4>
+                    <p>
+                      <Rich text={d.choice} />
+                    </p>
+                    <p className="decision-tradeoff">
+                      <span className="label">Trade-off</span>{" "}
+                      <Rich text={d.tradeoff} />
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          </div>
+
+          <section
+            data-section="result"
+            aria-labelledby="s-result"
+            className="shell cs-section cs-wide"
+          >
+            <SectionHeading
+              id="s-result"
+              label="The result"
+              headline={headlines.result}
+            />
+            <div className="results">
+              {study.result.map((r) => (
+                <figure key={r.caption} className="result">
+                  <Visual
+                    visual={r.visual}
+                    sizes="(max-width: 760px) 100vw, 1200px"
+                  />
+                  <figcaption>
+                    <span>{r.caption}</span>
+                    {/* Full-width app screens are too small to read on a
+                        phone; the original opens at full size. */}
+                    {"src" in r.visual ? (
+                      <a
+                        className="result-open"
+                        href={r.visual.src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Full size
+                        <span className="sr-only">: {r.caption}</span> ↗
+                      </a>
+                    ) : null}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+
+          {/* Full width from here on: failure modes are the section that proves
+          engineering maturity, so they get room to read as a table. */}
+          <div className="shell cs-tail">
+            <Section name="impact" label="Impact" headline={headlines.impact}>
+              <dl className="impact">
+                {study.impact.map((m) => (
+                  <div key={m.label} className="impact-item">
+                    <dt>{m.label}</dt>
+                    <dd className="impact-value">
+                      <Rich text={m.value} />
                     </dd>
+                    {m.note ? <dd className="impact-note">{m.note}</dd> : null}
                   </div>
-                </dl>
-              </li>
-            ))}
-          </ol>
-        </Section>
+                ))}
+              </dl>
+            </Section>
 
-        <Section
-          name="learnings"
-          label="What I learned"
-          headline={headlines.learnings}
-        >
-          <Paragraphs items={study.learnings} />
-        </Section>
-      </div>
+            <Section
+              name="failure-modes"
+              label="Where it fails, and what happens then"
+              headline={headlines.failureModes}
+            >
+              <div className="failures-head" aria-hidden="true">
+                <span>Failure</span>
+                <span>Detected by</span>
+                <span>Handled by</span>
+              </div>
+              <ol className="failures">
+                {study.failureModes.map((f) => (
+                  <li key={f.failure} className="failure">
+                    <p className="failure-what">
+                      <Rich text={f.failure} />
+                    </p>
+                    <dl>
+                      <div>
+                        <dt>Detected by</dt>
+                        <dd>
+                          <Rich text={f.detection} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Handled by</dt>
+                        <dd>
+                          <Rich text={f.handling} />
+                        </dd>
+                      </div>
+                    </dl>
+                  </li>
+                ))}
+              </ol>
+            </Section>
 
-      <nav aria-label="Next case study" className="shell next-case">
-        <Link href={`/work/${next.slug}`} className="next-link">
-          <span className="eyebrow">Next case study →</span>
-          <span className="next-title">{next.title}</span>
-          <span className="next-kicker">{next.kicker}</span>
-        </Link>
-      </nav>
+            <Section
+              name="learnings"
+              label="What I learned"
+              headline={headlines.learnings}
+            >
+              <Paragraphs items={study.learnings} />
+            </Section>
+          </div>
+        </div>
 
-      <ContactCta />
-    </main>
+        <nav aria-label="Next case study" className="shell next-case">
+          <Link
+            href={`/work/${next.slug}`}
+            className="next-link"
+            data-world={nextVisual?.world}
+          >
+            {/* The next case's object, waiting in its own light. */}
+            {nextVisual ? (
+              <Image
+                className="next-media"
+                src={nextVisual.scene.src}
+                width={nextVisual.scene.width}
+                height={nextVisual.scene.height}
+                alt=""
+                sizes="(min-width: 960px) 45vw, 100vw"
+                quality={60}
+              />
+            ) : null}
+            <span className="eyebrow">Next case study →</span>
+            <span
+              className="next-title"
+              style={
+                { "--vt-title": `case-title-${next.slug}` } as CSSProperties
+              }
+            >
+              {next.title}
+            </span>
+            <span className="next-kicker">{next.kicker}</span>
+          </Link>
+        </nav>
+
+        {/* Closes on the case's own object, in its own light. */}
+        <ContactCta media={sceneMedia(study.slug)} />
+      </main>
+    </PageTransition>
   );
 }

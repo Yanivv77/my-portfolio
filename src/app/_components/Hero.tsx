@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Portrait } from "@/components/Portrait";
 import { subject } from "@/lib/content";
+import { RingHandoff } from "./RingHandoff";
 
 /**
  * Home hero: who first. The facts line, the headline, one line about recent
@@ -54,7 +55,7 @@ export function Hero() {
 
           <p className="hero-current">{subject.current}</p>
           <div className="hero-actions">
-            <a href="#selected-work" className="btn">
+            <a href="#work" className="btn">
               See my work{" "}
               <span className="btn-arrow" aria-hidden="true">
                 ↓
@@ -72,6 +73,8 @@ export function Hero() {
           preload
         />
       </div>
+      {/* The portrait's ring carried into Selected work on scroll. */}
+      <RingHandoff />
     </section>
   );
 }

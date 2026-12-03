@@ -34,7 +34,6 @@ declare global {
 
 /** Blocks that rise in on scroll. Kept here so markup stays motion-free. */
 const REVEAL_BLOCKS = [
-  ".cards > li",
   ".other-row",
   'main [data-section]:not([data-section="hero"]):not([data-section="demo"])',
 ].join(", ");

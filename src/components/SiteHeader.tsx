@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { subject } from "@/lib/content";
 import { HeaderScroll } from "./HeaderScroll";
+import { NavLinks } from "./NavLinks";
 
 export function SiteHeader() {
   return (
@@ -11,8 +12,7 @@ export function SiteHeader() {
           {subject.name}
         </Link>
         <nav aria-label="Primary" className="site-nav">
-          <Link href="/#work">Work</Link>
-          <Link href="/about">About</Link>
+          <NavLinks />
           <a className="nav-email" href={`mailto:${subject.email}`}>
             Contact
           </a>

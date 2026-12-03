@@ -48,7 +48,7 @@ export const trace = {
 /** Scroll reveals and the line-masked heading reveal. */
 export const reveal = {
   /** Fraction of the viewport a block must clear before it reveals. */
-  at: 0.2,
+  at: 0.08,
   /** How far a block rises as it fades in. */
   rise: "20px",
   /** Between lines of a split heading. */

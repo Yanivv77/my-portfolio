@@ -9,6 +9,16 @@
 
 export const TODO_PATTERN = /\[\[TODO:[^\]]*\]\]/g;
 
+/**
+ * Whether placeholders are drawn on the page. Dev always shows them; a
+ * production build shows them only with SHOW_TODOS=1 (`pnpm build:preview`).
+ * Otherwise visitors never see a `[[TODO]]`: <Rich> drops the marker and the
+ * slot it was the whole of collapses (see `.todo-gap` in globals.css).
+ * Server-only: read in Server Components.
+ */
+export const showTodos =
+  process.env.NODE_ENV !== "production" || process.env.SHOW_TODOS === "1";
+
 export function todo(what: string): string {
   return `[[TODO: ${what}]]`;
 }

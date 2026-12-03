@@ -32,6 +32,15 @@
   /* Showcase headline: the serif in sentence case, the one large voice. */
   --text-showcase: clamp(2.625rem, 1.2rem + 4vw, 5.25rem);
   --text-scene: clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem);
+  /* The serif runs smaller than the sans at one size (low x-height): its
+     card titles, section headlines and figures sit a step up. */
+  --text-title-serif: clamp(2rem, 1.4rem + 1.7vw, 3.25rem);
+  --text-h2-serif: clamp(1.875rem, 1.3rem + 2.1vw, 3.125rem);
+  --text-metric-serif: clamp(2rem, 1.5rem + 1.4vw, 2.875rem);
+  /* About: the name set as the page's image, across the width. */
+  --text-poster: clamp(3.75rem, 0.8rem + 12.5vw, 12.5rem);
+  /* Contact's question on phones: fills the measure. */
+  --text-contact-phone: 12vw;
   --leading-showcase: 0.98;
   --track-serif: -0.01em;
   /* Showcase thumbnails (also the tap target). */
@@ -76,6 +85,8 @@
 
   /* The one vertical rhythm between sections. */
   --section-gap: clamp(3rem, 8vh, 6rem);
+  /* How far a color world bleeds into the page ground at a section seam. */
+  --seam: clamp(4rem, 14vh, 9rem);
 
   /* ---------- layout ---------- */
   --shell: 76rem;
@@ -93,6 +104,9 @@
   /* ---------- shape: two radii ---------- */
   --radius: 10px;
   --radius-pill: 999px;
+
+  /* One CSS pixel: turns unitless numbers measured in JS into lengths. */
+  --px: 1px;
 
   /* ---------- lines and elevation ---------- */
   --hairline: 1px;

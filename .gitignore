@@ -25,6 +25,7 @@
 /.next/
 # throwaway build dir used by the TODO-guard test
 /.next-todo-check/
+/.next-qa/
 /out/
 
 # production
@@ -82,6 +83,7 @@ __pycache__/
 
 # local audit captures, source media masters and archives (not shipped)
 /screenshots/
+/.shots*/
 /media-src/
 /portfolio.pdf
 /kleos-hd.webm

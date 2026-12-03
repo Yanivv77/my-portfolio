@@ -71,32 +71,41 @@ export function DemoVideo({
   };
 
   return (
-    <div className="demo-frame" style={{ aspectRatio: `${width} / ${height}` }}>
-      <div className="demo-poster" aria-hidden="true">
-        {children}
-      </div>
-      <video
-        ref={ref}
-        className="demo-video"
-        data-started={started ? "" : undefined}
-        width={width}
-        height={height}
-        muted
-        loop
-        playsInline
-        preload="none"
-        aria-label={title}
-        aria-describedby={describedBy}
-        onPlay={() => setPaused(false)}
-        onPause={() => setPaused(true)}
-        onPlaying={() => setStarted(true)}
+    <>
+      <div
+        className="demo-frame"
+        style={{ aspectRatio: `${width} / ${height}` }}
       >
-        <source src={webm} type="video/webm" />
-        <source src={mp4} type="video/mp4" />
-      </video>
-      <button type="button" className="video-toggle" onClick={toggle}>
-        {paused ? "Play demo" : "Pause demo"}
-      </button>
-    </div>
+        <div className="demo-poster" aria-hidden="true">
+          {children}
+        </div>
+        <video
+          ref={ref}
+          className="demo-video"
+          data-started={started ? "" : undefined}
+          width={width}
+          height={height}
+          muted
+          loop
+          playsInline
+          preload="none"
+          aria-label={title}
+          aria-describedby={describedBy}
+          onPlay={() => setPaused(false)}
+          onPause={() => setPaused(true)}
+          onPlaying={() => setStarted(true)}
+        >
+          <source src={webm} type="video/webm" />
+          <source src={mp4} type="video/mp4" />
+        </video>
+      </div>
+      {/* Under the frame, not on it: over the recording it covered the
+        product's own controls. */}
+      <div className="demo-bar">
+        <button type="button" className="video-toggle" onClick={toggle}>
+          {paused ? "Play demo" : "Pause demo"}
+        </button>
+      </div>
+    </>
   );
 }

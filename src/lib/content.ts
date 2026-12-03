@@ -77,7 +77,7 @@ const raw = {
     {
       name: "Form Craft AI",
       year: "2026",
-      line: "Forms from a plain-language prompt, on Cloudflare Workers, with rate limits and a daily budget brake on the AI endpoint.",
+      line: "Builds forms from a plain-language prompt. Runs on Cloudflare Workers, with rate limits and a daily spending cap on the AI endpoint.",
       href: "https://form-craft-ai.yanivv77.workers.dev",
       hrefLabel: "Live",
     },
@@ -85,7 +85,7 @@ const raw = {
       name: "Hebrew Shorts Generator",
       // GitHub: repo created 2026-05-22; line from its README description.
       year: "2026",
-      line: "Turns a concept into Hebrew scripts, voiceovers and video assets for TikTok, Reels and Shorts, with an RTL engine that fixes reversed text and punctuation.",
+      line: "Turns a concept into Hebrew scripts, voiceovers and video for TikTok, Reels and Shorts. Its RTL engine fixes reversed text and punctuation.",
       href: "https://github.com/Yanivv77/hebrew-shorts-generator",
       hrefLabel: "Code",
     },
@@ -93,7 +93,7 @@ const raw = {
       name: "Marginalia",
       // GitHub: repo created 2026-11-18.
       year: "2026",
-      line: "A self-hosted library that summarises PDF and EPUB books by chapter, offline with TextRank and embeddings, with an optional Claude rewrite.",
+      line: "Self-hosted library that summarises PDF and EPUB books chapter by chapter, offline (TextRank and embeddings), with an optional Claude rewrite.",
       href: "https://github.com/Yanivv77/marginalia",
       hrefLabel: "Code",
     },
@@ -102,21 +102,21 @@ const raw = {
     // The portrait (public/media/me/portrait.jpg) is rendered by the shared
     // <Portrait /> on Home and About.
     intro: [
-      "I’m a full-stack engineer who builds AI systems that have to hold up in production: document extraction, LLM pipelines and browser agents. I’ve spent 3+ years shipping SaaS across the frontend, the backend and the AI in between.",
+      "I’m a full-stack engineer who builds AI for production: document extraction, LLM pipelines and browser agents. I’ve shipped SaaS for 3+ years, across the frontend, the backend and the AI.",
       "Most of that time has been in real-estate tech. At Siftt.Ai I took an AI underwriting platform for commercial real estate from its first investor demo to a product clients use.",
     ],
     principles: [
       {
         title: "The model proposes, code decides.",
-        body: "I let models read, classify and write, and keep the decisions that must never bend in plain code: the numbers, the safety rules, what gets sent.",
+        body: "Models read, classify and write. Plain code makes the decisions that can’t bend: the numbers, the safety rules, what gets sent.",
       },
       {
         title: "Validate every boundary.",
-        body: "Model output goes through a schema (Zod or Pydantic) before anything else touches it. A malformed answer should fail loudly, not get patched over.",
+        body: "Model output goes through a schema (Zod or Pydantic) before anything else uses it. A malformed answer fails loudly.",
       },
       {
-        title: "Plan for the failure, not the demo.",
-        body: "Every agent I build has an honest answer for ‘what if it’s wrong?’: a human handoff, an escalation path, or a state that says plainly that it couldn’t do the job.",
+        title: "Plan for wrong answers.",
+        body: "Every agent I build has a set path for when it’s wrong: a hand-off to a person, an escalation, or a clear “couldn’t do this” state.",
       },
       {
         title: "Evals before prompt changes.",
@@ -127,37 +127,38 @@ const raw = {
       {
         company: "Siftt.Ai",
         role: "Full Stack Developer",
-        period: "Mar 2025 – Aug 2026",
-        line: "AI-native commercial real estate platform. Built the first working demo and carried it into production; built an internal AI validation system.",
+        period: "Mar 2025 to Aug 2026",
+        line: "AI underwriting for commercial real estate. Built the first working demo, took it to production, and built an internal AI validation system.",
       },
       {
         company: "PlasBit",
         role: "Frontend Developer",
-        period: "Jan 2024 – Mar 2025",
-        line: "Crypto payment platform. Shipped UI features and reusable components, refactored for maintainability, fixed production bugs on fast release cycles.",
+        period: "Jan 2024 to Mar 2025",
+        line: "Crypto payments. Shipped UI features and reusable components, refactored code and fixed production bugs on fast release cycles.",
       },
       {
         company: "ZioNet",
         role: "Full Stack Developer",
-        period: "Jun 2022 – Nov 2023",
-        line: "Software house. Python backend services and APIs, responsive React interfaces, QA automation across client projects.",
+        period: "Jun 2022 to Nov 2023",
+        line: "Software house. Python services and APIs, React interfaces and QA automation for client projects.",
       },
     ],
+    // Newest first, like the experience above it.
     education: [
-      {
-        name: "B.Sc. in Information Systems",
-        school: "The Max Stern Yezreel Valley College",
-        period: "2017 – 2020",
-      },
-      {
-        name: "Full-Stack & Cloud Technologies Course",
-        school: "ZioNet",
-        period: "2021 – 2022",
-      },
       {
         name: "AI Strategy & Automation Course",
         school: "Horizon Labs",
         period: "2025",
+      },
+      {
+        name: "Full-Stack & Cloud Technologies Course",
+        school: "ZioNet",
+        period: "2021 to 2022",
+      },
+      {
+        name: "B.Sc. in Information Systems",
+        school: "The Max Stern Yezreel Valley College",
+        period: "2017 to 2020",
       },
     ],
     interests: [

@@ -2,7 +2,7 @@
 
 /**
  * Client island, because scroll position only exists in the browser: marks the
- * section-nav link for the section crossing a line ~40% down the viewport with
+ * section-nav link for the first section in the upper 60% of the viewport with
  * aria-current="location", and keeps that link visible when the bar scrolls
  * sideways on phones. Renders nothing; the links themselves are server HTML.
  */
@@ -33,9 +33,10 @@ export function SectionNavSpy({ ids }: { ids: readonly string[] }) {
       }
     };
 
-    // Sections overlapping a band from just under the sticky bars down to the
-    // middle of the screen. The first of them, in page order, is "current", so
-    // a short section stays current when its heading was just jumped to.
+    // Sections overlapping a band from just under the sticky bars down to 60%
+    // of the screen (so the first section is marked as soon as the bar sticks
+    // above it). The first of them, in page order, is "current", so a short
+    // section stays current when its heading was just jumped to.
     const order = [...links.keys()];
     const inBand = new Set<Element>();
     const io = new IntersectionObserver(
@@ -47,7 +48,7 @@ export function SectionNavSpy({ ids }: { ids: readonly string[] }) {
         const first = order.find((s) => inBand.has(s));
         setActive(first ? (links.get(first) ?? null) : null);
       },
-      { rootMargin: "-136px 0px -50% 0px" },
+      { rootMargin: "-136px 0px -40% 0px" },
     );
     for (const section of links.keys()) io.observe(section);
     return () => io.disconnect();

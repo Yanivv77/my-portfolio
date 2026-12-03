@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:preview": "ALLOW_TODOS=1 next build",
+    "build:preview": "ALLOW_TODOS=1 SHOW_TODOS=1 next build",
     "start": "next start",
     "test:e2e": "playwright test",
     "lint": "eslint",

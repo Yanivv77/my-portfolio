@@ -7,12 +7,24 @@ import { CopyEmail } from "./CopyEmail";
 /**
  * Closing call to action, shared by Home, About and every case study. Two
  * columns: the words on the left (the question in the hero's serif, the
- * actions, the address in plain text), and on the right a framed, quiet
- * generated loop (a workstation at night: Gemini still, Veo 3.1 loop).
- * The loop is decorative; the still shows until it plays, and always under
- * reduced motion.
+ * actions, the address in plain text), and on the right the site's ring of
+ * light holding a case's object: Home passes its first case (where the
+ * hero's ring lands), a case study its own (a still and its quiet loop; the
+ * still shows until the loop plays, and always under reduced motion).
+ * Without `media` (About, whose header already shows the portrait) the
+ * words stand alone. Decorative either way.
  */
-export function ContactCta() {
+
+/** A still and its loop. */
+export type ContactMedia = {
+  src: string;
+  width: number;
+  height: number;
+  mp4: string;
+  webm: string;
+};
+
+export function ContactCta({ media }: { media?: ContactMedia } = {}) {
   return (
     <section className="contact" aria-labelledby="contact-title">
       <div className="shell contact-inner">
@@ -34,28 +46,36 @@ export function ContactCta() {
           </p>
         </div>
 
-        <div className="contact-media" data-ambient="" aria-hidden="true">
-          <Image
-            className="contact-still"
-            src="/media/contact/workstation.jpg"
-            alt=""
-            width={1920}
-            height={1080}
-            sizes="(min-width: 960px) 46vw, 100vw"
-            quality={75}
-          />
-          <video
-            className="contact-video"
-            muted
-            loop
-            playsInline
-            preload="none"
-            tabIndex={-1}
-            data-mp4="/media/contact/workstation.mp4"
-            data-webm="/media/contact/workstation.webm"
-          />
-          <AmbientLoop />
-        </div>
+        {media ? (
+          <div
+            className="contact-media contact-orb"
+            data-ambient=""
+            aria-hidden="true"
+          >
+            <Image
+              className="contact-still"
+              src={media.src}
+              alt=""
+              width={media.width}
+              height={media.height}
+              sizes="(min-width: 960px) 22rem, 12rem"
+              quality={75}
+            />
+            <video
+              className="contact-video"
+              muted
+              loop
+              playsInline
+              preload="none"
+              tabIndex={-1}
+              data-mp4={media.mp4}
+              data-webm={media.webm}
+            />
+            <AmbientLoop />
+            {/* motion-id: portrait-ring */}
+            <span className="contact-orb-ring" />
+          </div>
+        ) : null}
       </div>
     </section>
   );

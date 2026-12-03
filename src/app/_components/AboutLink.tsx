@@ -13,7 +13,7 @@ export function AboutLink() {
       <Link href="/about" className="about-orb">
         <span className="about-orb-face">
           <span className="about-orb-text">
-            <span className="about-orb-kicker">The person behind the work</span>
+            <span className="about-orb-kicker">Experience and how I work</span>
             <span className="about-orb-label">About me</span>
           </span>
           <span className="about-orb-arrow" aria-hidden="true">

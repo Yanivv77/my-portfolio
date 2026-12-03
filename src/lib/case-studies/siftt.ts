@@ -53,7 +53,7 @@ export const siftt = {
     team: todo(
       "Siftt → meta → team size and roles (founders, other engineers, design?)",
     ),
-    timeline: "Mar 2025 – Aug 2026",
+    timeline: "Mar 2025 to Aug 2026",
     // Resume-confirmed (frontend platform + landing page). Backend and AI
     // stack still to confirm.
     stack: ["React", "Next.js", "TypeScript"],
@@ -62,7 +62,7 @@ export const siftt = {
       "An internal AI validation system that uses AI agents to check their own output and improve prompts.",
       "The frontend platform and the landing page (React, Next.js, TypeScript).",
       "Full-stack features end to end: API integration, validation, state management, UI and tests.",
-      "Turned direct client feedback into shipped product improvements with simple user flows.",
+      "Shipped product changes from direct client feedback, kept to simple user flows.",
       todo(
         "Siftt → meta → which parts of the extraction and data-mapping pipeline you built yourself, and which others owned",
       ),
@@ -186,9 +186,9 @@ export const siftt = {
         tradeoff: todo("Siftt → architecture → what that choice cost you"),
       },
       {
-        title: "Show the mapping, don’t hide it",
+        title: "Every number shows its source",
         choice:
-          "The data-mapping layer exposes where every number came from instead of silently filling the model.",
+          "The data-mapping layer shows where each number came from before it goes into the model.",
         resolves: ["trust"],
         tradeoff: `More UI to build and more for users to look at, in exchange for numbers they can check. ${todo("Siftt → architecture → confirm or correct this trade-off")}`,
       },
@@ -289,7 +289,7 @@ export const siftt = {
         "It goes to the human validation step instead of being guessed.",
     },
     {
-      failure: "A prompt change quietly makes extraction worse.",
+      failure: "A prompt change makes extraction worse.",
       detection: `The internal validation system runs AI agents that check output and help improve prompts. ${todo("Siftt → failure-modes → is there a fixed eval set? how big?")}`,
       handling: todo(
         "Siftt → failure-modes → what happens when a regression is caught",
