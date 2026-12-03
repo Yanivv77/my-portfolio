@@ -18,7 +18,7 @@
 
 import { useEffect, useRef } from "react";
 
-// motion-id: showcase-scene, showcase-progress
+// motion-id: showcase-scene, showcase-progress, showcase-rail
 export function ShowcaseController() {
   const anchor = useRef<HTMLSpanElement>(null);
 
@@ -139,8 +139,12 @@ export function ShowcaseController() {
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (!pinned()) return;
-        const p = progress() * (n - 1);
+        const whole = progress();
+        const p = whole * (n - 1);
         show(Math.round(p));
+        // The scroll rail's line of light, and its cue's exit at the end.
+        root.style.setProperty("--showcase-p", String(whole));
+        root.toggleAttribute("data-last", index === n - 1);
         // The active ring fills as its scene's stretch of scroll is used.
         root.style.setProperty("--scene-p", String(p - Math.floor(p) || 1));
       });

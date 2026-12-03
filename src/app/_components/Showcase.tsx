@@ -109,7 +109,9 @@ export function Showcase() {
                   </p>
                   <span className="scene-cta">
                     Read the case study
-                    <span className="scene-cta-line" aria-hidden="true" />
+                    <span className="scene-cta-line" aria-hidden="true">
+                      →
+                    </span>
                   </span>
                 </Link>
                 <p className="scene-metric">
@@ -173,6 +175,36 @@ export function Showcase() {
               <span className="sr-only"> showcase</span>
             </button>
           </div>
+        </div>
+
+        {/* motion-id: showcase-rail. Says the section is walked by
+            scrolling: a line of light fills from stop to stop with the
+            scroll, and a "Scroll" cue runs until the last project. Shown
+            only while the section pins (CSS). Decorative: the scene count
+            and thumbnails carry the same information. */}
+        <div className="showcase-rail" aria-hidden="true">
+          <span className="showcase-rail-track">
+            <span className="showcase-rail-fill" />
+            {scenes.map((s, i) => (
+              <span
+                key={s.slug}
+                className="showcase-rail-stop"
+                data-scene={s.slug}
+                data-on={i === 0 ? "" : undefined}
+                style={
+                  {
+                    "--at": scenes.length > 1 ? i / (scenes.length - 1) : 0,
+                  } as CSSProperties
+                }
+              >
+                <span className="showcase-rail-num">{pad(i + 1)}</span>
+              </span>
+            ))}
+          </span>
+          <span className="showcase-rail-hint">
+            <span className="showcase-rail-cue" />
+            Scroll
+          </span>
         </div>
       </div>
 
