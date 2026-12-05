@@ -3185,6 +3185,38 @@ html[data-header="hidden"] .section-nav {
   color: var(--fg-muted);
 }
 
+.result-swipe {
+  display: none;
+}
+
+/* Phones: a whole app screen at phone width is too small to read, so it
+   shows at a readable width inside a frame that swipes sideways; the right
+   edge fades while there's more to see. */
+@media (max-width: 759px) {
+  .result-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border-radius: var(--radius);
+    box-shadow: var(--edge);
+    mask-image: linear-gradient(
+      to right,
+      black calc(100% - var(--space-7)),
+      transparent
+    );
+  }
+  .result-scroll > .visual {
+    inline-size: 220%;
+  }
+  .result-swipe {
+    display: inline;
+  }
+}
+
+.result-scroll:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+
 /* impact */
 
 /* Results as a figures row: each number on a hairline with its label under
@@ -3675,11 +3707,15 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
-/* Below wide desktop the facts stay on one line; the stack is on About and
-   on every case study. */
+/* Below wide desktop the stack takes its own line under the other facts,
+   lined up with their text (past the dot). */
 @media (max-width: 1199px) {
   .hero-fact[data-fact="stack"] {
-    display: none;
+    flex-basis: 100%;
+    padding-inline-start: calc(var(--space-2) + var(--space-3));
+  }
+  .hero-fact[data-fact="stack"]::before {
+    content: none;
   }
 }
 

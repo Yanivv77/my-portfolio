@@ -468,12 +468,27 @@ export default async function CaseStudyPage({ params }: Props) {
               <div className="results">
                 {results.map((r) => (
                   <figure key={r.caption} className="result">
-                    <Visual
-                      visual={r.visual}
-                      sizes="(max-width: 760px) 100vw, 1200px"
-                    />
+                    {/* Phones: the screen at twice the width, swiped
+                        sideways, so its text reads in place (globals.css). */}
+                    <div
+                      className="result-scroll"
+                      tabIndex={0}
+                      role="region"
+                      aria-label={`${r.caption}, scrolls sideways`}
+                    >
+                      <Visual
+                        visual={r.visual}
+                        sizes="(max-width: 760px) 220vw, 1200px"
+                      />
+                    </div>
                     <figcaption>
-                      <span>{r.caption}</span>
+                      <span>
+                        {r.caption}
+                        <span className="result-swipe" aria-hidden="true">
+                          {" "}
+                          · swipe to see it all
+                        </span>
+                      </span>
                       {/* Full-width app screens are too small to read on a
                         phone; the original opens at full size. */}
                       {"src" in r.visual ? (
