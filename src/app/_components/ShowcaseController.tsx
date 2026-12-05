@@ -18,7 +18,7 @@
 
 import { useEffect, useRef } from "react";
 
-// motion-id: showcase-scene, showcase-progress, showcase-rail
+// motion-id: showcase-scene, showcase-progress, showcase-rail, vt-portal
 export function ShowcaseController() {
   const anchor = useRef<HTMLSpanElement>(null);
 
@@ -103,6 +103,7 @@ export function ShowcaseController() {
     const show = (next: number) => {
       if (next === index) return;
       index = Math.max(0, Math.min(n - 1, next));
+      shownAt = performance.now();
       const slug = slugs[index]!;
       const world = worlds.get(slug);
       if (world) root.dataset.world = world;
@@ -134,14 +135,63 @@ export function ShowcaseController() {
       return run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 0;
     };
 
+    /** Scroll position at which scene `i` rests (the middle of its stretch). */
+    const restTop = (i: number) => {
+      const r = root.getBoundingClientRect();
+      const run = r.height - window.innerHeight;
+      return window.scrollY + r.top + (run * i) / (n - 1);
+    };
+
+    // One scene per gesture: a fast flick inside the track moves on by one
+    // scene, never past one (Siftt can't be skipped). Once the scroll goes
+    // quiet it eases onto that scene's resting point; the pinned screen
+    // doesn't move, so the settle is invisible except for the rail. Leaving
+    // the track (past either end) is never held back.
+    let rest = 0;
+    let jumping = false;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const QUIET_MS = 180;
+    /** A scene on screen this long counts as seen, so a slow, continuous
+     * scroll goes on to the next without having to stop. */
+    const SEEN_MS = 900;
+    let shownAt = 0;
+    let lastY = window.scrollY;
+
+    const settleScene = () => {
+      if (!pinned()) return;
+      const whole = progress();
+      jumping = false;
+      rest = index;
+      if (whole <= 0 || whole >= 1) return;
+      const top = restTop(index);
+      if (Math.abs(top - window.scrollY) > 2)
+        window.scrollTo({ top, behavior: motion ? "smooth" : "auto" });
+    };
+
     const onScroll = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (!pinned()) return;
-        const whole = progress();
+        const r = root.getBoundingClientRect();
+        const run = r.height - window.innerHeight;
+        const whole = run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 0;
         const p = whole * (n - 1);
-        show(Math.round(p));
+        const raw = Math.round(p);
+        const inside = whole > 0 && whole < 1;
+        // More than most of a scene in one frame is a jump (a link to #work,
+        // Home/End), not a gesture: it lands where it lands.
+        const y = window.scrollY;
+        if (Math.abs(y - lastY) > (run / (n - 1)) * 0.75) jumping = true;
+        lastY = y;
+        if (performance.now() - shownAt > SEEN_MS) rest = index;
+        show(
+          inside && !jumping
+            ? Math.max(rest - 1, Math.min(rest + 1, raw))
+            : raw,
+        );
+        clearTimeout(quiet);
+        quiet = setTimeout(settleScene, QUIET_MS);
         // The scroll rail's line of light, and its cue's exit at the end.
         root.style.setProperty("--showcase-p", String(whole));
         root.toggleAttribute("data-last", index === n - 1);
@@ -158,19 +208,45 @@ export function ShowcaseController() {
       syncVideo();
     };
 
+    // motion-id: vt-portal. Opening a case study from its scene: the new
+    // page is revealed through a circle of light that grows out of the
+    // scene's object (CSS reads --vt-x/--vt-y). Marked on <html> only for
+    // this navigation, so every other page change keeps its own transition.
+    let portalEnd: ReturnType<typeof setTimeout> | undefined;
+    const openPortal = () => {
+      if (!motion) return;
+      const media = root.querySelector<HTMLElement>(".showcase-media");
+      const r = (media ?? root).getBoundingClientRect();
+      const html = document.documentElement;
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      // The circle is done once it reaches the farthest corner.
+      const reach = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+      html.style.setProperty("--vt-x", `${Math.round(x)}px`);
+      html.style.setProperty("--vt-y", `${Math.round(y)}px`);
+      html.style.setProperty("--vt-reach", `${Math.ceil(reach)}px`);
+      html.dataset.vt = "portal";
+      clearTimeout(portalEnd);
+      portalEnd = setTimeout(() => delete html.dataset.vt, 2400);
+    };
+
     const onClick = (e: Event) => {
       const target = e.target as Element;
+      if (target.closest(".scene-link")) return openPortal();
       if (target.closest(".scene-pause")) return setPaused(!paused);
       const btn = target.closest<HTMLElement>(".scene-thumb");
       if (!btn) return;
       const i = slugs.indexOf(btn.dataset.scene!);
       if (i === -1) return;
       if (!pinned()) return show(i);
-      // Scroll to the middle of that scene's stretch of the track.
-      const r = root.getBoundingClientRect();
-      const run = r.height - window.innerHeight;
+      // A thumbnail may jump several scenes: no one-step hold on the way.
+      jumping = true;
+      rest = i;
       window.scrollTo({
-        top: window.scrollY + r.top + (run * i) / (n - 1),
+        top: restTop(i),
         behavior: motion ? "smooth" : "auto",
       });
     };
@@ -208,6 +284,9 @@ export function ShowcaseController() {
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
+      clearTimeout(quiet);
+      // Not cleared on unmount: the navigation that unmounts this section is
+      // the one the portal is for. The timer removes the mark afterwards.
       io.disconnect();
       root.removeEventListener("click", onClick);
       window.removeEventListener("scroll", onScroll);

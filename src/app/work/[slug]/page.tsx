@@ -17,6 +17,7 @@ import {
 } from "@/lib/case-studies";
 import { hasTodo, stripTodos } from "@/lib/todo";
 import { siteConfig } from "@/lib/site";
+import { AgentReplay } from "./_components/AgentReplay";
 import { Diagram } from "./_components/Diagram";
 import { SectionNav } from "./_components/SectionNav";
 
@@ -419,6 +420,8 @@ export default async function CaseStudyPage({ params }: Props) {
                 </>
               ) : null}
               <Diagram arch={architecture} />
+              {/* The replay's test emails come from this project's eval set. */}
+              {study.slug === "ai-customer-support" ? <AgentReplay /> : null}
               <h3 className="cs-subheading">Key decisions</h3>
               <ol className="decisions">
                 {architecture.decisions.map((d) => (

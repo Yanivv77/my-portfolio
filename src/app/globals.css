@@ -1770,6 +1770,374 @@ html[data-header="hidden"] .section-nav {
   line-height: 1.7;
 }
 
+/* ---------- case study: watch it decide (agent replay) ----------
+   Under the AI Customer Support system diagram: four test emails as a row of
+   tabs, then one run: the email, the pipeline's steps on a line of light
+   (model steps glow in the support world's color, the code step is plain
+   ink, a skipped step is dashed), then the outcome. Teal means a person
+   takes over, as everywhere on the site. */
+.replay {
+  --world: var(--world-support);
+  --glow: var(--glow-support);
+  --world-surface: color-mix(in oklab, var(--world), var(--bg-raise) 40%);
+  --world-rule: color-mix(in oklab, var(--glow) 38%, transparent);
+  max-width: 48rem;
+}
+
+.replay-note {
+  max-width: 56ch;
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+
+.replay-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+/* motion-id: replay-pick */
+.replay-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  background: transparent;
+  box-shadow: var(--edge);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-ui) var(--ease-out),
+    box-shadow var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) var(--ease-out),
+    translate var(--dur-ui) var(--ease-out),
+    scale var(--dur-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .replay-pick:hover {
+    color: var(--fg);
+    box-shadow: var(--edge-strong);
+    translate: 0 calc(-1 * var(--hairline) * 2);
+  }
+}
+
+.replay-pick:active {
+  translate: 0 0;
+  scale: 0.98;
+}
+
+.replay-pick[aria-pressed="true"] {
+  color: var(--fg);
+  background: var(--world-surface);
+  box-shadow: inset 0 0 0 var(--hairline) var(--world-rule);
+}
+
+/* Which way it goes, as a dot: glow = answered, teal = a person. */
+.replay-pick-action {
+  flex: none;
+  inline-size: var(--space-2);
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--glow);
+}
+
+.replay-pick-action[data-action="escalate"] {
+  background: var(--teal);
+}
+
+/* Room for two even columns: the four tabs sit as a tidy 2 × 2. */
+@media (min-width: 640px) {
+  .replay-picker {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.replay-stage {
+  min-width: 0;
+  margin-top: var(--space-4);
+}
+
+/* The run: one quiet panel in the support world. */
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  background: var(--world-surface);
+  box-shadow: inset 0 0 0 var(--hairline) var(--world-rule);
+}
+
+.run[hidden] {
+  display: none;
+}
+
+/* The email: a message card. */
+.run-email {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--bg-sunk);
+  box-shadow: var(--edge);
+}
+
+.run-email-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--fg-dim);
+}
+
+.run-from {
+  font-weight: var(--weight-strong);
+  color: var(--fg-muted);
+}
+
+.run-subject {
+  font-family: var(--font-code);
+}
+
+.run-body {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+/* The steps, on one line of light. */
+.run-steps {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding-inline-start: var(--space-6);
+}
+
+.run-steps::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-start: calc(var(--space-2) + var(--hairline));
+  inline-size: var(--hairline);
+  background: var(--world-rule);
+}
+
+.run-step {
+  position: relative;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Each step's node: the site's ring of light. */
+.run-node {
+  position: absolute;
+  /* Over the line of light, which passes behind each ring. */
+  z-index: 1;
+  inset-block-start: 0.25em;
+  inset-inline-start: calc(-1 * var(--space-6));
+  inline-size: calc(var(--space-4) + var(--hairline) * 2);
+  aspect-ratio: 1;
+  border: var(--ring-w) solid var(--glow);
+  border-radius: var(--radius-pill);
+  background: var(--world-surface);
+  box-shadow: 0 0 var(--space-3)
+    color-mix(in oklab, var(--glow) 45%, transparent);
+}
+
+.run-step[data-kind="code"] .run-node {
+  border-color: var(--fg);
+  box-shadow: none;
+}
+
+.run-step[data-kind="skip"] .run-node {
+  border-style: dashed;
+  border-color: var(--fg-dim);
+  box-shadow: none;
+}
+
+.run-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+
+.run-who {
+  font-weight: var(--weight-strong);
+  color: var(--fg);
+}
+
+.run-does {
+  color: var(--fg-muted);
+}
+
+.run-step[data-kind="skip"] :is(.run-who, .run-does) {
+  color: var(--fg-dim);
+}
+
+.run-step[data-kind="skip"] .run-who {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--hairline);
+}
+
+.run-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin-top: var(--space-1);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}
+
+.run-fields > div {
+  display: flex;
+  gap: 0.5ch;
+}
+
+.run-fields dt {
+  color: var(--fg-dim);
+}
+
+.run-fields dt::after {
+  content: ":";
+}
+
+.run-fields dd {
+  color: var(--fg-muted);
+}
+
+/* A field that sends the email to a person. */
+.run-fields > [data-flag] dd {
+  color: var(--teal);
+}
+
+.run-note {
+  margin-top: var(--space-1);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  color: var(--glow);
+}
+
+.run-rule {
+  margin-top: var(--space-1);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  color: var(--fg-dim);
+}
+
+.run-rule span {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--fg);
+  background: var(--bg-sunk);
+  box-shadow: var(--edge-strong);
+}
+
+/* The outcome: glow when the AI answered, teal when a person takes over. */
+.run-outcome {
+  --mark: var(--glow);
+  padding-top: var(--space-4);
+  border-top: var(--hairline) solid var(--world-rule);
+}
+
+.run-outcome[data-action="escalate"] {
+  --mark: var(--teal);
+}
+
+.run-outcome-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-strong);
+  color: var(--fg);
+}
+
+.run-outcome-mark {
+  inline-size: var(--space-2);
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  background: var(--mark);
+  box-shadow: 0 0 var(--space-3) var(--mark);
+}
+
+.run-outcome-detail {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+/* motion-id: replay-run */
+/* Replaying: each part waits, then lands; a step's ring pulses while it
+   "thinks", and its result shows when it's done. Only while replaying:
+   without JS or under reduced motion every run is complete. */
+@media (prefers-reduced-motion: no-preference) {
+  .run[data-replaying] [data-at] {
+    transition:
+      opacity var(--dur-reveal) var(--ease-out),
+      translate var(--dur-reveal) var(--ease-out);
+  }
+  .run[data-replaying] [data-at]:not([data-shown]) {
+    opacity: 0;
+    translate: 0 var(--reveal-rise);
+  }
+  .run[data-replaying]
+    .run-step:not([data-done])
+    :is(.run-fields, .run-note, .run-rule) {
+    opacity: 0;
+  }
+  .run[data-replaying] .run-step :is(.run-fields, .run-note, .run-rule) {
+    transition: opacity var(--dur-reveal) var(--ease-out);
+  }
+  .run[data-replaying]
+    .run-step[data-shown]:not([data-done]):not([data-kind="skip"])
+    .run-node {
+    animation: run-think var(--dur-breathe) var(--ease-breathe) infinite;
+    animation-duration: calc(var(--dur-reveal) * 1.4);
+  }
+  /* The line of light fills down to the step that is running. */
+  .run-steps::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-2);
+    inset-inline-start: calc(var(--space-2) + var(--hairline));
+    inline-size: var(--hairline);
+    background: var(--glow);
+    box-shadow: 0 0 var(--space-2) var(--glow);
+    transform-origin: top;
+    scale: 1 var(--fill, 1);
+    transition: scale var(--dur-reveal) var(--ease-out);
+  }
+  .run[data-replaying] .run-steps {
+    --fill: 0;
+  }
+  .run[data-replaying] .run-steps:has(.run-step:nth-child(1)[data-done]) {
+    --fill: 0.34;
+  }
+  .run[data-replaying] .run-steps:has(.run-step:nth-child(2)[data-done]) {
+    --fill: 0.67;
+  }
+  .run[data-replaying] .run-steps:has(.run-step:nth-child(3)[data-done]) {
+    --fill: 1;
+  }
+}
+
+@keyframes run-think {
+  50% {
+    scale: 1.35;
+    box-shadow: 0 0 var(--space-5) var(--glow);
+  }
+}
+
 /* ---------- home: other work ---------- */
 
 .other-work {
@@ -2487,7 +2855,8 @@ html[data-header="hidden"] .section-nav {
   margin-top: var(--space-4);
 }
 
-.cs-body p {
+/* The replay sets its own text colors. */
+.cs-body p:where(:not(.replay *)) {
   color: var(--fg);
 }
 
@@ -4260,6 +4629,75 @@ a:focus-visible:not(.btn, .nav-email) {
   }
 }
 
+/* motion-id: vt-portal */
+/* Opening a case study from its Selected work scene: the case page is
+   revealed through a soft circle of light that grows out of the scene's
+   object (ShowcaseController sets --vt-x/--vt-y and html[data-vt]), while
+   the object and the title fly to their places in front of it. The home page
+   stays where it was and dims behind the opening, so it reads as going
+   into the project rather than leaving one page for another. */
+@property --vt-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+html[data-vt="portal"] {
+  /* The soft rim of the opening. --vt-reach (the farthest corner) comes
+     from the controller. */
+  --vt-rim: calc(var(--space-8) * 2);
+}
+
+/* The click answers at once: while the case page loads, the scene's object
+   gathers its light (brighter, a touch closer), so the wait reads as the
+   opening charging up rather than a dead moment. */
+html[data-vt="portal"] .scene-media[data-on] {
+  scale: 1.05;
+  filter: brightness(1.3) saturate(1.15);
+  transition:
+    scale var(--dur-reveal) var(--ease-out),
+    filter var(--dur-reveal) var(--ease-out),
+    opacity var(--dur-scene) var(--ease-out),
+    visibility 0s;
+}
+
+html[data-vt="portal"]::view-transition-old(.page-exit) {
+  animation: vt-recede var(--dur-portal) var(--ease-portal) both;
+}
+
+html[data-vt="portal"]::view-transition-group(.page-enter) {
+  z-index: 1;
+}
+
+html[data-vt="portal"]::view-transition-group(.morph) {
+  z-index: 2;
+}
+
+html[data-vt="portal"]::view-transition-new(.page-enter) {
+  animation: vt-portal var(--dur-portal) var(--ease-portal) both;
+  mask-image: radial-gradient(
+    circle at var(--vt-x, 50%) var(--vt-y, 50%),
+    var(--fg) var(--vt-r),
+    transparent calc(var(--vt-r) + var(--vt-rim))
+  );
+}
+
+@keyframes vt-portal {
+  from {
+    --vt-r: 0px;
+  }
+  to {
+    --vt-r: calc(var(--vt-reach, 150vmax) + var(--vt-rim));
+  }
+}
+
+@keyframes vt-recede {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
 /* Shared elements (titles, objects, the portrait) land first: they travel
    while the old page leaves and arrive before the new page's text has
    risen in around them, so a title never crosses half-faded copy. */
@@ -4362,6 +4800,13 @@ html:active-view-transition .hero-portrait .portrait-ring {
   0% {
     translate: 0 0;
     scale: 1;
+    opacity: 1;
+  }
+  /* In flight it is a faint trail, so a scroll stopped halfway never leaves
+     a full ring hanging over the content; it brightens again as it lands. */
+  25%,
+  65% {
+    opacity: 0.22;
   }
   /* Down first, then across: an arc toward the scene rising from below. */
   45% {

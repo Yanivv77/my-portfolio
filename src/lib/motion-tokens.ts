@@ -65,6 +65,14 @@ export const showcase = {
   rise: "14px",
 } as const;
 
+/** Opening a case study from Selected work: the circle of light. */
+export const portal = {
+  /** The circle grows from the object to the far corner. */
+  s: 1.1,
+  /** Slow start so the circle is seen opening, then it sweeps out. */
+  ease: [0.7, 0, 0.25, 1],
+} as const;
+
 /** Exits run ~20% faster than entrances. */
 export const exitFactor = 0.8;
 
@@ -92,4 +100,6 @@ export const motionCssVars = {
   "--ease-breathe": bezier(easing.breathe),
   "--dur-breathe": `${breatheS}s`,
   "--dur-orbit": `${orbitS}s`,
+  "--dur-portal": `${portal.s}s`,
+  "--ease-portal": bezier(portal.ease),
 } as const;
