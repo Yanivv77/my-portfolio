@@ -74,6 +74,12 @@ export default function RootLayout({
       style={rootVars}
     >
       <body>
+        {/* The aura: slow fields of light behind every page (CSS only). */}
+        <div className="aura" aria-hidden="true">
+          <span className="aura-light aura-warm" />
+          <span className="aura-light aura-cool" />
+          <span className="aura-light aura-ember" />
+        </div>
         <a href="#main" className="skip-link">
           Skip to content
         </a>

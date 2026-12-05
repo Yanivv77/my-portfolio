@@ -48,7 +48,8 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  /* Transparent: the ground is html's, so the aura shows between them. */
+  background: transparent;
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: var(--text-base);
@@ -59,6 +60,149 @@ body {
 
 main {
   flex: 1;
+}
+
+/* ---------- the aura (motion-id: aura-drift, aura-world, aura-scroll) ----------
+   Behind every page, three wide fields of light drift on slow, unrelated
+   periods: warm ring light spilling from the portrait's corner, the color
+   of the world in view across the middle, and an ember of the accent low
+   down. The whole aura also slides gently as the page scrolls, so the light
+   moves with the visitor. Transforms only, on a fixed layer: compositor
+   work, no repaint of the page. Opaque sections (Selected work) cover it. */
+
+/* The cool field's color crossfades between worlds (a registered color can
+   transition). */
+@property --aura-cool {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* motion-id: aura-world */
+html {
+  --aura-cool: var(--aura-support);
+  transition: --aura-cool var(--dur-world) var(--ease-breathe);
+}
+
+html:has(.showcase[data-world="siftt"], main[data-world="siftt"]) {
+  --aura-cool: var(--aura-siftt);
+}
+
+html:has(.showcase[data-world="scout"], main[data-world="scout"]) {
+  --aura-cool: var(--aura-scout);
+}
+
+.aura {
+  position: fixed;
+  /* Taller than the screen, so its scroll slide never shows an edge. */
+  inset: 0 0 -16vh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+/* Each field is painted at a quarter of its size and scaled up four times:
+   a soft gradient looks the same, and the compositor moves a sixteenth of
+   the pixels. The margin keeps the scaled field on the box --size names. */
+.aura-light {
+  position: absolute;
+  inline-size: calc(var(--size) / 4);
+  block-size: calc(var(--size) / 4);
+  margin: calc(var(--size) * 0.375);
+  border-radius: var(--radius-pill);
+  scale: 4;
+  will-change: transform;
+}
+
+/* motion-id: aura-drift */
+.aura-warm {
+  --size: 80vmax;
+  top: -38vmax;
+  right: -26vmax;
+  background: radial-gradient(
+    closest-side in oklab,
+    var(--aura-warm),
+    transparent
+  );
+  animation: aura-drift-a var(--dur-drift-1) var(--ease-breathe) infinite
+    alternate;
+}
+
+/* motion-id: aura-drift */
+.aura-cool {
+  --size: 95vmax;
+  top: 18vh;
+  left: -34vmax;
+  background: radial-gradient(
+    closest-side in oklab,
+    var(--aura-cool),
+    transparent
+  );
+  animation: aura-drift-b var(--dur-drift-2) var(--ease-breathe) infinite
+    alternate;
+}
+
+/* motion-id: aura-drift */
+.aura-ember {
+  --size: 75vmax;
+  bottom: -46vmax;
+  right: 4vw;
+  background: radial-gradient(
+    closest-side in oklab,
+    var(--aura-ember),
+    transparent
+  );
+  animation: aura-drift-c var(--dur-drift-3) var(--ease-breathe) infinite
+    alternate;
+}
+
+@keyframes aura-drift-a {
+  to {
+    translate: -14vmax 9vmax;
+    scale: 4.7;
+  }
+}
+
+@keyframes aura-drift-b {
+  to {
+    translate: 22vmax -10vmax;
+    scale: 3.45;
+  }
+}
+
+@keyframes aura-drift-c {
+  to {
+    translate: -30vmax -6vmax;
+    scale: 4.5;
+  }
+}
+
+/* motion-id: aura-scroll */
+/* The light leans as the page scrolls (scroll-driven, no script). */
+@supports (animation-timeline: scroll()) {
+  .aura {
+    animation: aura-scroll linear both;
+    animation-timeline: scroll(root);
+  }
+
+  @keyframes aura-scroll {
+    to {
+      translate: 0 -14vh;
+    }
+  }
+}
+
+/* Reduced motion: the light stays, still. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    transition: none;
+  }
+
+  .aura,
+  .aura-light {
+    animation: none;
+  }
 }
 
 /* motion-id: color-hover */

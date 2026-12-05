@@ -73,6 +73,16 @@ export const portal = {
   ease: [0.7, 0, 0.25, 1],
 } as const;
 
+/**
+ * The aura behind every page: each field of light drifts on its own slow
+ * period (unrelated lengths, so the pattern never visibly repeats), and the
+ * cool field changes color with the world in view.
+ */
+export const aura = {
+  driftS: [23, 31, 37],
+  worldS: 1.6,
+} as const;
+
 /** Exits run ~20% faster than entrances. */
 export const exitFactor = 0.8;
 
@@ -102,4 +112,8 @@ export const motionCssVars = {
   "--dur-orbit": `${orbitS}s`,
   "--dur-portal": `${portal.s}s`,
   "--ease-portal": bezier(portal.ease),
+  "--dur-drift-1": `${aura.driftS[0]}s`,
+  "--dur-drift-2": `${aura.driftS[1]}s`,
+  "--dur-drift-3": `${aura.driftS[2]}s`,
+  "--dur-world": `${aura.worldS}s`,
 } as const;

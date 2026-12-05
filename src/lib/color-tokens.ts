@@ -4,7 +4,8 @@
  * <html> in the layout, next to the motion vars); places that can't read CSS
  * (OG images, the browser theme color) take sRGB hex via `hex()`.
  *
- * "Dark instrument": near-black with a slight cool tint, warm off-white ink,
+ * "Dark instrument": deep slate-blue lit by slow fields of light (the aura),
+ * warm off-white ink,
  * one signal accent. Teal means "a human is in the loop". Amber is reserved
  * for TODO highlights so they never read as part of the design.
  * Contrast is checked by scripts/check-tokens.mjs (AA for every text pair).
@@ -13,12 +14,13 @@
 type Oklch = readonly [l: number, c: number, h: number, alpha?: number];
 
 export const palette = {
-  bg: [0.17, 0.008, 255],
-  "bg-raise": [0.205, 0.009, 255],
-  "bg-sunk": [0.14, 0.008, 255],
+  // Deep slate-blue, not black: the room the ring light glows in.
+  bg: [0.205, 0.02, 258],
+  "bg-raise": [0.24, 0.022, 258],
+  "bg-sunk": [0.17, 0.018, 258],
   // Sticky bars: solid. Any translucency let the headings scrolling under
   // them show through (0.86, then 0.95 were both still readable).
-  "bg-glass": [0.17, 0.008, 255, 1],
+  "bg-glass": [0.205, 0.02, 258, 1],
   fg: [0.95, 0.012, 85],
   "fg-muted": [0.79, 0.012, 85],
   "fg-dim": [0.68, 0.01, 85],
@@ -51,6 +53,16 @@ export const palette = {
   /** The ring of warm light around the portrait (the scenes' ring light). */
   ring: [0.86, 0.09, 70],
   "ring-glow": [0.82, 0.12, 65, 0.32],
+  /**
+   * The aura: wide, slow fields of light behind every page. Warm is the ring
+   * light spilling from the portrait; ember is the accent, low; the cool
+   * field takes the color of the world in view.
+   */
+  "aura-warm": [0.74, 0.12, 62, 0.26],
+  "aura-ember": [0.66, 0.17, 42, 0.2],
+  "aura-support": [0.62, 0.13, 250, 0.34],
+  "aura-siftt": [0.6, 0.14, 35, 0.3],
+  "aura-scout": [0.66, 0.1, 195, 0.3],
 } as const satisfies Record<string, Oklch>;
 
 export type ColorToken = keyof typeof palette;

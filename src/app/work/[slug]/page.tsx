@@ -15,7 +15,7 @@ import {
   getCaseStudy,
   getNextCaseStudy,
 } from "@/lib/case-studies";
-import { hasTodo, stripTodos } from "@/lib/todo";
+import { hasTodo, showTodos, stripTodos } from "@/lib/todo";
 import { siteConfig } from "@/lib/site";
 import { AgentReplay } from "./_components/AgentReplay";
 import { Diagram } from "./_components/Diagram";
@@ -159,6 +159,20 @@ export default async function CaseStudyPage({ params }: Props) {
   const visual = caseVisual(study.slug);
   const teaser = visual?.teaser;
   const nextVisual = caseVisual(next.slug);
+  // Visitors never see a placeholder: a result still waiting for its
+  // screenshot, or a metric still waiting for its number, isn't drawn, and a
+  // section left with nothing drops out (with its section-bar link).
+  const results = study.result.filter(
+    (r) => showTodos || !("todo" in r.visual),
+  );
+  const impact = study.impact.filter(
+    (m) => showTodos || stripTodos(m.value) !== "",
+  );
+  const links = meta.links.filter((l) => showTodos || !hasTodo(l.href));
+  const omit = [
+    ...(results.length ? [] : ["s-result"]),
+    ...(impact.length ? [] : ["s-impact"]),
+  ];
 
   return (
     // Keyed by case, so moving to the next case study is a real page change.
@@ -214,7 +228,7 @@ export default async function CaseStudyPage({ params }: Props) {
           {/* Bottom line up front: the top three results, before any process.
             The full list, with notes, stays in the Impact section below. */}
           <dl className="impact impact-hero">
-            {study.impact.slice(0, 3).map((m) => (
+            {impact.slice(0, 3).map((m) => (
               <div key={m.label} className="impact-item">
                 <dt>{m.label}</dt>
                 <dd className="impact-value">
@@ -293,7 +307,7 @@ export default async function CaseStudyPage({ params }: Props) {
           after the last section instead of riding over the next case and
           the contact block. */}
         <div className="cs-flow">
-          <SectionNav />
+          <SectionNav omit={omit} />
 
           <div className="shell cs-grid">
             <section
@@ -336,11 +350,11 @@ export default async function CaseStudyPage({ params }: Props) {
                     </ul>
                   </dd>
                 </div>
-                {meta.links.length > 0 ? (
+                {links.length > 0 ? (
                   <div className="cs-meta-wide">
                     <dt>Links</dt>
                     <dd className="cs-links">
-                      {meta.links.map((l) =>
+                      {links.map((l) =>
                         hasTodo(l.href) ? (
                           <span key={l.label}>
                             {l.label}: <Rich text={l.href} />
@@ -440,60 +454,66 @@ export default async function CaseStudyPage({ params }: Props) {
             </Section>
           </div>
 
-          <section
-            data-section="result"
-            aria-labelledby="s-result"
-            className="shell cs-section cs-wide"
-          >
-            <SectionHeading
-              id="s-result"
-              label="The result"
-              headline={headlines.result}
-            />
-            <div className="results">
-              {study.result.map((r) => (
-                <figure key={r.caption} className="result">
-                  <Visual
-                    visual={r.visual}
-                    sizes="(max-width: 760px) 100vw, 1200px"
-                  />
-                  <figcaption>
-                    <span>{r.caption}</span>
-                    {/* Full-width app screens are too small to read on a
+          {results.length ? (
+            <section
+              data-section="result"
+              aria-labelledby="s-result"
+              className="shell cs-section cs-wide"
+            >
+              <SectionHeading
+                id="s-result"
+                label="The result"
+                headline={headlines.result}
+              />
+              <div className="results">
+                {results.map((r) => (
+                  <figure key={r.caption} className="result">
+                    <Visual
+                      visual={r.visual}
+                      sizes="(max-width: 760px) 100vw, 1200px"
+                    />
+                    <figcaption>
+                      <span>{r.caption}</span>
+                      {/* Full-width app screens are too small to read on a
                         phone; the original opens at full size. */}
-                    {"src" in r.visual ? (
-                      <a
-                        className="result-open"
-                        href={r.visual.src}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Full size
-                        <span className="sr-only">: {r.caption}</span> ↗
-                      </a>
-                    ) : null}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
+                      {"src" in r.visual ? (
+                        <a
+                          className="result-open"
+                          href={r.visual.src}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Full size
+                          <span className="sr-only">: {r.caption}</span> ↗
+                        </a>
+                      ) : null}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {/* Full width from here on: failure modes are the section that proves
           engineering maturity, so they get room to read as a table. */}
           <div className="shell cs-tail">
-            <Section name="impact" label="Impact" headline={headlines.impact}>
-              <dl className="impact">
-                {study.impact.map((m) => (
-                  <div key={m.label} className="impact-item">
-                    <dt>{m.label}</dt>
-                    <dd className="impact-value">
-                      <Rich text={m.value} />
-                    </dd>
-                    {m.note ? <dd className="impact-note">{m.note}</dd> : null}
-                  </div>
-                ))}
-              </dl>
-            </Section>
+            {impact.length ? (
+              <Section name="impact" label="Impact" headline={headlines.impact}>
+                <dl className="impact">
+                  {impact.map((m) => (
+                    <div key={m.label} className="impact-item">
+                      <dt>{m.label}</dt>
+                      <dd className="impact-value">
+                        <Rich text={m.value} />
+                      </dd>
+                      {m.note ? (
+                        <dd className="impact-note">{m.note}</dd>
+                      ) : null}
+                    </div>
+                  ))}
+                </dl>
+              </Section>
+            ) : null}
 
             <Section
               name="failure-modes"

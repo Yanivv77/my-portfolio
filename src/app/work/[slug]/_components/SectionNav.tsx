@@ -16,17 +16,19 @@ const SECTIONS = [
  * no JS (Lenis smooth-scrolls anchors when it's running). The spy only marks
  * the section currently in view.
  */
-export function SectionNav() {
+export function SectionNav({ omit = [] }: { omit?: string[] }) {
+  // A section with nothing to show yet (placeholders hidden) gets no link.
+  const sections = SECTIONS.filter((s) => !omit.includes(s.id));
   return (
     <nav aria-label="On this page" className="section-nav">
       <ol className="shell section-nav-list">
-        {SECTIONS.map((s) => (
+        {sections.map((s) => (
           <li key={s.id}>
             <a href={`#${s.id}`}>{s.label}</a>
           </li>
         ))}
       </ol>
-      <SectionNavSpy ids={SECTIONS.map((s) => s.id)} />
+      <SectionNavSpy ids={sections.map((s) => s.id)} />
     </nav>
   );
 }
