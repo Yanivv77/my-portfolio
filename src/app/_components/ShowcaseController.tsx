@@ -66,6 +66,12 @@ export function ShowcaseController() {
       for (const slug of slugs) {
         const v = videoOf(slug);
         if (!v) continue;
+        // A loop the layout hides (a scene led by its product screen on wide
+        // screens) is never loaded or played.
+        if (v.checkVisibility?.() === false) {
+          if (!v.paused) v.pause();
+          continue;
+        }
         const play =
           slug === slugs[index] &&
           motion &&

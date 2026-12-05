@@ -55,7 +55,9 @@ export function Showcase() {
                 height={1076}
                 sizes="(min-width: 960px) 90vw, 100vw"
                 quality={75}
-                loading={i === 0 ? "eager" : "lazy"}
+                // A scene led by its product screen hides the render on wide
+                // screens; lazy, so it's fetched only where it shows (phones).
+                loading={i === 0 && !s.artifact ? "eager" : "lazy"}
               />
               <video
                 className="scene-video"
@@ -67,6 +69,23 @@ export function Showcase() {
                 data-webm={s.video.webm}
                 tabIndex={-1}
               />
+              {/* motion-id: scene-artifact. The product, in front of its
+                  object: the real screen leads, the render becomes light
+                  behind it. Decorative here (the case study shows it with
+                  its caption). */}
+              {s.artifact ? (
+                <div className="scene-artifact">
+                  <Image
+                    src={s.artifact.src}
+                    alt=""
+                    width={s.artifact.width}
+                    height={s.artifact.height}
+                    sizes="(min-width: 960px) 50vw, 0px"
+                    quality={80}
+                    loading={i === 0 ? "eager" : "lazy"}
+                  />
+                </div>
+              ) : null}
             </div>
           ))}
         </div>

@@ -16,11 +16,15 @@ export type Scene = {
   world: World;
   poster: string;
   video: { mp4: string; webm: string };
+  /** The product itself: the case study's first real result screen, shown
+   * in front of the scene's object. Absent until the case has one. */
+  artifact?: { src: string; width: number; height: number };
 };
 
 export const scenes: Scene[] = caseStudies.flatMap((s) => {
   const v = caseVisual(s.slug);
   if (!v) return [];
+  const shot = s.result.map((r) => r.visual).find((x) => "src" in x);
   return [
     {
       slug: s.slug,
@@ -31,6 +35,10 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
       world: v.world,
       poster: v.scene.src,
       video: v.scene.video,
+      artifact:
+        shot && "src" in shot
+          ? { src: shot.src, width: shot.width, height: shot.height }
+          : undefined,
     },
   ];
 });

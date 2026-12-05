@@ -54,6 +54,10 @@
   --portrait-lg: 22rem;
   --portrait-md: 12rem;
   --ring-w: 1.5px;
+  /* Selected work: the product screen in front of its scene. */
+  --artifact-max: 46rem;
+  --artifact-depth: 1600px;
+  --shadow-artifact: 0 40px 80px -30px var(--shadow);
 
   --track-display: -0.04em;
   --track-title: -0.03em;
