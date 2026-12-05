@@ -83,6 +83,9 @@ export const aura = {
   worldS: 1.6,
 } as const;
 
+/** Selected work: one rise (or fall) of a product screen floating. */
+export const floatS = 4.5;
+
 /** Exits run ~20% faster than entrances. */
 export const exitFactor = 0.8;
 
@@ -116,4 +119,5 @@ export const motionCssVars = {
   "--dur-drift-2": `${aura.driftS[1]}s`,
   "--dur-drift-3": `${aura.driftS[2]}s`,
   "--dur-world": `${aura.worldS}s`,
+  "--dur-float": `${floatS}s`,
 } as const;
