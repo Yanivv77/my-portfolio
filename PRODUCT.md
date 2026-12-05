@@ -14,23 +14,23 @@ Yaniv Bialik's portfolio. It exists to get him interviews for AI-engineering rol
 
 ## Brand Personality
 
-Calm, precise, confident. A Swiss-Japanese design-school sensibility: strict grid, hairline rules, big clean type, one red accent, a lot of air. The voice is plain first-person, written for the people who hire. The one moment of spectacle is the hero, where his actual pipeline comes alive; everything else whispers.
+Calm, precise, confident. A Swiss-Japanese design-school sensibility: strict grid, hairline rules, big clean type, one orange accent, a lot of air, on a deep slate-blue ground lit by slow, drifting fields of light. The voice is plain first-person, written for the people who hire. The hero is his portrait inside a ring of warm light; the one moment of spectacle is that ring travelling from the person to the work as the page scrolls, where it becomes the first case study's ring. Everything else whispers.
 
 ## Anti-references
 
 - Generic developer templates: centered hero, gradient blob, "Hi, I'm X 👋", skill-bar charts.
-- SaaS landing-page clichés: hero-metric tiles, identical icon-card grids, glassmorphism.
+- SaaS landing-page clichés: hero-metric tiles, identical icon-card grids, glassmorphism as UI chrome (the case studies' rendered glass objects are imagery, not interface).
 - Busy "creative coder" sites where motion hides the content or slows the reader down.
 - Neon cyberpunk "AI" visuals (glowing brains, circuit boards, purple gradients).
 
 ## Design Principles
 
-1. **Show, don't claim.** The hero animates his real pipeline; case studies lead with measured results and failure modes.
+1. **Show, don't claim.** Case studies lead with measured results, his real system and its failure modes; the AI Customer Support case replays real decisions from its test set.
 2. **Recruiter in five seconds.** Role, experience, stack and the way to the work are readable before any motion finishes.
-3. **One signature, everything else quiet.** The pipeline animation is the only spectacle; the rest is grid, rules and type.
+3. **One signature, everything else quiet.** The ring of light (portrait to work) is the only spectacle; the drifting light behind the pages is ambience, never content; the rest is grid, rules and type.
 4. **Facts or a visible TODO.** No invented numbers; missing facts stay as highlighted TODOs until supplied.
 5. **Fast is part of the look.** Mobile Lighthouse 100, LCP under 1 s, no layout shift.
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA: body text ≥ 4.5:1, full keyboard path with visible focus rings, no serious axe violations. `prefers-reduced-motion` stops all motion (no smooth scroll, no split text, no looping signal) and text is never hidden at any point of an animation. Enforced by the Playwright suite in `tests/`.
+WCAG 2.2 AA: body text ≥ 4.5:1, full keyboard path with visible focus rings, no serious axe violations. `prefers-reduced-motion` stops all motion (no smooth scroll, no split text, no looping signal, the background light holds still) and text is never hidden at any point of an animation. Enforced by the Playwright suite in `tests/`.
