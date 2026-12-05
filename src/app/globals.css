@@ -2027,11 +2027,11 @@ html[data-header="hidden"] .section-nav {
 }
 
 /* The email: a message card. */
+/* The email: the head of the run, set off by a rule (no card inside the
+   run's card). */
 .run-email {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius);
-  background: var(--bg-sunk);
-  box-shadow: var(--edge);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--hairline) solid var(--world-rule, var(--line));
 }
 
 .run-email-meta {
@@ -2377,9 +2377,65 @@ html[data-header="hidden"] .section-nav {
    portrait's ring and the scenes' ring light). */
 
 .about-cta {
-  display: grid;
-  justify-items: center;
   padding-bottom: var(--section-gap);
+}
+
+/* motion-id: other-row-hover */
+/* One more row of the index: the name, the line, and the ring at the end
+   (the same columns as Other work, so the three line up). */
+.about-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem) var(--space-8);
+  gap: var(--space-1) var(--space-6);
+  align-items: center;
+  padding-block: clamp(var(--space-5), 3vh, var(--space-6));
+  border-block: var(--hairline) solid var(--line);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.about-row-label {
+  font-family: var(--font-serif);
+  font-size: var(--text-h2-serif);
+  line-height: 1;
+  letter-spacing: var(--track-serif);
+  transition:
+    color var(--dur-ui) var(--ease-out),
+    translate var(--dur-ui) var(--ease-out);
+}
+
+.about-row-line {
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.about-row .about-orb {
+  justify-self: end;
+}
+
+.about-row:hover .about-row-label,
+.about-row:focus-visible .about-row-label {
+  color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .about-row:hover .about-row-label {
+    translate: var(--space-2) 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .about-row {
+    grid-template-columns: 1fr auto;
+  }
+  .about-row-line {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .about-row .about-orb {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 /* motion-id: about-orbit */
@@ -2432,55 +2488,24 @@ html[data-header="hidden"] .section-nav {
 }
 
 /* motion-id: about-orbit */
-.about-orb:hover {
+.about-row:hover .about-orb {
   box-shadow:
     0 0 var(--space-7) var(--ring-glow),
     0 0 var(--space-4) var(--ring-glow);
   transition-duration: var(--dur-ui);
 }
 
+/* The face: a round arrow inside the ring of light. */
 .about-orb-face {
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-6);
-  border-radius: var(--radius-pill);
-  background: var(--bg-raise);
-}
-
-.about-orb-text {
   display: grid;
-  gap: var(--space-1);
-}
-
-.about-orb-kicker {
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--fg-muted);
-}
-
-.about-orb-label {
-  font-family: var(--font-serif);
-  font-size: var(--text-scene);
-  line-height: 1;
-  letter-spacing: var(--track-serif);
-}
-
-/* motion-id: btn-arrow */
-.about-orb-arrow {
-  margin-inline-start: var(--space-3);
+  place-items: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-pill);
   font-size: var(--text-h3);
   color: var(--accent);
-  transition: transform var(--dur-ui-exit) var(--ease-out);
-}
-
-/* motion-id: btn-arrow */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .about-orb:hover .about-orb-arrow {
-    transform: translateX(var(--space-2));
-    transition-duration: var(--dur-ui);
-  }
+  background: var(--bg-raise);
 }
 
 /* ---------- contact CTA ---------- */
@@ -2704,10 +2729,8 @@ html[data-header="hidden"] .section-nav {
   display: grid;
   gap: var(--space-2);
   margin-bottom: var(--space-7);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius);
-  background: var(--bg-sunk);
-  box-shadow: var(--edge);
+  padding-block: var(--space-4);
+  border-block: var(--hairline) solid var(--line);
 }
 
 @media (min-width: 900px) {
@@ -2858,13 +2881,16 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
+/* The facts as ruled rows, no card: the same hairline language as the
+   process, decisions and impact. */
 .cs-meta dl {
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius);
-  background: var(--bg-raise);
-  box-shadow: var(--edge);
+  gap: var(--space-3);
+}
+
+.cs-meta dl > div {
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--line);
 }
 
 .cs-meta dt {
@@ -3948,11 +3974,12 @@ html[data-header="hidden"] .section-nav {
   color: var(--glow);
 }
 
-/* The whole case study lives in its world, not only the hero: every card
-   in the body (meta, diagram steps, failure rows, the "what broke" panel)
-   sits on a surface tinted with the world's color and edged in its glow;
-   rules and kickers take the glow; a diagram step's kind is marked with a
-   small ring of light, the site's motif, instead of a dot. */
+/* The whole case study lives in its world, not only the hero: the boxes
+   that are boxes by nature (diagram steps, failure rows) sit on a surface
+   tinted with the world's color and edged in its glow; every rule (facts,
+   "what broke", process, decisions) and kicker takes the glow; a diagram
+   step's kind is marked with a small ring of light, the site's motif,
+   instead of a dot. */
 .cs[data-world] {
   --world-surface: color-mix(in oklab, var(--world), var(--bg-raise) 40%);
   --world-edge: inset 0 0 0 var(--hairline)
@@ -3960,10 +3987,13 @@ html[data-header="hidden"] .section-nav {
   --world-rule: color-mix(in oklab, var(--glow) 38%, transparent);
 }
 
-.cs[data-world]
-  :is(.diagram-step, .failure, .process-difficulty, .cs-meta > dl) {
+.cs[data-world] :is(.diagram-step, .failure) {
   background: var(--world-surface);
   box-shadow: var(--world-edge);
+}
+
+.cs[data-world] :is(.process-difficulty, .cs-meta dl > div) {
+  border-color: var(--world-rule);
 }
 
 /* Wide screens: the failures are one table, so the edge and tint go on the
@@ -4481,8 +4511,8 @@ html[data-nav-settle]
 }
 
 /* motion-id: btn-fill */
-/* The About card answers like every pill: an ink fill rises inside the
-   ring of light and its words turn dark (its arrow already travels). */
+/* The About row's ring answers like every pill: an ink fill rises inside
+   the ring of light and the arrow turns dark. */
 .about-orb-face {
   background-image: linear-gradient(var(--fg), var(--fg));
   background-repeat: no-repeat;
@@ -4493,25 +4523,14 @@ html[data-nav-settle]
     color var(--dur-ui) var(--ease-out);
 }
 
-.about-orb-kicker {
-  transition: color var(--dur-ui) var(--ease-out);
-}
-
-.about-orb:focus-visible .about-orb-face {
+.about-row:focus-visible .about-orb-face {
   background-size: 100% 100%;
   color: var(--bg);
 }
 
-.about-orb:focus-visible .about-orb-kicker {
-  color: var(--bg);
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .about-orb:hover .about-orb-face {
+  .about-row:hover .about-orb-face {
     background-size: 100% 100%;
-    color: var(--bg);
-  }
-  .about-orb:hover .about-orb-kicker {
     color: var(--bg);
   }
 }

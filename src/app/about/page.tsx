@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import { ContactCta } from "@/components/ContactCta";
+import { caseStudies } from "@/lib/case-studies";
+import { sceneMedia } from "@/lib/case-visuals";
 import { PageTransition } from "@/components/PageTransition";
 import { Portrait } from "@/components/Portrait";
 import { Rich } from "@/components/Rich";
@@ -120,7 +122,8 @@ export default function AboutPage() {
           </section>
         ) : null}
 
-        <ContactCta />
+        {/* The same contact block as Home, closing on the same object. */}
+        <ContactCta media={sceneMedia(caseStudies[0]!.slug)} />
       </main>
     </PageTransition>
   );
