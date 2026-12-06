@@ -79,8 +79,9 @@ function fitDescription(text: string, max = 160): string {
 
 /**
  * Section heading, bottom line up front: when the content provides a headline
- * (the section's main point as a sentence), it becomes the h2 and the plain
- * label ("The problem") shrinks to an eyebrow above it.
+ * (the section's main point as a sentence), it becomes the h2 on its own: no
+ * label above it. The plain label ("The problem") stays for screen readers,
+ * and the section bar already names every section.
  */
 function SectionHeading({
   id,
@@ -93,11 +94,6 @@ function SectionHeading({
 }) {
   return (
     <>
-      {headline ? (
-        <p className="cs-label" aria-hidden="true">
-          {label}
-        </p>
-      ) : null}
       <h2 id={id} className="cs-heading">
         {headline ? (
           <>

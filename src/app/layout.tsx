@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   metadataBase: siteConfig.url ? new URL(siteConfig.url) : undefined,
   title: {
     default: siteConfig.title,
-    template: `${subject.name} — %s`,
+    template: `${subject.name} · %s`,
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,

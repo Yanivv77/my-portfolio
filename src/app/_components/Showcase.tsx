@@ -198,7 +198,8 @@ export function Showcase() {
 
         {/* motion-id: showcase-rail. Says the section is walked by
             scrolling: a line of light fills from stop to stop with the
-            scroll, and a "Scroll" cue runs until the last project. Shown
+            scroll, and on phones a "Scroll" cue runs until the last
+            project. Shown
             only while the section pins (CSS). Decorative: the scene count
             and thumbnails carry the same information. */}
         <div className="showcase-rail" aria-hidden="true">
