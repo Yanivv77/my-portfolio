@@ -80,7 +80,7 @@ export function Showcase() {
                     alt=""
                     width={s.artifact.width}
                     height={s.artifact.height}
-                    sizes="(min-width: 960px) 50vw, 0px"
+                    sizes="(min-width: 960px) 50vw, 92vw"
                     quality={80}
                     loading={i === 0 ? "eager" : "lazy"}
                   />

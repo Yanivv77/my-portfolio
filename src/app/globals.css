@@ -890,9 +890,50 @@ html[data-header="hidden"] .section-nav {
 /* The product leads: its real screen floats alone in the scene's world,
    in place of the rendered object. Tilted a little toward the
    copy, edged in the world's glow, and drifting slowly while it rests.
-   Wide screens only; phones keep the framed plate. */
+   Phones: the same screen, flat and centered in the framed plate. */
 .scene-artifact {
   display: none;
+}
+
+@media (max-width: 959px) {
+  .scene-artifact {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-5) var(--space-4);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--glow) 16%, transparent),
+      transparent
+    );
+  }
+  .scene-artifact img {
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    border-radius: var(--radius);
+    box-shadow:
+      0 0 0 var(--hairline) color-mix(in oklab, var(--glow) 35%, transparent),
+      var(--shadow-artifact);
+  }
+  .scene-media:has(.scene-artifact) :is(.scene-still, .scene-video) {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
+  .scene-artifact img {
+    animation: artifact-bob var(--dur-float) var(--ease-breathe) infinite
+      alternate;
+  }
+}
+
+@keyframes artifact-bob {
+  to {
+    translate: 0 calc(-1 * var(--space-2));
+  }
 }
 
 @media (min-width: 960px) {
