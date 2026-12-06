@@ -19,7 +19,7 @@ const contentSchema = z.object({
     experience: text,
     stack: z.array(text).min(1).max(5),
     positioning: text,
-    /** The words of the positioning line set in italic (must appear in it). */
+    /** The words of the positioning line set in the accent (must appear in it). */
     positioningEmphasis: text,
     current: text,
     email: z.email(),
@@ -55,7 +55,7 @@ const raw = {
     // backend and the AI in between") and the stack in the home JSON-LD.
     experience: "3+ years, full-stack",
     stack: ["TypeScript", "Python", "React", "Next.js"],
-    positioning: "I build production AI agents and LLM pipelines.",
+    positioning: "I build production AI agents and LLM pipelines",
     positioningEmphasis: "AI agents",
     // Book format: "Currently at X, previously Y." Facts from the resume.
     current:
@@ -107,19 +107,19 @@ const raw = {
     ],
     principles: [
       {
-        title: "The model proposes, code decides.",
+        title: "The model proposes, code decides",
         body: "Models read, classify and write. Plain code makes the decisions that can’t bend: the numbers, the safety rules, what gets sent.",
       },
       {
-        title: "Validate every boundary.",
+        title: "Validate every boundary",
         body: "Model output goes through a schema (Zod or Pydantic) before anything else uses it. A malformed answer fails loudly.",
       },
       {
-        title: "Plan for wrong answers.",
+        title: "Plan for wrong answers",
         body: "Every agent I build has a set path for when it’s wrong: a hand-off to a person, an escalation, or a clear “couldn’t do this” state.",
       },
       {
-        title: "Evals before prompt changes.",
+        title: "Evals before prompt changes",
         body: "A small golden set that runs before a prompt change ships beats a large one nobody runs.",
       },
     ],

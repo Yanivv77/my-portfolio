@@ -26,10 +26,10 @@ export const support = {
     summary: `AI agents answer an e-bike shop’s customer emails from its own knowledge base, in English or Hebrew, in about a minute, and hand anything risky to a person with a suggested next step. ${todo("AI Customer Support → hero → measured result: golden-set pass rate and/or share of emails answered without a person")}`,
   },
   headlines: {
-    problem: "Reply in a minute, and never guess on a risky question.",
-    architecture: "The model proposes, Python decides.",
-    result: "Every decision is logged with the knowledge it used.",
-    failureModes: "Anything risky goes to a person.",
+    problem: "Reply in a minute, and never guess on a risky question",
+    architecture: "The model proposes, Python decides",
+    result: "Every decision is logged with the knowledge it used",
+    failureModes: "Anything risky goes to a person",
   },
   demo: {
     status: "ready",

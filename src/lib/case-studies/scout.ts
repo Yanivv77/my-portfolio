@@ -25,10 +25,10 @@ export const scout = {
     summary: `Give Scout a company’s website and your profile. It opens that company’s real careers board in a live cloud browser, searches it with your stack, and ranks the roles it actually finds, with reasons and honest gaps. ${todo("Scout → hero → the measured result")}`,
   },
   headlines: {
-    problem: "Ask a language model for open roles and it will invent some.",
+    problem: "Ask a language model for open roles and it will invent some",
     architecture:
-      "Roles come only from a live scrape. The model only ranks them.",
-    failureModes: "When the agent can’t do the job, it says so.",
+      "Roles come only from a live scrape. The model only ranks them",
+    failureModes: "When the agent can’t do the job, it says so",
   },
   demo: {
     status: "todo",

@@ -355,7 +355,7 @@ a:focus-visible:not(.btn, .nav-email) {
   background: var(--fg);
   color: var(--bg);
   border-radius: var(--radius);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .skip-link:focus-visible {
@@ -394,7 +394,7 @@ a:focus-visible:not(.btn, .nav-email) {
   font-family: var(--font-code);
   font-size: max(0.6em, var(--text-xs));
   vertical-align: super;
-  color: var(--accent);
+  color: var(--fg-dim);
 }
 
 .section-count::before {
@@ -446,7 +446,7 @@ a:focus-visible:not(.btn, .nav-email) {
   border-radius: var(--radius-pill);
   background: var(--fg);
   color: var(--bg);
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--text-sm);
   text-decoration: none;
   transition:
@@ -652,7 +652,7 @@ html[data-header="hidden"] .section-nav {
 
 .brand {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 500;
   font-size: var(--text-base);
   letter-spacing: -0.01em;
   text-decoration: none;
@@ -681,7 +681,7 @@ html[data-header="hidden"] .section-nav {
   background: var(--accent);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .site-nav .nav-email:hover {
@@ -1051,8 +1051,7 @@ html[data-header="hidden"] .section-nav {
   text-wrap: balance;
 }
 
-.hero-title em {
-  font-style: italic;
+.hero-accent {
   color: var(--accent);
 }
 
@@ -1518,7 +1517,6 @@ html[data-header="hidden"] .section-nav {
   position: absolute;
   inset: 0;
   background: var(--glow);
-  box-shadow: 0 0 var(--space-2) var(--glow);
   transform-origin: top;
   scale: 1 var(--showcase-p, 0);
   transition: background-color var(--dur-scene) var(--ease-out);
@@ -1542,9 +1540,7 @@ html[data-header="hidden"] .section-nav {
 
 .showcase-rail-stop[data-on] {
   scale: 1.35;
-  box-shadow:
-    inset 0 0 0 var(--ring-w) var(--glow),
-    0 0 var(--space-3) var(--glow);
+  box-shadow: inset 0 0 0 var(--ring-w) var(--glow);
 }
 
 .showcase-rail-num {
@@ -2366,7 +2362,6 @@ html[data-header="hidden"] .section-nav {
     inset-inline-start: calc(var(--space-2) + var(--hairline));
     inline-size: var(--hairline);
     background: var(--glow);
-    box-shadow: 0 0 var(--space-2) var(--glow);
     transform-origin: top;
     scale: 1 var(--fill, 1);
     transition: scale var(--dur-reveal) var(--ease-out);
@@ -2388,7 +2383,6 @@ html[data-header="hidden"] .section-nav {
 @keyframes run-think {
   50% {
     scale: 1.35;
-    box-shadow: 0 0 var(--space-5) var(--glow);
   }
 }
 
@@ -2459,16 +2453,19 @@ html[data-header="hidden"] .section-nav {
   color: var(--fg-muted);
 }
 
+/* Secondary text at rest; the accent arrives on hover, so orange stays rare. */
 .other-link {
   font-size: var(--text-sm);
-  color: var(--accent);
+  color: var(--fg-muted);
   text-decoration: none;
   white-space: nowrap;
   padding-block: var(--space-1);
+  transition: color var(--dur-ui) var(--ease-out);
 }
 
-.other-link:hover {
-  text-decoration: underline;
+.other-link:hover,
+.other-row:hover .other-link {
+  color: var(--accent);
 }
 
 @media (max-width: 760px) {
@@ -2563,8 +2560,6 @@ html[data-header="hidden"] .section-nav {
   color: var(--fg);
   text-decoration: none;
   background: var(--line-strong);
-  box-shadow: 0 0 var(--space-6) var(--ring-glow);
-  transition: box-shadow var(--dur-ui-exit) var(--ease-out);
 }
 
 .about-orb::before {
@@ -2595,14 +2590,6 @@ html[data-header="hidden"] .section-nav {
   to {
     rotate: 360deg;
   }
-}
-
-/* motion-id: about-orbit */
-.about-row:hover .about-orb {
-  box-shadow:
-    0 0 var(--space-7) var(--ring-glow),
-    0 0 var(--space-4) var(--ring-glow);
-  transition-duration: var(--dur-ui);
 }
 
 /* The face: a round arrow inside the ring of light. */
@@ -2694,7 +2681,6 @@ html[data-header="hidden"] .section-nav {
   inline-size: min(100%, var(--portrait-lg));
   aspect-ratio: 1;
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 var(--space-7) var(--ring-glow);
 }
 
 /* object-position aligns the image's p% point with the box's p% point, so
@@ -3127,7 +3113,7 @@ html[data-header="hidden"] .section-nav {
   margin-top: var(--space-6);
   margin-bottom: var(--space-3);
   font-size: var(--text-h3);
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
@@ -3201,7 +3187,7 @@ html[data-header="hidden"] .section-nav {
 }
 
 .diagram-label {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .diagram-detail {
@@ -3270,7 +3256,7 @@ html[data-header="hidden"] .section-nav {
 }
 
 .decision h4 {
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: var(--space-1);
 }
 
@@ -3282,7 +3268,7 @@ html[data-header="hidden"] .section-nav {
 
 /* "Trade-off": a plain run-in label, not a pill. */
 .label {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--fg);
 }
 
@@ -3427,7 +3413,7 @@ html[data-header="hidden"] .section-nav {
 }
 
 .failure-what {
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: var(--space-2);
 }
 
@@ -3454,7 +3440,7 @@ html[data-header="hidden"] .section-nav {
   .failures-head {
     padding: 0 var(--space-4) var(--space-2);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: 500;
     color: var(--fg-muted);
   }
 
@@ -4393,9 +4379,8 @@ html[data-header="hidden"] .section-nav {
   background-repeat: no-repeat;
   background-position: 50% 100%;
   background-size: 100% 0%;
-  box-shadow:
-    inset 0 0 0 var(--ring-w) color-mix(in oklab, var(--glow) 70%, transparent),
-    0 0 var(--space-5) color-mix(in oklab, var(--glow) 22%, transparent);
+  box-shadow: inset 0 0 0 var(--ring-w)
+    color-mix(in oklab, var(--glow) 55%, transparent);
   inline-size: fit-content;
   transition:
     background-size var(--dur-panel) var(--ease-out),

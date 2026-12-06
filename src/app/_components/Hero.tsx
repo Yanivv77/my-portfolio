@@ -27,7 +27,7 @@ export function Hero() {
     ) : (
       <>
         {positioning.slice(0, at)}
-        <em>{em}</em>
+        <span className="hero-accent">{em}</span>
         {positioning.slice(at + em.length)}
       </>
     );

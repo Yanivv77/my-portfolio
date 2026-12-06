@@ -35,7 +35,7 @@ export default function AboutPage() {
         <header className="shell about-hero">
           <p className="eyebrow">About</p>
           <div className="about-head">
-            <h1 className="display about-title">{subject.name}.</h1>
+            <h1 className="display about-title">{subject.name}</h1>
             {/* The first-person intro leads; Home's hero lines aren't
                 repeated here. */}
             <div className="about-lede">

@@ -31,7 +31,7 @@ const mono = Geist_Mono({
 const serif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
-  style: ["normal", "italic"],
+  style: "normal",
   variable: "--font-serif-face",
   display: "swap",
 });

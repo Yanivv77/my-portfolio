@@ -30,7 +30,7 @@ export function ContactCta({ media }: { media?: ContactMedia } = {}) {
       <div className="shell contact-inner">
         <div className="contact-copy">
           <h2 id="contact-title" className="contact-title" data-split-lines="">
-            Hiring for AI engineering? Let’s talk.
+            Hiring for AI engineering? Let’s talk
           </h2>
           <div className="contact-actions">
             <a className="btn" href={`mailto:${subject.email}`}>

@@ -33,13 +33,13 @@ export const siftt = {
   },
   headlines: {
     problem:
-      "Every deal arrives as three documents, and every number in them has to reach an underwriting model.",
+      "Every deal arrives as three documents, and every number in them has to reach an underwriting model",
     before:
-      "A 0→1 build: from the first investor demo to a product clients use.",
+      "A 0→1 build: from the first investor demo to a product clients use",
     architecture:
-      "Every number shows its source, and a person signs off before it reaches the workbook.",
+      "Every number shows its source, and a person signs off before it reaches the workbook",
     failureModes:
-      "Extraction can be wrong, so a person checks the mapping first.",
+      "Extraction can be wrong, so a person checks the mapping first",
   },
   demo: {
     status: "todo",
