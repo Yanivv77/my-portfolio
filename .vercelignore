@@ -6,10 +6,8 @@
 tests
 test-results
 playwright.config.ts
-BRIEF.md
 # video/image masters (encoded copies live in public/media)
 media-src
 screenshots
-AUDIT.md
-PLAN.md
-MISSING_CONTENT.md
+# Working notes (design, audits, content gaps)
+docs

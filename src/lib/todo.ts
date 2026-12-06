@@ -3,7 +3,7 @@
  *
  * Missing facts are written inline as `[[TODO: what's needed]]` so they stay
  * visible on the page (highlighted by <Rich>) and greppable for
- * MISSING_CONTENT.md. Set REQUIRE_COMPLETE_CONTENT=1 to require all
+ * docs/notes/MISSING_CONTENT.md. Set REQUIRE_COMPLETE_CONTENT=1 to require all
  * placeholders to be filled before building.
  */
 
@@ -55,7 +55,7 @@ export function assertNoTodos(label: string, value: unknown): void {
   if (found.length === 0) return;
   throw new Error(
     `${label}: ${found.length} unresolved [[TODO]] placeholder(s). ` +
-      `Fill them in (see MISSING_CONTENT.md) or unset REQUIRE_COMPLETE_CONTENT.\n` +
+      `Fill them in (see docs/notes/MISSING_CONTENT.md) or unset REQUIRE_COMPLETE_CONTENT.\n` +
       found.map((f) => `  - ${f}`).join("\n"),
   );
 }

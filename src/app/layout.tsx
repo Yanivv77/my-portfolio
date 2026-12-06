@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { colorCssVars, hex } from "@/lib/color-tokens";
 import { subject } from "@/lib/content";
 import { motionCssVars } from "@/lib/motion-tokens";
-import { siteConfig } from "@/lib/site";
+import { ogBase, siteConfig } from "@/lib/site";
 
 // One face for the voice and the text: Geist. The large voice (headlines,
 // titles, figures) is its light weight set tight; reading text and UI the
@@ -38,11 +38,7 @@ export const metadata: Metadata = {
   applicationName: siteConfig.name,
   authors: [{ name: subject.name, url: siteConfig.url }],
   creator: subject.name,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: siteConfig.name,
-  },
+  openGraph: { ...ogBase },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };

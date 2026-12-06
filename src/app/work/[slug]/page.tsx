@@ -16,7 +16,8 @@ import {
   getNextCaseStudy,
 } from "@/lib/case-studies";
 import { hasTodo, showTodos, stripTodos } from "@/lib/todo";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, author, JsonLd } from "@/lib/json-ld";
+import { ogBase, siteConfig } from "@/lib/site";
 import { AgentReplay } from "./_components/AgentReplay";
 import { Diagram } from "./_components/Diagram";
 import { SectionNav } from "./_components/SectionNav";
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? { canonical: `/work/${study.slug}` }
       : undefined,
     openGraph: {
+      ...ogBase,
       type: "article",
       url: siteConfig.url ? `/work/${study.slug}` : undefined,
       title,
@@ -165,9 +167,16 @@ export default async function CaseStudyPage({ params }: Props) {
     (m) => showTodos || stripTodos(m.value) !== "",
   );
   const links = meta.links.filter((l) => showTodos || !hasTodo(l.href));
+  // Prose sections whose every paragraph is still a placeholder.
+  const blank = (items: string[]) =>
+    !showTodos && items.every((p) => stripTodos(p).trim() === "");
+  const showBefore = !blank(study.before);
+  const showLearnings = !blank(study.learnings);
   const omit = [
     ...(results.length ? [] : ["s-result"]),
     ...(impact.length ? [] : ["s-impact"]),
+    ...(showBefore ? [] : ["s-before"]),
+    ...(showLearnings ? [] : ["s-learnings"]),
   ];
 
   return (
@@ -175,6 +184,17 @@ export default async function CaseStudyPage({ params }: Props) {
     <PageTransition key={study.slug}>
       {/* The page opens in its Selected work scene's color world (globals.css). */}
       <main id="main" className="cs" data-world={visual?.world}>
+        <JsonLd
+          data={{
+            "@type": "CreativeWork",
+            name: study.title,
+            headline: study.kicker,
+            description: stripTodos(study.hero.summary).trim(),
+            url: absoluteUrl(`/work/${study.slug}`),
+            author,
+            keywords: meta.stack.join(", "),
+          }}
+        />
         <header data-section="hero" className="shell cs-hero">
           {/* The case's object, in its own light on the right of the hero
             (wide screens): the same render as its Selected work scene, which
@@ -197,12 +217,12 @@ export default async function CaseStudyPage({ params }: Props) {
               }
             />
           ) : null}
-          <p className="eyebrow">
+          {/* Navigation, not a label: the way back sits alone above the
+            title, and the case's one-line pitch follows the title. */}
+          <p className="cs-back">
             <Link href="/#work" className="back-link">
               ← Case studies
             </Link>
-            <span aria-hidden="true"> · </span>
-            {study.kicker}
           </p>
           {/* motion-id: vt-morph. Same name as the showcase and next-case
             titles, so either morphs into this one. */}
@@ -214,6 +234,7 @@ export default async function CaseStudyPage({ params }: Props) {
           >
             {study.title}
           </h1>
+          <p className="cs-subtitle">{study.kicker}</p>
           {/* One lead, not two: the summary. The subtitle said the same thing
             in fewer words; it stays in the data for snippets and previews.
             The summary is also the text that stays this page's LCP on
@@ -233,6 +254,24 @@ export default async function CaseStudyPage({ params }: Props) {
               </div>
             ))}
           </dl>
+          {/* The code and the live product, where an engineer looks first;
+            the same links sit in the project facts below. */}
+          {links.some((l) => !hasTodo(l.href)) ? (
+            <p className="cs-hero-links">
+              {links
+                .filter((l) => !hasTodo(l.href))
+                .map((l) => (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    className="btn btn-quiet"
+                    rel="noreferrer"
+                  >
+                    {l.label} ↗
+                  </a>
+                ))}
+            </p>
+          ) : null}
         </header>
 
         <section
@@ -266,6 +305,9 @@ export default async function CaseStudyPage({ params }: Props) {
                       fetchPriority="high"
                     />
                   </DemoVideo>
+                  {demo.note ? (
+                    <p className="cs-demo-note">{demo.note}</p>
+                  ) : null}
                   <details className="transcript">
                     <summary>What the demo shows</summary>
                     <ol id="demo-transcript">
@@ -386,13 +428,15 @@ export default async function CaseStudyPage({ params }: Props) {
                 ) : null}
               </Section>
 
-              <Section
-                name="before"
-                label="How it was done before"
-                headline={headlines.before}
-              >
-                <Paragraphs items={study.before} />
-              </Section>
+              {showBefore ? (
+                <Section
+                  name="before"
+                  label="How it was done before"
+                  headline={headlines.before}
+                >
+                  <Paragraphs items={study.before} />
+                </Section>
+              ) : null}
             </div>
           </div>
 
@@ -561,13 +605,15 @@ export default async function CaseStudyPage({ params }: Props) {
               </ol>
             </Section>
 
-            <Section
-              name="learnings"
-              label="What I learned"
-              headline={headlines.learnings}
-            >
-              <Paragraphs items={study.learnings} />
-            </Section>
+            {showLearnings ? (
+              <Section
+                name="learnings"
+                label="What I learned"
+                headline={headlines.learnings}
+              >
+                <Paragraphs items={study.learnings} />
+              </Section>
+            ) : null}
           </div>
         </div>
 

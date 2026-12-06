@@ -42,6 +42,7 @@ export const support = {
       alt: "The support dashboard in sample-data mode",
     },
     durationSec: 25,
+    note: "Sample data: invented customers, not production figures.",
     transcript: [
       "The back-office dashboard in sample-data mode, with invented customers, at double speed. The figures on screen are sample data, not production results.",
       "Overview: emails handled, the share answered without a person, median time to reply, emails per day split by AI and person, and the latest activity.",

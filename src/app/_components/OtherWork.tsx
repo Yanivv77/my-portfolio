@@ -15,9 +15,6 @@ export function OtherWork() {
     >
       <h2 id="other-title" className="section-label">
         Other work
-        <span className="section-count" aria-hidden="true">
-          {otherWork.length}
-        </span>
       </h2>
       <ul className="other-list">
         {otherWork.map((p) => (

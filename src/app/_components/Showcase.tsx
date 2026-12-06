@@ -103,8 +103,10 @@ export function Showcase() {
                 data-on={i === 0 ? "" : undefined}
                 inert={i !== 0}
               >
-                <p className="scene-count">
-                  <span>{pad(i + 1)}</span> / {pad(scenes.length)}
+                {/* The rail and thumbnails show where you are; screen readers
+                    hear it here. */}
+                <p className="sr-only">
+                  {pad(i + 1)} of {pad(scenes.length)}
                 </p>
                 <Link
                   href={`/work/${s.slug}`}
@@ -198,8 +200,7 @@ export function Showcase() {
 
         {/* motion-id: showcase-rail. Says the section is walked by
             scrolling: a line of light fills from stop to stop with the
-            scroll, and on phones a "Scroll" cue runs until the last
-            project. Shown
+            scroll. Shown
             only while the section pins (CSS). Decorative: the scene count
             and thumbnails carry the same information. */}
         <div className="showcase-rail" aria-hidden="true">
@@ -220,10 +221,6 @@ export function Showcase() {
                 <span className="showcase-rail-num">{pad(i + 1)}</span>
               </span>
             ))}
-          </span>
-          <span className="showcase-rail-hint">
-            <span className="showcase-rail-cue" />
-            Scroll
           </span>
         </div>
       </div>

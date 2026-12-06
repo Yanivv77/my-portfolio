@@ -406,23 +406,6 @@ a:focus-visible:not(.btn, .nav-email) {
   color: var(--fg);
 }
 
-/* How many items follow, set as a superscript: (3). */
-.section-count {
-  margin-left: 0.3em;
-  font-family: var(--font-code);
-  font-size: max(0.6em, var(--text-xs));
-  vertical-align: super;
-  color: var(--fg-dim);
-}
-
-.section-count::before {
-  content: "(";
-}
-
-.section-count::after {
-  content: ")";
-}
-
 /* ---------- display type ---------- */
 
 .display {
@@ -622,9 +605,9 @@ a:focus-visible:not(.btn, .nav-email) {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
+  /* Solid, so no backdrop blur: a blur behind an opaque bar re-renders
+     the drifting light under it on every scroll frame for nothing. */
   background: var(--bg-glass);
-  backdrop-filter: blur(var(--blur-bar)) saturate(1.1);
-  -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(1.1);
   /* The hairline appears once the page has scrolled (HeaderScroll). */
   border-bottom: var(--hairline) solid transparent;
   transition:
@@ -641,8 +624,6 @@ html[data-scrolled] .site-header {
    page's own background elsewhere) and turns solid once the page scrolls. */
 html:not([data-scrolled]) .site-header {
   background-color: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 /* Hides on scroll down, returns on any scroll up. The case-study section
@@ -1261,17 +1242,6 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
-.scene-count {
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.scene-count span {
-  color: var(--fg);
-}
-
 .scene-link {
   display: grid;
   gap: var(--space-2);
@@ -1288,14 +1258,14 @@ html[data-header="hidden"] .section-nav {
   letter-spacing: var(--track-voice);
 }
 
+/* The case in one line, in the reading face: a sentence, not data. */
 .scene-kicker {
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--glow);
+  font-size: var(--text-base);
+  color: var(--fg);
 }
 
 .scene-outcome {
-  max-width: 30ch;
+  max-width: var(--measure-short);
   font-size: var(--text-sm);
   line-height: 1.55;
   color: var(--fg-muted);
@@ -1522,9 +1492,7 @@ html[data-header="hidden"] .section-nav {
     flex-wrap: wrap;
     align-items: end;
   }
-  .scene-count {
-    display: none;
-  }
+
   .scene-link {
     margin-top: 0;
   }
@@ -1551,8 +1519,7 @@ html[data-header="hidden"] .section-nav {
    Wide screens: a vertical line on the right edge with a numbered stop per
    project; a line of light fills it with the scroll (the controller writes
    --showcase-p, 0 to 1). Phones: the same line, across, under the
-   thumbnails, with a "Scroll" cue whose light runs along it, gone at the
-   last project. Only while the section pins and the controller is running. */
+   thumbnails. The moving line says "scroll" without a word. Only while the section pins and the controller is running. */
 /* Space kept from first paint (no layout shift); drawn once the controller
    runs, since only it moves the line. */
 .showcase-rail {
@@ -1628,57 +1595,8 @@ html[data-header="hidden"] .section-nav {
   color: var(--fg);
 }
 
-.showcase-rail-hint {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--fg-muted);
-  transition: opacity var(--dur-panel) var(--ease-out);
-}
-
-.showcase[data-last] .showcase-rail-hint {
-  opacity: 0;
-}
-
-/* The cue: a short line with a light running down it, on a loop. */
-.showcase-rail-cue {
-  position: relative;
-  overflow: hidden;
-  inline-size: var(--hairline);
-  block-size: var(--space-7);
-  background: var(--line);
-}
-
-.showcase-rail-cue::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 0;
-  block-size: 40%;
-  background: var(--glow);
-  translate: 0 -100%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .showcase-rail-cue::after {
-    animation: rail-cue var(--dur-breathe) var(--ease-breathe) infinite;
-  }
-}
-
-@keyframes rail-cue {
-  from {
-    translate: 0 -100%;
-  }
-  to {
-    translate: 0 250%;
-  }
-}
-
 /* Phones and tablets: across, under the thumbnails; numbers stay on the
-   thumbnails, so only the line, its stops and the cue remain. */
+   thumbnails, so only the line and its stops remain. */
 @media (max-width: 959px) {
   .showcase-rail {
     position: relative;
@@ -1705,57 +1623,12 @@ html[data-header="hidden"] .section-nav {
   .showcase-rail-num {
     display: none;
   }
-  .showcase-rail-hint {
-    flex-direction: row-reverse;
-  }
-  .showcase-rail-cue {
-    inline-size: var(--space-6);
-    block-size: var(--hairline);
-  }
-  .showcase-rail-cue::after {
-    inset-block: 0;
-    inline-size: 40%;
-    block-size: auto;
-    translate: -100% 0;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .showcase-rail-cue::after {
-      animation-name: rail-cue-across;
-    }
-  }
-}
-
-@keyframes rail-cue-across {
-  from {
-    translate: -100% 0;
-  }
-  to {
-    translate: 250% 0;
-  }
 }
 
 /* No pin on short screens: nothing to scroll through. */
 @media (max-height: 699px) {
   .showcase-rail {
     display: none;
-  }
-}
-
-/* Wide screens, pinned: the rail's numbered stops already say where you
-   are, so the panel's "01 / 03" count is left to screen readers, and the
-   filling line says "scroll" without a word. Phones keep both. */
-@media (min-width: 960px) and (min-height: 700px) {
-  .showcase-rail-hint {
-    display: none;
-  }
-  .scene-count {
-    position: absolute;
-    width: var(--hairline);
-    height: var(--hairline);
-    margin: calc(-1 * var(--hairline));
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
   }
 }
 
@@ -1802,6 +1675,44 @@ html[data-header="hidden"] .section-nav {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-1);
+}
+
+/* The CV and profiles: a quiet row of text links under the actions (Home's
+   hero) and under the address (the contact block). Third in rank after the
+   two pills, so plain words, no boxes. */
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.profile-links a {
+  display: inline-block;
+  padding-block: var(--space-2);
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
+  transition:
+    color var(--dur-ui) var(--ease-out),
+    text-decoration-color var(--dur-ui) var(--ease-out);
+}
+
+.profile-links a:hover {
+  color: var(--fg);
+  text-decoration-color: var(--ring);
+}
+
+.profile-links-kind {
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  color: var(--fg-dim);
+}
+
+.hero-links {
+  margin-top: calc(-1 * var(--space-2));
 }
 
 /* ---------- home: agent trace ----------
@@ -2531,7 +2442,6 @@ html[data-header="hidden"] .section-nav {
   font-size: var(--text-xs);
   font-weight: 400;
   letter-spacing: 0;
-  vertical-align: super;
   color: var(--fg-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -2669,9 +2579,14 @@ html[data-header="hidden"] .section-nav {
 }
 
 /* motion-id: about-orbit */
+/* The arc holds still at rest (the hero's ring is the page's one breathing
+   light) and orbits while the row is pointed at or focused. */
 @media (prefers-reduced-motion: no-preference) {
   .about-orb::before {
-    animation: orb-spin var(--dur-orbit) linear infinite;
+    animation: orb-spin var(--dur-orbit) linear infinite paused;
+  }
+  .about-row:is(:hover, :focus-visible) .about-orb::before {
+    animation-play-state: running;
   }
 }
 
@@ -2841,6 +2756,10 @@ html[data-header="hidden"] .section-nav {
   padding-block: var(--section-gap) var(--space-6);
 }
 
+.cs-back {
+  font-size: var(--text-sm);
+}
+
 .back-link {
   text-decoration: none;
   color: var(--fg-muted);
@@ -2883,20 +2802,11 @@ html[data-header="hidden"] .section-nav {
   display: grid;
   gap: var(--grid-gap);
   margin-block: var(--space-4) var(--space-5);
-  counter-reset: stage;
 }
 
 .process-stage {
-  counter-increment: stage;
   padding-top: var(--space-3);
   border-top: var(--hairline) solid var(--line-strong);
-}
-
-.process-stage::before {
-  content: counter(stage, decimal-leading-zero);
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--accent);
 }
 
 .process-stage h4 {
@@ -2937,7 +2847,8 @@ html[data-header="hidden"] .section-nav {
   gap: var(--space-1);
   padding-block: var(--space-3);
   border-bottom: var(--hairline) solid var(--line);
-  font-weight: var(--weight-display);
+  font-weight: var(--weight-text);
+  font-size: var(--text-lead);
 }
 
 /* The kind is a quiet column beside the question (above it on phones), in
@@ -3141,9 +3052,9 @@ html[data-header="hidden"] .section-nav {
   top: calc(var(--header-h) + var(--hairline));
   z-index: var(--z-subnav);
   margin-bottom: clamp(var(--space-6), 5vh, var(--space-7));
+  /* Solid, so no backdrop blur: a blur behind an opaque bar re-renders
+     the drifting light under it on every scroll frame for nothing. */
   background: var(--bg-glass);
-  backdrop-filter: blur(var(--blur-bar)) saturate(1.1);
-  -webkit-backdrop-filter: blur(var(--blur-bar)) saturate(1.1);
   border-block: var(--hairline) solid var(--line);
 }
 
@@ -3452,6 +3363,14 @@ html[data-header="hidden"] .section-nav {
 .impact-hero {
   margin-top: var(--space-6);
   max-width: 56rem;
+}
+
+/* Source and live links under the hero's numbers: quiet pills. */
+.cs-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
 .impact-item dt {
@@ -3774,24 +3693,6 @@ html[data-header="hidden"] .section-nav {
   max-width: 16ch;
 }
 
-/* A one-line status readout in mono, like a log line. */
-.state-status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--bg-sunk);
-  box-shadow: var(--edge);
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--fg-muted);
-}
-
-.state-code {
-  color: var(--accent);
-}
-
 /* 404: the ring of light that frames every case study's object, here with
    nothing in it. Behind the copy; breathes like the portrait's. */
 .state-empty {
@@ -3895,11 +3796,9 @@ html[data-header="hidden"] .section-nav {
 
 .hero-fact dt,
 .hero-fact dd,
-.section-count,
 .other-year,
 .impact-value,
-.timeline-period,
-.cs-meta dt {
+.timeline-period {
   font-family: var(--font-code);
   letter-spacing: var(--track-mono);
   font-variant-numeric: tabular-nums;
@@ -4159,10 +4058,6 @@ html[data-header="hidden"] .section-nav {
   pointer-events: none;
 }
 
-.cs[data-world] .cs-hero .eyebrow {
-  color: var(--glow);
-}
-
 /* The whole case study lives in its world, not only the hero: the boxes
    that are boxes by nature (diagram steps, failure rows) sit on a surface
    tinted with the world's color and edged in its glow; every rule (facts,
@@ -4275,7 +4170,6 @@ html[data-header="hidden"] .section-nav {
    numbers, links, the section bar's current mark and the
    diagram's model steps take the world's glow instead of the site orange
    (the site's own controls, buttons and focus keep the orange). */
-.cs[data-world] .process-stage::before,
 .cs[data-world] .cs-links a {
   color: var(--glow);
 }
@@ -4629,8 +4523,21 @@ html[data-nav-settle]
   column-gap: var(--space-4);
 }
 
-.cs-demo-media > :not(.demo-bar, .transcript) {
+.cs-demo-media > :not(.demo-bar, .transcript, .cs-demo-note) {
   grid-column: 1 / -1;
+}
+
+/* The sample-data note sits beside the controls; the transcript under it. */
+.cs-demo-media > .cs-demo-note {
+  grid-row: 2;
+  grid-column: 1;
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+.cs-demo-media > .cs-demo-note ~ .transcript {
+  grid-row: 3;
 }
 
 .cs-demo-media > .transcript {
@@ -4845,11 +4752,6 @@ a:focus-visible:not(.btn, .nav-email) {
   }
 }
 
-/* The case breadcrumb wraps on phones; keep its lines together. */
-.cs-hero .eyebrow {
-  line-height: 1.35;
-}
-
 /* Key decisions, wide screens: each decision on the left (what and why), its
    trade-off in its own column on the right, the way About pairs a principle
    with its reason. Uses the full width the architecture section has. */
@@ -4888,10 +4790,6 @@ a:focus-visible:not(.btn, .nav-email) {
       black 86%,
       transparent
     );
-  }
-  .scene-count {
-    display: block;
-    flex-basis: 100%;
   }
 }
 
@@ -5008,7 +4906,7 @@ a:focus-visible:not(.btn, .nav-email) {
 }
 
 ::view-transition-new(.page-enter) {
-  animation: vt-rise var(--dur-scene) var(--ease-out) var(--dur-ui) both;
+  animation: vt-rise var(--dur-reveal) var(--ease-out) var(--dur-micro) both;
 }
 
 @keyframes vt-sink {
@@ -5132,7 +5030,7 @@ html[data-vt="portal"]::view-transition-new(.page-enter) {
 }
 
 ::view-transition-new(.morph):only-child {
-  animation: vt-rise var(--dur-scene) var(--ease-out) var(--dur-ui) both;
+  animation: vt-rise var(--dur-reveal) var(--ease-out) var(--dur-micro) both;
 }
 
 /* motion-id: vt-morph */
@@ -5147,8 +5045,9 @@ html[data-vt="portal"]::view-transition-new(.page-enter) {
    The portrait's ring and the ring around each case study's object are one
    light. Scrolling from the hero into Selected work, the ring leaves the
    portrait (whose own ring steps aside), arcs down toward the rising scene,
-   grows to the scene's ring and takes its color, then dissolves into it as
-   the section pins. Scroll back and it returns home. Driven by a scroll
+   lands on the first case study (its render's ring, or the rail's first
+   stop where the product screen leads), then dissolves into it as the
+   section pins. Scroll back and it returns home. Driven by a scroll
    timeline (compositor, no handler); RingHandoff.tsx only measures the two
    rings. Wide screens with motion and scroll-timeline support only. */
 /* motion-id: ring-handoff */
@@ -5211,12 +5110,10 @@ html:active-view-transition .hero-portrait .portrait-ring {
   }
   85% {
     opacity: 1;
-    border-color: var(--glow-support);
   }
   100% {
     translate: calc(var(--hdx) * var(--px)) calc(var(--hdy) * var(--px));
     scale: var(--hk);
-    border-color: var(--glow-support);
     opacity: 0;
   }
 }

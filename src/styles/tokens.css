@@ -76,10 +76,13 @@
   --leading-body: 1.6;
 
   --weight-display: 500;
+  --weight-text: 400;
   --weight-strong: 500;
 
   /* Body line length. */
   --measure: 68ch;
+  /* Short supporting copy beside a large title (Selected work). */
+  --measure-short: 36ch;
 
   --underline-offset: 0.22em;
   --underline-thickness: 1px;
@@ -131,8 +134,6 @@
   /* Two elevation levels: resting and raised (hover). */
   --shadow-1: 0 1px 2px -1px var(--shadow);
   --shadow-2: 0 18px 40px -24px var(--shadow);
-
-  --blur-bar: 12px;
 
   /* ---------- layers ---------- */
   --z-raised: 3;

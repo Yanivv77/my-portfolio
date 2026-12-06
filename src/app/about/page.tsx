@@ -7,17 +7,23 @@ import { PageTransition } from "@/components/PageTransition";
 import { Portrait } from "@/components/Portrait";
 import { Rich } from "@/components/Rich";
 import { about, subject } from "@/lib/content";
-import { siteConfig } from "@/lib/site";
+import { absoluteUrl, JsonLd, person } from "@/lib/json-ld";
+import { ogBase, siteConfig } from "@/lib/site";
 import { showTodos, stripTodos } from "@/lib/todo";
+
+const description =
+  "Yaniv Bialik is an AI engineer who builds production LLM pipelines, document extraction and browser agents, with a background in real-estate tech.";
 
 export const metadata: Metadata = {
   title: "About",
-  description:
-    "Yaniv Bialik is an AI engineer who builds production LLM pipelines, document extraction and browser agents, with a background in real-estate tech.",
+  description,
   alternates: siteConfig.url ? { canonical: "/about" } : undefined,
   openGraph: {
+    ...ogBase,
+    type: "profile",
     url: siteConfig.url ? "/about" : undefined,
     title: `About · ${subject.name}`,
+    description,
   },
 };
 
@@ -32,8 +38,14 @@ export default function AboutPage() {
         {/* The name as a poster across the top; under it, the intro on the
             left and the portrait in its ring on the right (where Home's
             portrait lands on the way here). */}
+        <JsonLd
+          data={{
+            "@type": "ProfilePage",
+            url: absoluteUrl("/about"),
+            mainEntity: person,
+          }}
+        />
         <header className="shell about-hero">
-          <p className="eyebrow">About</p>
           <div className="about-head">
             <h1 className="display about-title">{subject.name}</h1>
             {/* The first-person intro leads; Home's hero lines aren't

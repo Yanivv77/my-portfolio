@@ -1,32 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Yaniv Bialik: portfolio
 
-## Getting Started
+The source of my portfolio: an AI engineer's site with three case studies
+(AI Customer Support, Siftt, Scout), each told through its problem, the
+system's architecture and decisions, its results and the ways it fails.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript in strict mode
+- Tailwind CSS v4 with hand-written CSS on design tokens
+- Lenis for smooth scrolling; CSS scroll timelines and View Transitions for
+  motion
+- Zod schemas for all content
+- pnpm
+
+## How it's built
+
+- **Server Components by default.** Client code is limited to small leaves
+  that need the browser: the Selected work controller, the scroll-driven
+  ring hand-off, the motion runtime and the demo video.
+- **Content is data.** Every case study is a typed object
+  (`src/lib/case-studies/`) validated by a Zod schema at build time. Missing
+  facts are written as `[[TODO: …]]` markers: they're highlighted in
+  development and collapse in production, so the live site never shows an
+  invented number or a placeholder.
+- **One source for design values.** Colors (OKLCH), type, spacing and motion
+  live only in `src/styles/tokens.css`, `src/lib/color-tokens.ts` and
+  `src/lib/motion-tokens.ts`. `pnpm lint:tokens` fails on a raw value
+  written anywhere else, and checks every text color pair against WCAG AA
+  contrast.
+- **Motion is documented.** Every animation carries a `motion-id` that is
+  listed in `MOTION.md`, with its trigger, timing and reduced-motion
+  behavior. Under `prefers-reduced-motion` nothing moves.
+- **Metadata.** Per-page Open Graph images generated at build time,
+  canonical URLs, a sitemap, and schema.org JSON-LD (Person, ProfilePage and
+  one CreativeWork per case study).
+
+## Running it
 
 ```bash
-pnpm dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm build        # production build
+pnpm start        # serve the build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Checks:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm typecheck
+pnpm lint
+pnpm lint:tokens  # raw design values + AA contrast
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set `NEXT_PUBLIC_SITE_URL` to the deployed address for canonical URLs and
+link previews (on Vercel it falls back to the production domain).
 
-## Learn More
+## Layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/app/            routes: Home, About, /work/[slug], 404, OG images
+src/components/     shared UI (header, contact, portrait, demo video)
+src/lib/            content, case studies, tokens, JSON-LD, site config
+src/styles/         design tokens
+public/media/       encoded images and video
+docs/notes/         working notes: briefs, audits, missing content
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-`NEXT_PUBLIC_SITE_URL` is optional. Set it to the public site URL when available to enable canonical URLs and sitemap entries; rebuild after changing it.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`PRODUCT.md` describes who the site is for and its design principles.

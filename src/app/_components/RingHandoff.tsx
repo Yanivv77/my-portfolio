@@ -5,7 +5,9 @@
  *
  * The signature moment. The hero portrait's ring of light and the ring around
  * each Selected work object are the same light; on scroll the ring leaves the
- * portrait, sweeps across, and lands around the first case study's object.
+ * portrait, sweeps across, and lands on the first case study: around its
+ * object's ring, or, where the product screen leads the scene, on the
+ * rail's first stop.
  *
  * This component only measures: where the portrait ring sits at the top of
  * the page, and where the first scene draws its own ring once Selected work
@@ -40,32 +42,41 @@ export function RingHandoff() {
       const show = document.querySelector("[data-showcase]");
       const pin = show?.querySelector(".showcase-pin");
       const still = show?.querySelector(".scene-media .scene-still");
-      if (
-        !wide.matches ||
-        reduced.matches ||
-        !ring ||
-        !show ||
-        !pin ||
-        !still
-      ) {
-        delete root.dataset.handoff;
+      const stop = show?.querySelector(".showcase-rail-stop");
+      const off = () => delete root.dataset.handoff;
+      if (!wide.matches || reduced.matches || !ring || !show || !pin) {
+        off();
         return;
       }
       const sy = scrollY;
       const r = ring.getBoundingClientRect();
-      const s = still.getBoundingClientRect();
       const p = pin.getBoundingClientRect();
       // Start: the portrait ring at scroll 0 (viewport = document there).
       const x0 = r.left;
       const y0 = r.top + sy;
       const d0 = r.width;
-      // End: the scroll at which Selected work pins, and the scene ring's
-      // center and size in the viewport then (the render's offset inside the
-      // pin doesn't change while it's pinned).
+      // End: the scroll at which Selected work pins, and the landing ring's
+      // center and size in the viewport then (offsets inside the pin don't
+      // change while it's pinned). A scene shown as its render lands on the
+      // render's own ring; a scene led by its product screen hides the
+      // render, so the light lands on the rail's first stop, the ring that
+      // marks that case study.
       const end = show.getBoundingClientRect().top + sy;
-      const cx = s.left + s.width * SCENE_RING.x;
-      const cy = s.top - p.top + s.height * SCENE_RING.y;
-      const d1 = s.width * SCENE_RING.r * 2;
+      const s = still?.getBoundingClientRect();
+      const t = stop?.getBoundingClientRect();
+      let cx: number, cy: number, d1: number;
+      if (s && s.width > 0) {
+        cx = s.left + s.width * SCENE_RING.x;
+        cy = s.top - p.top + s.height * SCENE_RING.y;
+        d1 = s.width * SCENE_RING.r * 2;
+      } else if (t && t.width > 0) {
+        cx = t.left + t.width / 2;
+        cy = t.top - p.top + t.height / 2;
+        d1 = t.width;
+      } else {
+        off();
+        return;
+      }
       const set = (k: string, v: number) => el.style.setProperty(k, `${v}`);
       set("--hx", x0);
       set("--hy", y0);

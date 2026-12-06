@@ -9,22 +9,17 @@ export const metadata: Metadata = {
 };
 
 /**
- * 404, in the site's own voice: a one-line status readout, then the way back,
- * beside the site's ring of light with nothing inside it.
+ * 404, in the site's own voice: what happened and the way back, beside the site's ring of light with nothing inside it.
  */
 export default function NotFound() {
   return (
     <PageTransition>
       <main id="main" className="shell state-screen state-empty">
-        {/* Decorative: the status line below already says 404. */}
+        {/* Decorative: the title and the page title say what happened. */}
         <span className="state-ring" aria-hidden="true">
           <span className="state-ring-code">404</span>
         </span>
-        <p className="state-status">
-          <span className="state-code">404</span>
-          <span>no route matched this address</span>
-        </p>
-        <h1 className="display state-title">Nothing at this address.</h1>
+        <h1 className="display state-title">Nothing at this address</h1>
         <p className="state-body">
           The page may have moved. The work is one click away.
         </p>

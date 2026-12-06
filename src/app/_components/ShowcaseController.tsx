@@ -43,6 +43,10 @@ export function ShowcaseController() {
       thumbs.map((b) => [b.dataset.scene!, b.dataset.world]),
     );
     const n = slugs.length;
+    // Where the progress values are read: the rail (its line) and the
+    // thumbnails (the active ring).
+    const rail = root.querySelector<HTMLElement>(".showcase-rail");
+    const thumbNav = root.querySelector<HTMLElement>(".showcase-nav");
     let index = 0;
     let inView = false;
     let paused = false;
@@ -199,10 +203,15 @@ export function ShowcaseController() {
         clearTimeout(quiet);
         quiet = setTimeout(settleScene, QUIET_MS);
         // The scroll rail's line of light, and its cue's exit at the end.
-        root.style.setProperty("--showcase-p", String(whole));
+        // Each value goes on the one element that reads it, so a scroll
+        // frame restyles a line and a ring, not the whole section.
+        rail?.style.setProperty("--showcase-p", String(whole));
         root.toggleAttribute("data-last", index === n - 1);
         // The active ring fills as its scene's stretch of scroll is used.
-        root.style.setProperty("--scene-p", String(p - Math.floor(p) || 1));
+        thumbNav?.style.setProperty(
+          "--scene-p",
+          String(p - Math.floor(p) || 1),
+        );
       });
     };
 

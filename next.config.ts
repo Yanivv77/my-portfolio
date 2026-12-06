@@ -9,6 +9,29 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["172.27.40.71"],
   // React <ViewTransition> on navigations: the card → case-study morph.
   experimental: { viewTransition: true },
+  // No "X-Powered-By: Next.js" on every response.
+  poweredByHeader: false,
+  // Baseline response headers. Only the frame-ancestors part of a CSP is
+  // set: the site can't be framed elsewhere, and nothing it loads is
+  // restricted (a full script policy would need nonces for Next's inline
+  // scripts). Vercel adds HSTS itself.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value:
+              "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+          },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

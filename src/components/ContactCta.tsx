@@ -3,6 +3,7 @@ import Image from "next/image";
 import { subject } from "@/lib/content";
 import { AmbientLoop } from "./AmbientLoop";
 import { CopyEmail } from "./CopyEmail";
+import { ProfileLinks } from "./ProfileLinks";
 
 /**
  * Closing call to action, shared by Home, About and every case study. Two
@@ -44,6 +45,7 @@ export function ContactCta({ media }: { media?: ContactMedia } = {}) {
           <p className="contact-address" translate="no">
             {subject.email}
           </p>
+          <ProfileLinks className="contact-links" />
         </div>
 
         {media ? (

@@ -1,12 +1,13 @@
 import Link from "next/link";
 
 import { Portrait } from "@/components/Portrait";
+import { ProfileLinks } from "@/components/ProfileLinks";
 import { subject } from "@/lib/content";
 import { RingHandoff } from "./RingHandoff";
 
 /**
  * Home hero: who first. The facts line, the headline, one line about recent
- * work and the two actions, with the portrait on the right inside the same
+ * work, the two actions and the CV and profiles, with the portrait on the right inside the same
  * ring of light every case study's scene has, so the person and the work
  * read as one system. Short on purpose: the Selected work section starts
  * inside the first screen. Static and complete on first paint (the h1 is
@@ -65,6 +66,7 @@ export function Hero() {
               About me
             </Link>
           </div>
+          <ProfileLinks className="hero-links" />
         </div>
 
         <Portrait

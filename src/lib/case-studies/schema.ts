@@ -32,6 +32,8 @@ export const demoSchema = z.discriminatedUnion("status", [
     durationSec: z.number().min(15).max(30),
     /** Text alternative: what the recording shows, step by step. */
     transcript: z.array(text).min(2),
+    /** Shown under the recording, e.g. that its figures are sample data. */
+    note: text.optional(),
   }),
   z.object({
     status: z.literal("todo"),

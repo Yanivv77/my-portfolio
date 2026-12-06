@@ -23,6 +23,8 @@ const contentSchema = z.object({
     positioningEmphasis: text,
     current: text,
     email: z.email(),
+    /** The CV, served from public/ (downloaded as a PDF). */
+    resume: z.string().startsWith("/").endsWith(".pdf"),
     socials: z.array(z.object({ label: text, href: z.url() })).min(1),
   }),
   otherWork: z
@@ -61,6 +63,7 @@ const raw = {
     current:
       "Most recently at Siftt, AI underwriting for commercial real estate. Before that, PlasBit and ZioNet.",
     email: "yanivv77@gmail.com",
+    resume: "/Yaniv_Bialik_Resume.pdf",
     socials: [
       { label: "GitHub", href: "https://github.com/Yanivv77" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/yanivv77/" },

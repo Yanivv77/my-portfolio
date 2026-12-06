@@ -5,7 +5,7 @@
  *
  * Teasers follow "show the end result": a real screen of the work when one
  * exists (AI Customer Support, sample data), otherwise the case study's
- * render until a key screen is supplied (MISSING_CONTENT.md). Renders are
+ * render until a key screen is supplied (docs/notes/MISSING_CONTENT.md). Renders are
  * generated (Gemini still, Kling loop): abstract objects, no people, text or
  * logos.
  */
