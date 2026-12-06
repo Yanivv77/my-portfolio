@@ -7,12 +7,14 @@
 
 :root {
   /* ---------- type ----------
-     One face for display and text (Geist, display at tight tracking and
-     500 weight), one mono (Geist Mono) for data, labels and metadata. */
+     One face, Geist, in two voices: the large voice (headlines, titles,
+     figures) in its light weight set tight, reading text and UI in regular
+     and medium. One mono (Geist Mono) for data and metadata. */
   --font-text: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-text);
   --font-code: var(--font-mono), ui-monospace, monospace;
-  --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
+  --font-voice: var(--font-text);
+  --weight-voice: 300;
 
   /* Fluid scale. Nothing renders below 14px. */
   --text-xs: 0.875rem;
@@ -26,23 +28,25 @@
   --text-h2: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem);
   --text-title: clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem);
   --text-name: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem);
-  --text-page: clamp(1.875rem, 0.9rem + 4.6vw, 5.25rem);
-  --text-display: clamp(2.375rem, 1.1rem + 4.9vw, 5.5rem);
-  --text-hero: clamp(2.5rem, 1rem + 4.2vw, 4.75rem);
-  /* Showcase headline: the serif in sentence case, the one large voice. */
-  --text-showcase: clamp(2.625rem, 1.2rem + 4vw, 5.25rem);
+  --text-page: clamp(1.875rem, 0.9rem + 3.8vw, 4.5rem);
+  --text-display: clamp(2.25rem, 1rem + 4.2vw, 5rem);
+  --text-hero: clamp(2.375rem, 1rem + 3.6vw, 4.25rem);
+  /* Showcase headline: the light voice in sentence case, the one large voice. */
+  --text-showcase: clamp(2.375rem, 1.1rem + 3.3vw, 4.5rem);
   --text-scene: clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem);
-  /* The serif runs smaller than the sans at one size (low x-height): its
-     card titles, section headlines and figures sit a step up. */
-  --text-title-serif: clamp(2rem, 1.4rem + 1.7vw, 3.25rem);
-  --text-h2-serif: clamp(1.875rem, 1.3rem + 2.1vw, 3.125rem);
-  --text-metric-serif: clamp(2rem, 1.5rem + 1.4vw, 2.875rem);
+  /* The light voice below display size: card titles, section headlines and
+     figures. Geist's tall x-height keeps them a step under the old serif's. */
+  --text-title-voice: clamp(1.875rem, 1.3rem + 1.5vw, 2.875rem);
+  --text-h2-voice: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+  --text-metric-voice: clamp(1.875rem, 1.4rem + 1.2vw, 2.625rem);
   /* About: the name set as the page's image, across the width. */
-  --text-poster: clamp(3.75rem, 0.8rem + 12.5vw, 12.5rem);
+  --text-poster: clamp(3.5rem, 0.6rem + 11vw, 11rem);
+  /* Phones: the name across the measure, edge to edge. */
+  --text-poster-phone: 19vw;
   /* Contact's question on phones: fills the measure. */
-  --text-contact-phone: 12vw;
-  --leading-showcase: 0.98;
-  --track-serif: -0.01em;
+  --text-contact-phone: 11vw;
+  --leading-voice: 1;
+  --track-voice: -0.035em;
   /* Showcase thumbnails (also the tap target). */
   --thumb: 3.5rem;
   /* Selected work: the scroll each further scene takes while pinned. */
@@ -90,8 +94,9 @@
   --space-7: 3rem; /* 48 */
   --space-8: 4rem; /* 64 */
 
-  /* The one vertical rhythm between sections. */
-  --section-gap: clamp(3rem, 8vh, 6rem);
+  /* The one vertical rhythm between sections: generous, so each section
+     stands alone in the dark and the tight groups inside it read as groups. */
+  --section-gap: clamp(4rem, 12vh, 8rem);
   /* How far a color world bleeds into the page ground at a section seam. */
   --seam: clamp(4rem, 14vh, 9rem);
 

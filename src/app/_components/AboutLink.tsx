@@ -3,7 +3,7 @@ import Link from "next/link";
 /**
  * Between Other work and the contact section: one link to About, set as one
  * more ruled row in the Other work index (left-aligned, the name in the
- * serif), ending in a small ring with light orbiting its edge (the same light
+ * light voice), ending in a small ring with light orbiting its edge (the same light
  * as the portrait's ring and the case study scenes). The whole row is the
  * link.
  */

@@ -6,7 +6,7 @@ import { CopyEmail } from "./CopyEmail";
 
 /**
  * Closing call to action, shared by Home, About and every case study. Two
- * columns: the words on the left (the question in the hero's serif, the
+ * columns: the words on the left (the question in the hero's light voice, the
  * actions, the address in plain text), and on the right the site's ring of
  * light holding a case's object: Home passes its first case (where the
  * hero's ring lands), a case study its own (a still and its quiet loop; the

@@ -4,9 +4,10 @@
  * <html> in the layout, next to the motion vars); places that can't read CSS
  * (OG images, the browser theme color) take sRGB hex via `hex()`.
  *
- * "Dark instrument": deep slate-blue lit by slow fields of light (the aura),
- * warm off-white ink,
- * one signal accent. Teal means "a human is in the loop". Amber is reserved
+ * "Clean instrument": deep blue-slate lit by slow fields of light (the aura),
+ * cool near-white ink with cool greys under it, and one warm signal: the
+ * orange accent (and the ring's light). Everything else stays cool, so the
+ * warm things are the ones the eye finds. Teal means "a human is in the loop". Amber is reserved
  * for TODO highlights so they never read as part of the design.
  * Contrast is checked by scripts/check-tokens.mjs (AA for every text pair).
  */
@@ -15,17 +16,17 @@ type Oklch = readonly [l: number, c: number, h: number, alpha?: number];
 
 export const palette = {
   // Deep slate-blue, not black: the room the ring light glows in.
-  bg: [0.205, 0.02, 258],
-  "bg-raise": [0.24, 0.022, 258],
-  "bg-sunk": [0.17, 0.018, 258],
+  bg: [0.205, 0.024, 262],
+  "bg-raise": [0.24, 0.027, 262],
+  "bg-sunk": [0.17, 0.022, 262],
   // Sticky bars: solid. Any translucency let the headings scrolling under
   // them show through (0.86, then 0.95 were both still readable).
-  "bg-glass": [0.205, 0.02, 258, 1],
-  fg: [0.95, 0.012, 85],
-  "fg-muted": [0.79, 0.012, 85],
-  "fg-dim": [0.68, 0.01, 85],
-  line: [0.95, 0.012, 85, 0.12],
-  "line-strong": [0.95, 0.012, 85, 0.28],
+  "bg-glass": [0.205, 0.024, 262, 1],
+  fg: [0.965, 0.006, 250],
+  "fg-muted": [0.8, 0.014, 255],
+  "fg-dim": [0.69, 0.016, 255],
+  line: [0.965, 0.006, 250, 0.11],
+  "line-strong": [0.965, 0.006, 250, 0.26],
   accent: [0.72, 0.17, 45],
   "accent-ink": [0.17, 0.008, 255],
   "accent-wash": [0.72, 0.17, 45, 0.16],
@@ -37,8 +38,8 @@ export const palette = {
   "todo-wash": [0.78, 0.13, 75, 0.14],
   scrim: [0.13, 0.008, 255, 0.72],
   "scrim-strong": [0.13, 0.008, 255, 0.9],
-  "on-scrim": [0.98, 0.004, 85],
-  "on-scrim-line": [0.98, 0.004, 85, 0.24],
+  "on-scrim": [0.98, 0.004, 250],
+  "on-scrim-line": [0.98, 0.004, 250, 0.24],
   shadow: [0.08, 0.01, 255, 0.55],
   /**
    * Home showcase: one color world per case study, sampled from its hero

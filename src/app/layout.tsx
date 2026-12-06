@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import type { CSSProperties } from "react";
 import "./globals.css";
 
@@ -11,8 +11,10 @@ import { subject } from "@/lib/content";
 import { motionCssVars } from "@/lib/motion-tokens";
 import { siteConfig } from "@/lib/site";
 
-// One face for display and text: Geist, display set tight at weight 500.
-// next/font self-hosts and subsets it, and preloads it (display weight too).
+// One face for the voice and the text: Geist. The large voice (headlines,
+// titles, figures) is its light weight set tight; reading text and UI the
+// regular and medium weights. The variable font carries every weight in one
+// self-hosted, preloaded file.
 const sans = Geist({
   subsets: ["latin"],
   variable: "--font-sans-face",
@@ -23,16 +25,6 @@ const sans = Geist({
 const mono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-  display: "swap",
-});
-
-// The Home showcase headline: a high-contrast serif set in capitals, against
-// the sans everywhere else. One weight, self-hosted and preloaded.
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: "normal",
-  variable: "--font-serif-face",
   display: "swap",
 });
 
@@ -70,7 +62,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable} ${serif.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
       style={rootVars}
     >
       <body>

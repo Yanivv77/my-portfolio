@@ -2,9 +2,10 @@
 @import "../styles/tokens.css";
 
 /* ============================================================
-   Dark instrument.
-   Near-black, warm off-white ink, hairline rules on a 12-column grid, one
-   signal accent. Geist for display and text, Geist Mono for every datum.
+   Clean instrument.
+   Deep blue-slate, cool near-white ink, hairline rules on a 12-column grid,
+   one warm signal accent. Geist for the light voice and the text, Geist Mono
+   for every datum.
    Every value comes from a token: the palette (color-tokens.ts) and motion
    (motion-tokens.ts) as inline vars on <html>, everything else from
    src/styles/tokens.css. `pnpm lint:tokens` keeps it that way.
@@ -21,6 +22,10 @@
 html {
   color-scheme: dark;
   background: var(--bg);
+  /* Browser surfaces in the palette: a hairline-quiet scrollbar on the
+     ground, the caret in the accent. */
+  scrollbar-color: var(--line-strong) var(--bg);
+  caret-color: var(--accent);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: var(--accent-wash);
 }
@@ -60,6 +65,12 @@ body {
 
 main {
   flex: 1;
+}
+
+/* Emphasis in running text: the medium weight, never the browser's bold,
+   which outweighs everything else on a light-voiced page. */
+:where(b, strong) {
+  font-weight: var(--weight-strong);
 }
 
 /* ---------- the aura (motion-id: aura-drift, aura-world, aura-scroll) ----------
@@ -220,7 +231,7 @@ a:hover {
   text-decoration-color: currentColor;
 }
 
-/* Short UI links (nav, footer, back, "Live ↗"): an underline that draws in
+/* Short UI links (nav, footer, back, "Live â"): an underline that draws in
    from the left on hover and retracts to the right. Transform only; the
    line sits at the same offset and thickness as prose underlines. */
 :is(
@@ -529,7 +540,7 @@ a:focus-visible:not(.btn, .nav-email) {
   display: block;
 }
 
-/* ---------- card → case study: shared-element morph ----------
+/* ---------- card â case study: shared-element morph ----------
    React <ViewTransition> names the card media and the case-study demo the
    same, so the browser morphs one into the other (and back). The header is
    anchored; the rest crossfades. Without View Transitions support,
@@ -939,10 +950,11 @@ html[data-header="hidden"] .section-nav {
 @media (min-width: 960px) {
   .scene-artifact {
     position: absolute;
-    /* Starts just past the longest scene title (about 7 of its font size,
-       from the shell's left edge), so it never runs under the words. */
+    /* Starts just past the longest scene title ("AI Customer Support" in
+       the light voice is about 8.7 of its font size, from the shell's left
+       edge), so it never runs under the words. */
     --artifact-start: calc(
-      max(var(--gutter), (100% - var(--shell)) / 2) + 7.2 *
+      max(var(--gutter), (100% - var(--shell)) / 2) + 8.9 *
         var(--text-showcase) + var(--space-6)
     );
     inset-inline-start: var(--artifact-start);
@@ -1088,15 +1100,15 @@ html[data-header="hidden"] .section-nav {
   gap: var(--space-4);
 }
 
-/* The headline: the serif in sentence case, full ink (the LCP text); only
+/* The headline: the light voice in sentence case, full ink (the LCP text); only
    the accent phrase takes the accent. */
 .hero-title {
   max-width: 16ch;
-  font-family: var(--font-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
   font-size: var(--text-hero);
-  font-weight: 400;
-  line-height: var(--leading-showcase);
-  letter-spacing: var(--track-serif);
+  line-height: var(--leading-voice);
+  letter-spacing: var(--track-voice);
   text-wrap: balance;
 }
 
@@ -1261,11 +1273,11 @@ html[data-header="hidden"] .section-nav {
 }
 
 .scene-link .scene-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
   font-size: var(--text-showcase);
-  font-weight: 400;
   line-height: 1;
-  letter-spacing: var(--track-serif);
+  letter-spacing: var(--track-voice);
 }
 
 .scene-kicker {
@@ -1317,7 +1329,8 @@ html[data-header="hidden"] .section-nav {
 }
 
 .scene-metric-value {
-  font-family: var(--font-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
   font-size: var(--text-metric);
   line-height: 1;
 }
@@ -1421,7 +1434,7 @@ html[data-header="hidden"] .section-nav {
 
 /* Wide screens: the render behind, anchored low with the object centered at
    ~62% of the width, between the copy and the case study panel, at any
-   size. (The render is 72% of the hero's height, so 1.29× that wide; the
+   size. (The render is 72% of the hero's height, so 1.29Ã that wide; the
    object's center sits 0.28 of the render's width from its right edge, i.e.
    0.36 of the hero's height.) It fades into the scene's own color along an
    ellipse around the object (straight fades left the render's dark corners
@@ -2152,7 +2165,7 @@ html[data-header="hidden"] .section-nav {
   background: var(--teal);
 }
 
-/* Room for two even columns: the four tabs sit as a tidy 2 × 2. */
+/* Room for two even columns: the four tabs sit as a tidy 2 Ã 2. */
 @media (min-width: 640px) {
   .replay-picker {
     display: grid;
@@ -2551,10 +2564,11 @@ html[data-header="hidden"] .section-nav {
 }
 
 .about-row-label {
-  font-family: var(--font-serif);
-  font-size: var(--text-h2-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
+  font-size: var(--text-h2-voice);
   line-height: 1;
-  letter-spacing: var(--track-serif);
+  letter-spacing: var(--track-voice);
   transition:
     color var(--dur-ui) var(--ease-out),
     translate var(--dur-ui) var(--ease-out);
@@ -2657,7 +2671,7 @@ html[data-header="hidden"] .section-nav {
 /* ---------- contact CTA ---------- */
 
 /* Two columns: the words on the left, in one calm stack (the question in
-   the hero's serif, the actions, the address); the workstation loop on the right,
+   the hero’s voice, the actions, the address); the workstation loop on the right,
    framed like the work. Phones: words, then the frame. */
 .contact {
   padding-block: var(--section-gap);
@@ -2685,11 +2699,11 @@ html[data-header="hidden"] .section-nav {
 
 .contact-title {
   max-width: 14ch;
-  font-family: var(--font-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
   font-size: var(--text-page);
-  font-weight: 400;
-  line-height: var(--leading-showcase);
-  letter-spacing: var(--track-serif);
+  line-height: var(--leading-voice);
+  letter-spacing: var(--track-voice);
   text-wrap: balance;
 }
 
@@ -2734,7 +2748,7 @@ html[data-header="hidden"] .section-nav {
 
 /* object-position aligns the image's p% point with the box's p% point, so
    to put the render's ring center (64.8% across a 16:9 image) at the middle
-   of a square: p = (0.5 − 0.648 × 1.778) / (1 − 1.778) ≈ 83.8%. Vertically
+   of a square: p = (0.5 â 0.648 Ã 1.778) / (1 â 1.778) â 83.8%. Vertically
    the image fills the square, so 50% is its own center. */
 .contact-orb :is(.contact-still, .contact-video) {
   object-position: 83.8% 50%;
@@ -2885,7 +2899,7 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
-/* "How might we…" challenges: one per row on a hairline, kind in mono. */
+/* "How might weâ¦" challenges: one per row on a hairline, kind in mono. */
 .cs-hmw {
   display: grid;
   margin-top: var(--space-5);
@@ -3780,17 +3794,18 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
-/* Inside the ring, where an object would be: the code, in the serif. */
+/* Inside the ring, where an object would be: the code, in the light voice. */
 .state-ring {
   display: grid;
   place-items: center;
 }
 
 .state-ring-code {
-  font-family: var(--font-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
   font-size: var(--text-poster);
   line-height: 1;
-  letter-spacing: var(--track-serif);
+  letter-spacing: var(--track-voice);
   color: var(--fg-dim);
 }
 
@@ -3916,10 +3931,10 @@ html[data-header="hidden"] .section-nav {
   display: none;
 }
 
-/* ---------- the serif voice ----------
-   One large voice on every page, as in Home's hero and Selected work: page
+/* ---------- the light voice ----------
+   One large voice on every page, as in Home’s hero and Selected work: page
    titles, case-study headlines, case titles, the next case and the figures
-   are set in the serif (400, sentence case). The sans keeps UI, labels and
+   are set in Geist Light (300, sentence case, tracked tight). The sans keeps UI, labels and
    reading text; the mono keeps data. Kept after the instrument layer so it
    wins there. */
 .display,
@@ -3927,28 +3942,28 @@ html[data-header="hidden"] .section-nav {
 .cs-heading,
 .next-title,
 .impact-value {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: var(--track-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
+  letter-spacing: var(--track-voice);
 }
 
 .display {
-  line-height: var(--leading-showcase);
+  line-height: var(--leading-voice);
 }
 
 .card-title {
-  font-size: var(--text-title-serif);
+  font-size: var(--text-title-voice);
   line-height: 1;
 }
 
 .cs-heading,
 .next-title {
-  font-size: var(--text-h2-serif);
+  font-size: var(--text-h2-voice);
   line-height: 1.02;
 }
 
 .impact-value {
-  font-size: var(--text-metric-serif);
+  font-size: var(--text-metric-voice);
   line-height: 1;
 }
 
@@ -3958,7 +3973,7 @@ html[data-header="hidden"] .section-nav {
   letter-spacing: var(--track-mono);
 }
 
-/* About opens on the name as a poster: the serif across the width, tight,
+/* About opens on the name as a poster: the light voice across the width, tight,
    hung slightly into the margin so the glyphs (not their side bearings)
    align with the grid; the first-person intro sits under it on the right. */
 .about-title {
@@ -3966,7 +3981,7 @@ html[data-header="hidden"] .section-nav {
   margin-inline-start: -0.04em;
   font-size: var(--text-poster);
   line-height: 0.88;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--track-voice);
   text-wrap: nowrap;
 }
 
@@ -3988,6 +4003,7 @@ html[data-header="hidden"] .section-nav {
 /* Phones: the name still fills the width, on two lines if it must. */
 @media (max-width: 599px) {
   .about-title {
+    font-size: var(--text-poster-phone);
     text-wrap: balance;
   }
 }
@@ -4009,18 +4025,18 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
-/* Other work: the index names speak in the serif too, a step below the case
+/* Other work: the index names speak in the light voice too, a step below the case
    titles, so the list reads as type rather than a table. */
 .other-name {
-  font-family: var(--font-serif);
-  font-size: var(--text-h2-serif);
-  font-weight: 400;
-  letter-spacing: var(--track-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
+  font-size: var(--text-h2-voice);
+  letter-spacing: var(--track-voice);
   line-height: 1;
 }
 
 /* About, "How I work": not four equal tiles but a ruled manifesto, one
-   principle per row, the claim large in the serif and its reason beside it
+   principle per row, the claim large in the light voice and its reason beside it
    (the same ruled-index language as Other work). */
 .principles {
   display: block;
@@ -4044,10 +4060,10 @@ html[data-header="hidden"] .section-nav {
 .principles h3 {
   grid-column: 1 / -1;
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--text-h2-serif);
-  font-weight: 400;
-  letter-spacing: var(--track-serif);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
+  font-size: var(--text-h2-voice);
+  letter-spacing: var(--track-voice);
   line-height: 1.02;
   text-wrap: balance;
 }
@@ -4558,8 +4574,8 @@ html[data-nav-settle]
     object-position: 83.8% 50%;
   }
   /* Each render's object sits elsewhere: Siftt's plates center ~58% across
-     (p ≈ 68%; its ring is a wide ellipse, trimmed evenly at both edges),
-     Scout's ~65% (p ≈ 84.5%). */
+     (p â 68%; its ring is a wide ellipse, trimmed evenly at both edges),
+     Scout's ~65% (p â 84.5%). */
   .scene-media[data-world="siftt"] :is(.scene-still, .scene-video) {
     object-position: 68% 50%;
   }
@@ -4753,7 +4769,7 @@ a:focus-visible:not(.btn, .nav-email) {
   }
 }
 
-/* Result captions: the caption, and on the right a quiet "Full size ↗"
+/* Result captions: the caption, and on the right a quiet "Full size â"
    link to the original screen (an underline draws in on hover). */
 .result figcaption {
   display: flex;
@@ -4920,7 +4936,7 @@ a:focus-visible:not(.btn, .nav-email) {
   outline-offset: calc(-1 * var(--focus-width));
 }
 
-/* Case links ("Source ↗") are only as wide as their words, so the hover
+/* Case links ("Source â") are only as wide as their words, so the hover
    underline matches the link, not the whole card. */
 .cs-links a {
   inline-size: fit-content;
@@ -5071,7 +5087,7 @@ html[data-vt="portal"]::view-transition-new(.page-enter) {
   view-transition-class: morph;
 }
 
-/* A title with no partner on the other page (Home → About, a case → Home)
+/* A title with no partner on the other page (Home â About, a case â Home)
    isn't a morph: it leaves or arrives with its own page instead of hanging
    in place over the next one. */
 ::view-transition-old(.morph):only-child {
@@ -5130,7 +5146,7 @@ html[data-vt="portal"]::view-transition-new(.page-enter) {
 }
 
 /* During a page change the portrait wears its own ring again, so the ring
-   travels with the portrait (Home → About) instead of staying behind. */
+   travels with the portrait (Home â About) instead of staying behind. */
 html:active-view-transition .ring-handoff {
   visibility: hidden;
 }
