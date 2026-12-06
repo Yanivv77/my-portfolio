@@ -57,6 +57,9 @@
   /* Selected work: the product screen in front of its scene. */
   --artifact-max: 46rem;
   --artifact-depth: 1600px;
+  /* Room the Selected work rail (numbers + dots) keeps clear at the right
+     edge, inside the gutter, so the product screen never reaches it. */
+  --rail-clear: 7.5rem;
   --shadow-artifact: 0 40px 80px -30px var(--shadow);
 
   --track-display: -0.04em;

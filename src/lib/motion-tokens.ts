@@ -84,7 +84,7 @@ export const aura = {
 } as const;
 
 /** Selected work: one rise (or fall) of a product screen floating. */
-export const floatS = 4.5;
+export const floatS = 4;
 
 /** Exits run ~20% faster than entrances. */
 export const exitFactor = 0.8;

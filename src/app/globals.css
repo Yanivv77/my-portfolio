@@ -932,7 +932,7 @@ html[data-header="hidden"] .section-nav {
 
 @keyframes artifact-bob {
   to {
-    translate: 0 calc(-1 * var(--space-2));
+    translate: 0 calc(-1 * var(--space-4));
   }
 }
 
@@ -941,13 +941,19 @@ html[data-header="hidden"] .section-nav {
     position: absolute;
     /* Starts just past the longest scene title (about 7 of its font size,
        from the shell's left edge), so it never runs under the words. */
-    inset-inline-start: calc(
+    --artifact-start: calc(
       max(var(--gutter), (100% - var(--shell)) / 2) + 7.2 *
         var(--text-showcase) + var(--space-6)
     );
+    inset-inline-start: var(--artifact-start);
     inset-block-start: 52%;
     display: block;
-    inline-size: min(40vw, var(--artifact-max));
+    /* Never wider than the room left before the rail's numbers. */
+    inline-size: min(
+      40vw,
+      var(--artifact-max),
+      100% - var(--artifact-start) - var(--gutter) - var(--rail-clear)
+    );
     translate: 0 -50%;
     perspective: var(--artifact-depth);
   }
@@ -985,7 +991,7 @@ html[data-header="hidden"] .section-nav {
     inline-size: 100%;
     block-size: auto;
     border-radius: var(--radius);
-    transform: rotateY(-6deg) rotateX(2deg);
+    transform: rotateY(-9deg) rotateX(4deg) rotateZ(-0.6deg);
     box-shadow:
       0 0 0 var(--hairline) color-mix(in oklab, var(--glow) 35%, transparent),
       var(--shadow-artifact);
@@ -1016,17 +1022,19 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
+/* A clearly visible float: it rises about 48px while turning from facing
+   the copy to almost square-on, then settles back. */
 @keyframes artifact-float {
   to {
-    transform: rotateY(-3deg) rotateX(0deg)
-      translateY(calc(-1 * var(--space-5)));
+    transform: rotateY(-2deg) rotateX(-1deg) rotateZ(0.4deg)
+      translateY(calc(-1 * var(--space-7)));
   }
 }
 
 @keyframes artifact-shadow {
   to {
-    scale: 0.82;
-    opacity: 0.55;
+    scale: 0.7;
+    opacity: 0.4;
   }
 }
 
