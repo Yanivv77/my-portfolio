@@ -21,7 +21,7 @@ const sans = Geist({
   display: "swap",
 });
 
-// Data, labels and metadata: timestamps, facts, metrics, the agent trace.
+// Data, labels and metadata: timestamps, facts, metrics, the agent replay.
 const mono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",

@@ -34,7 +34,7 @@ export const spring = {
   ui: { type: "spring", stiffness: 400, damping: 32, bounce: 0 },
 } as const;
 
-/** The hero agent trace replay. */
+/** The AI Customer Support case's decision replay ("Watch it decide"). */
 export const trace = {
   /** Gap between lines when the recording has no timings. */
   stepMs: 650,
