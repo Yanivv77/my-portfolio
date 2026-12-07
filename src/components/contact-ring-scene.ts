@@ -252,9 +252,7 @@ export function createContactRingScene(
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = hex("ring");
-    ctx.globalAlpha = 0.7;
     ctx.stroke();
-    ctx.globalAlpha = 1;
     const mark = BEAD_PX * 0.5;
     ctx.translate(c - mark / 2, c - mark / 2);
     ctx.scale(mark / 24, mark / 24);
@@ -291,7 +289,8 @@ export function createContactRingScene(
 
   // The tilt swings toward the pointer like a gyroscope: a spring a little
   // under critical damping, so it overshoots once, softly, and settles.
-  const BASE_X = -0.62;
+  // Laid back about 63 degrees: a wide, level ellipse.
+  const BASE_X = -1.1;
   const tiltX: Spring = { x: BASE_X, v: 0 };
   const tiltY: Spring = { x: 0, v: 0 };
   const target = { x: BASE_X, y: 0 };
@@ -300,8 +299,8 @@ export function createContactRingScene(
     const r = host.getBoundingClientRect();
     const nx = ((e.clientX - (r.left + r.width / 2)) / window.innerWidth) * 2;
     const ny = ((e.clientY - (r.top + r.height / 2)) / window.innerHeight) * 2;
-    target.y = clamp(nx, -1, 1) * 0.45;
-    target.x = BASE_X + clamp(ny, -1, 1) * 0.3;
+    target.y = clamp(nx, -1, 1) * 0.18;
+    target.x = BASE_X + clamp(ny, -1, 1) * 0.22;
     pointer.x = e.clientX;
     pointer.y = e.clientY;
     pointer.on = true;
@@ -366,7 +365,8 @@ export function createContactRingScene(
     // Friction returns the spin to its drift; the phase integrates it.
     spin += (SPIN - spin) * (1 - Math.exp(-dt * 1.2));
     phase += spin * dt;
-    orbit.rotation.set(tiltX.x, tiltY.x, t * 0.05);
+    // No roll: the ellipse stays level; its light and beads do the moving.
+    orbit.rotation.set(tiltX.x, tiltY.x, 0);
     orbit.updateMatrixWorld();
 
     // Only read layout when a pointer is there to answer.
@@ -404,11 +404,12 @@ export function createContactRingScene(
         pull(st.grow, near, 40, 8, h);
       }
 
-      // Depth: beads in front are brighter and a touch larger.
+      // Depth, kept subtle: beads behind stay clear (80%), those in front are
+      // full strength and a touch larger.
       const front = clamp((at.z + R) / (2 * R), 0, 1);
       const g = Math.max(0, st.grow.x);
-      material.opacity = clamp(0.35 + 0.65 * front + g * 0.3, 0, 1);
-      const size = BEAD * (0.8 + 0.3 * front) * (1 + 0.3 * g);
+      material.opacity = clamp(0.8 + 0.2 * front + g * 0.2, 0, 1);
+      const size = BEAD * (0.9 + 0.15 * front) * (1 + 0.3 * g);
       sprite.scale.set(size, size, 1);
     });
     renderer.render(scene, camera);
