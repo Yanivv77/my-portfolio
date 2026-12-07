@@ -2,7 +2,13 @@
  * The open ring, in WebGL: the site's ring of light as a 3D orbit. A fine
  * line of warm light, two comets chasing round it in opposite directions
  * (the second in the accent), a drift of light specks along the orbit and a
- * faint core that breathes. The orbit tilts toward the pointer.
+ * faint core that breathes. It moves with physics: the tilt swings toward
+ * the pointer on a spring (one soft overshoot), scrolling gives the orbit a
+ * push that friction eases away, and a bead near the pointer leans toward
+ * it and grows, then springs back.
+ * The AI models ride the orbit as beads of light, each logo in a small
+ * dark disc edged in the ring's light, always facing the viewer and dimming
+ * as it passes behind.
  *
  * Plain three.js (r187), loaded only when the contact block comes into view
  * (ContactRing.tsx). Colors come from the palette; every number below is
@@ -22,10 +28,16 @@ import {
   RingGeometry,
   Scene,
   ShaderMaterial,
+  SRGBColorSpace,
+  Sprite,
+  SpriteMaterial,
   Timer,
+  Vector3,
+  CanvasTexture,
   WebGLRenderer,
 } from "three";
 
+import { aiLogos } from "@/lib/ai-logos";
 import { hex } from "@/lib/color-tokens";
 
 export type ContactRingScene = {
@@ -224,19 +236,105 @@ export function createContactRingScene(
   const core = new Mesh(coreGeo, coreMat);
   scene.add(core);
 
-  // The orbit's resting tilt, and where the pointer pulls it.
+  // 4. The AI models as beads on the ring: each logo drawn once into a
+  //    small canvas (a dark disc, a ring-light edge, the mark in the ink),
+  //    then shown as a sprite that rides the orbit.
+  const BEAD_PX = 128;
+  const BEAD = 0.26;
+  const beads = aiLogos.map((logo) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = BEAD_PX;
+    const ctx = canvas.getContext("2d")!;
+    const c = BEAD_PX / 2;
+    ctx.beginPath();
+    ctx.arc(c, c, c - 3, 0, Math.PI * 2);
+    ctx.fillStyle = hex("bg-raise");
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = hex("ring");
+    ctx.globalAlpha = 0.7;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    const mark = BEAD_PX * 0.5;
+    ctx.translate(c - mark / 2, c - mark / 2);
+    ctx.scale(mark / 24, mark / 24);
+    ctx.fillStyle = hex("fg");
+    ctx.fill(new Path2D(logo.path), "evenodd");
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    const material = new SpriteMaterial({
+      map,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const sprite = new Sprite(material);
+    sprite.renderOrder = 2;
+    orbit.add(sprite);
+    return { sprite, material, map };
+  });
+  const at = new Vector3();
+  const onScreen = new Vector3();
+  const ahead = new Vector3();
+
+  // ---------- physics ----------
+  // Everything that moves has mass: damped springs, stepped at a fixed
+  // small interval so they behave the same at any frame rate.
+  type Spring = { x: number; v: number };
+  const STEP = 1 / 120;
+  const pull = (s: Spring, to: number, k: number, c: number, h: number) => {
+    s.v += (k * (to - s.x) - c * s.v) * h;
+    s.x += s.v * h;
+  };
+  const clamp = (v: number, lo: number, hi: number) =>
+    Math.min(hi, Math.max(lo, v));
+
+  // The tilt swings toward the pointer like a gyroscope: a spring a little
+  // under critical damping, so it overshoots once, softly, and settles.
   const BASE_X = -0.62;
-  const tilt = { x: BASE_X, y: 0 };
+  const tiltX: Spring = { x: BASE_X, v: 0 };
+  const tiltY: Spring = { x: 0, v: 0 };
   const target = { x: BASE_X, y: 0 };
+  const pointer = { x: 0, y: 0, on: false };
   const onPointer = (e: PointerEvent) => {
     const r = host.getBoundingClientRect();
     const nx = ((e.clientX - (r.left + r.width / 2)) / window.innerWidth) * 2;
     const ny = ((e.clientY - (r.top + r.height / 2)) / window.innerHeight) * 2;
-    target.y = Math.max(-1, Math.min(1, nx)) * 0.45;
-    target.x = BASE_X + Math.max(-1, Math.min(1, ny)) * 0.3;
+    target.y = clamp(nx, -1, 1) * 0.45;
+    target.x = BASE_X + clamp(ny, -1, 1) * 0.3;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.on = true;
   };
-  if (!coarse)
+  const onLeave = () => {
+    pointer.on = false;
+  };
+  if (!coarse) {
     window.addEventListener("pointermove", onPointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+  }
+
+  // The orbit has momentum: scrolling gives it a push, friction brings it
+  // back to its resting drift.
+  const SPIN = 0.12;
+  let spin = SPIN;
+  let phase = 0;
+  let lastY = window.scrollY;
+  const onScroll = () => {
+    spin += clamp((window.scrollY - lastY) * 0.004, -0.5, 0.5);
+    spin = clamp(spin, -2, 2);
+    lastY = window.scrollY;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // Each bead keeps its place on the ring with a spring (an offset along
+  // the ring) and answers the pointer with another (how much it grows).
+  const beadState = beads.map(() => ({
+    lean: { x: 0, v: 0 } as Spring,
+    grow: { x: 0, v: 0 } as Spring,
+  }));
+  /** How close, in CSS px, the pointer must come to draw a bead. */
+  const REACH = 90;
 
   const resize = () => {
     const { width, height } = host.getBoundingClientRect();
@@ -259,11 +357,60 @@ export function createContactRingScene(
     ringMat.uniforms.uTime!.value = t;
     speckMat.uniforms.uTime!.value = t;
     coreMat.uniforms.uTime!.value = t;
-    // Ease toward the pointer's pull, frame-rate independent.
-    const k = 1 - Math.exp(-dt * 3);
-    tilt.x += (target.x - tilt.x) * k;
-    tilt.y += (target.y - tilt.y) * k;
-    orbit.rotation.set(tilt.x, tilt.y, t * 0.05);
+    const steps = Math.max(1, Math.ceil(dt / STEP));
+    const h = dt / steps;
+    for (let s = 0; s < steps; s++) {
+      pull(tiltX, target.x, 22, 5.2, h);
+      pull(tiltY, target.y, 22, 5.2, h);
+    }
+    // Friction returns the spin to its drift; the phase integrates it.
+    spin += (SPIN - spin) * (1 - Math.exp(-dt * 1.2));
+    phase += spin * dt;
+    orbit.rotation.set(tiltX.x, tiltY.x, t * 0.05);
+    orbit.updateMatrixWorld();
+
+    // Only read layout when a pointer is there to answer.
+    const box = pointer.on ? renderer.domElement.getBoundingClientRect() : null;
+    const toPx = (v: Vector3) => {
+      v.project(camera);
+      return {
+        x: box!.left + ((v.x + 1) / 2) * box!.width,
+        y: box!.top + ((1 - v.y) / 2) * box!.height,
+      };
+    };
+    beads.forEach(({ sprite, material }, i) => {
+      const st = beadState[i]!;
+      const a = phase + (i / beads.length) * Math.PI * 2 + st.lean.x;
+      // Each bead floats a little off the ring's plane, on its own rhythm.
+      const bob = Math.sin(t * 0.7 + i * 1.7) * 0.05;
+      sprite.position.set(Math.cos(a) * R, Math.sin(a) * R, bob);
+      sprite.getWorldPosition(at);
+
+      // The pointer draws a bead: the nearer it is, the more the bead leans
+      // along the ring toward it and grows; let go, and it springs back.
+      let near = 0;
+      let lean = 0;
+      if (pointer.on) {
+        const p = toPx(onScreen.copy(at));
+        ahead.set(Math.cos(a + 0.05) * R, Math.sin(a + 0.05) * R, bob);
+        const q = toPx(orbit.localToWorld(ahead));
+        const dx = pointer.x - p.x;
+        const dy = pointer.y - p.y;
+        near = Math.max(0, 1 - Math.hypot(dx, dy) / REACH);
+        lean = near * 0.14 * Math.sign((q.x - p.x) * dx + (q.y - p.y) * dy);
+      }
+      for (let s = 0; s < steps; s++) {
+        pull(st.lean, lean, 30, 7, h);
+        pull(st.grow, near, 40, 8, h);
+      }
+
+      // Depth: beads in front are brighter and a touch larger.
+      const front = clamp((at.z + R) / (2 * R), 0, 1);
+      const g = Math.max(0, st.grow.x);
+      material.opacity = clamp(0.35 + 0.65 * front + g * 0.3, 0, 1);
+      const size = BEAD * (0.8 + 0.3 * front) * (1 + 0.3 * g);
+      sprite.scale.set(size, size, 1);
+    });
     renderer.render(scene, camera);
   };
 
@@ -276,10 +423,16 @@ export function createContactRingScene(
     dispose: () => {
       renderer.setAnimationLoop(null);
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", onScroll);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       ro.disconnect();
       timer.dispose();
       for (const g of [ringGeo, speckGeo, coreGeo]) g.dispose();
       for (const m of [ringMat, speckMat, coreMat]) m.dispose();
+      for (const b of beads) {
+        b.map.dispose();
+        b.material.dispose();
+      }
       renderer.dispose();
       renderer.domElement.remove();
     },

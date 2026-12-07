@@ -1,5 +1,7 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
+import { aiLogos } from "@/lib/ai-logos";
 import { subject } from "@/lib/content";
 import { AmbientLoop } from "./AmbientLoop";
 import { ContactRing } from "./ContactRing";
@@ -94,6 +96,20 @@ export function ContactCta({ media }: { media?: ContactMedia } = {}) {
           >
             {/* motion-id: contact-orbit */}
             <span className="contact-open-arc" />
+            {/* The AI models on the ring. The 3D scene draws its own; these
+                still beads are for reduced motion and no WebGL. */}
+            <ul
+              className="contact-logos"
+              style={{ "--n": aiLogos.length } as CSSProperties}
+            >
+              {aiLogos.map((logo, i) => (
+                <li key={logo.name} style={{ "--i": i } as CSSProperties}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={logo.path} fillRule="evenodd" />
+                  </svg>
+                </li>
+              ))}
+            </ul>
             <ContactRing />
             {/* motion-id: portrait-ring */}
             <span className="contact-orb-ring" />
