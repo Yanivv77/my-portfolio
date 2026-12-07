@@ -6,15 +6,13 @@ import { PageTransition } from "@/components/PageTransition";
 import { Portrait } from "@/components/Portrait";
 import { ProfileLinks } from "@/components/ProfileLinks";
 import { Rich } from "@/components/Rich";
-import { caseStudies } from "@/lib/case-studies";
-import { sceneMedia } from "@/lib/case-visuals";
 import { about, otherWork, subject } from "@/lib/content";
 import { absoluteUrl, JsonLd, person } from "@/lib/json-ld";
 import { ogBase, siteConfig } from "@/lib/site";
 import { showTodos, stripTodos } from "@/lib/todo";
 
 const description =
-  "Yaniv Bialik's résumé: AI engineer and full-stack developer. Experience at Siftt, PlasBit and ZioNet, projects, skills and education.";
+  "Yaniv Bialik's résumé: full-stack developer, 3+ years of production SaaS across the frontend, the backend and the AI. Experience at Siftt, PlasBit and ZioNet.";
 
 export const metadata: Metadata = {
   title: "About",
@@ -136,7 +134,7 @@ export default function AboutPage() {
           </Section>
 
           <Section id="r-experience" title="Experience">
-            <ol className="resume-entries">
+            <ol className="resume-entries resume-timeline">
               {about.experience.map((e) => (
                 <li key={e.company} className="resume-entry">
                   <EntryHead title={e.role} at={e.company} when={e.period} />
@@ -152,7 +150,7 @@ export default function AboutPage() {
           </Section>
 
           <Section id="r-projects" title="Projects">
-            <ol className="resume-entries">
+            <ol className="resume-entries resume-timeline">
               {projects.map((p) => (
                 <li key={p.name} className="resume-entry">
                   <EntryHead title={p.name} when={stripTodos(p.year)} />
@@ -190,7 +188,7 @@ export default function AboutPage() {
           </Section>
 
           <Section id="r-education" title="Education">
-            <ol className="resume-entries">
+            <ol className="resume-entries resume-timeline">
               {about.education.map((e) => (
                 <li key={e.name} className="resume-entry">
                   <EntryHead title={e.name} at={e.school} when={e.period} />
@@ -225,8 +223,8 @@ export default function AboutPage() {
           ) : null}
         </div>
 
-        {/* The same contact block as Home, closing on the same object. */}
-        <ContactCta media={sceneMedia(caseStudies[0]!.slug)} />
+        {/* The same contact block as Home, closing on the person. */}
+        <ContactCta />
       </main>
     </PageTransition>
   );

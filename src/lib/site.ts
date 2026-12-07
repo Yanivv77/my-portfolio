@@ -11,9 +11,9 @@ const location = todo(
 
 export const siteConfig = {
   name: "Yaniv Bialik",
-  title: `Yaniv Bialik · AI engineer${hasTodo(location) ? "" : `, ${location}`}`,
+  title: `Yaniv Bialik · Full-stack developer${hasTodo(location) ? "" : `, ${location}`}`,
   description:
-    "I build production AI agents and LLM pipelines. Most recently at Siftt, AI underwriting for commercial real estate. Before that, PlasBit and ZioNet.",
+    "Full-stack developer shipping production SaaS end to end, AI included. Most recently at Siftt (AI underwriting for real estate), before that PlasBit and ZioNet.",
   // The deployed address: set NEXT_PUBLIC_SITE_URL, or on Vercel fall back
   // to the project's production domain, so canonicals, the sitemap and
   // link previews never go out without an absolute URL.

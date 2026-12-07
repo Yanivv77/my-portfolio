@@ -6,11 +6,11 @@ brand
 
 ## Users
 
-Recruiters and hiring managers for AI-engineering and full-stack roles. They arrive from a job application, LinkedIn or a referral link, often on a laptop between other candidates, sometimes on a phone. They scan for under a minute: who is this, what level, what stack, is there proof. Engineers on the hiring panel come second and read one case study in depth.
+Recruiters and hiring managers for full-stack roles, especially on products with AI in them. They arrive from a job application, LinkedIn or a referral link, often on a laptop between other candidates, sometimes on a phone. They scan for under a minute: who is this, what level, what stack, is there proof. Engineers on the hiring panel come second and read one case study in depth.
 
 ## Product Purpose
 
-Yaniv Bialik's portfolio. It exists to get him interviews for AI-engineering roles by showing, not claiming, that he builds production AI systems: agents and LLM pipelines with evals, typed boundaries and human handoff. Success is a recruiter knowing his role, years and stack in seconds, and an engineer finishing a case study convinced he thinks about failure modes.
+Yaniv Bialik's portfolio. It exists to get him interviews for full-stack developer roles by showing, not claiming, that he ships production SaaS end to end, including the AI inside it: agents and LLM pipelines with evals, typed boundaries and human handoff. Success is a recruiter knowing his role, years and stack in seconds, and an engineer finishing a case study convinced he thinks about failure modes.
 
 ## Brand Personality
 

@@ -193,6 +193,16 @@ html:has(.showcase[data-world="scout"], main[data-world="scout"]) {
   }
 }
 
+/* Phones: the light stays, still. Three screen-sized layers drifting
+   behind the text cost scroll frames on a mid-range phone for motion
+   nobody watches there. */
+@media (max-width: 759px) {
+  .aura-light {
+    animation: none;
+    will-change: auto;
+  }
+}
+
 /* motion-id: aura-scroll */
 /* The light leans as the page scrolls (scroll-driven, no script). */
 @supports (animation-timeline: scroll()) {
@@ -245,8 +255,8 @@ a:hover {
   .back-link,
   .other-link,
   .cs-links a,
-  .about-side-link,
-  .trace-caption a
+  .profile-links a,
+  .resume-links a
 ) {
   position: relative;
   text-decoration: none;
@@ -260,8 +270,8 @@ a:hover {
   .back-link,
   .other-link,
   .cs-links a,
-  .about-side-link,
-  .trace-caption a
+  .profile-links a,
+  .resume-links a
 )::after {
   content: "";
   position: absolute;
@@ -276,7 +286,12 @@ a:hover {
 }
 
 /* Padded nav links: the line sits under the text, not the padding. */
-:is(.site-nav a:not(.nav-email), .footer-links a)::after {
+:is(
+  .site-nav a:not(.nav-email),
+  .footer-links a,
+  .profile-links a,
+  .resume-links a
+)::after {
   bottom: var(--space-2);
 }
 
@@ -289,8 +304,8 @@ a:hover {
     .back-link,
     .other-link,
     .cs-links a,
-    .about-side-link,
-    .trace-caption a
+    .profile-links a,
+    .resume-links a
   )::after {
     transition: none !important;
   }
@@ -305,8 +320,8 @@ a:hover {
       .back-link,
       .other-link,
       .cs-links a,
-      .about-side-link,
-      .trace-caption a
+      .profile-links a,
+      .resume-links a
     ):hover::after {
     transform: scaleX(1);
     transform-origin: left;
@@ -632,6 +647,13 @@ html[data-header="hidden"] .site-header {
   transform: translateY(-100%);
 }
 
+/* While Selected work is pinned and being walked, the header stays tucked
+   away so it never covers the scene, its copy or the rail; it returns past
+   the section, or when keyboard focus moves into it. */
+html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
+  transform: translateY(-100%);
+}
+
 /* motion-id: header-hide */
 .section-nav {
   transition: transform var(--dur-panel) var(--ease-drawer);
@@ -669,6 +691,17 @@ html[data-header="hidden"] .section-nav {
   text-decoration: none;
   color: var(--fg-muted);
   padding-block: var(--space-2);
+}
+
+/* Room inside the text links for their focus ring, without moving the
+   words (the Contact pill keeps its own box). */
+.site-nav a:not(.nav-email) {
+  padding-inline: var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+}
+
+.site-nav a:not(.nav-email)::after {
+  inset-inline: var(--space-2);
 }
 
 .site-nav a:hover {
@@ -938,15 +971,16 @@ html[data-header="hidden"] .section-nav {
 @media (min-width: 960px) {
   .scene-artifact {
     position: absolute;
-    /* Starts just past the longest scene title ("AI Customer Support" in
-       the light voice is about 8.7 of its font size, from the shell's left
-       edge), so it never runs under the words. */
+    /* Centered in the open space between the copy and the rail: it starts
+       under the end of the title but sits low enough to clear it (and the
+       copy, the button, the figure and the thumbnails), measured from 1024
+       to 2560 px wide. */
     --artifact-start: calc(
-      max(var(--gutter), (100% - var(--shell)) / 2) + 8.9 *
+      max(var(--gutter), (100% - var(--shell)) / 2) + 6.6 *
         var(--text-showcase) + var(--space-6)
     );
     inset-inline-start: var(--artifact-start);
-    inset-block-start: 52%;
+    inset-block-start: 56%;
     display: block;
     /* Never wider than the room left before the rail's numbers. */
     inline-size: min(
@@ -958,31 +992,32 @@ html[data-header="hidden"] .section-nav {
     perspective: var(--artifact-depth);
   }
 
-  /* A soft pool of the world's light behind the screen. */
+  /* Short screens: the title sits close above the screen, so the screen
+     starts just past the end of the longest title ("AI Customer Support" is
+     about 8.7 of its font size) and its float can never reach the words. */
+  @media (max-height: 800px) {
+    .scene-artifact {
+      --artifact-start: calc(
+        max(var(--gutter), (100% - var(--shell)) / 2) + 8.4 *
+          var(--text-showcase) + var(--space-6)
+      );
+    }
+  }
+
+  /* A cool glow behind the screen, in the world's light: brighter close
+     behind it, falling off wide into the scene, so the screen reads as lit
+     from behind rather than pasted on. */
   .scene-artifact::before {
     content: "";
     position: absolute;
-    inset: -20% -15%;
+    inset: -45% -35%;
     z-index: -1;
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--glow) 18%, transparent),
-      transparent
+      color-mix(in oklab, var(--glow) 62%, transparent),
+      color-mix(in oklab, var(--glow) 26%, transparent) 45%,
+      transparent 75%
     );
-    pointer-events: none;
-  }
-
-  /* Its shadow on the "floor" below: it tightens and darkens as the screen
-     sinks, spreads and fades as it rises (the float, from below). */
-  .scene-artifact::after {
-    content: "";
-    position: absolute;
-    inset-inline: 12%;
-    inset-block-start: calc(100% + var(--space-7));
-    block-size: var(--space-6);
-    z-index: -1;
-    border-radius: var(--radius-pill);
-    background: radial-gradient(closest-side, var(--shadow), transparent);
     pointer-events: none;
   }
 
@@ -994,6 +1029,8 @@ html[data-header="hidden"] .section-nav {
     transform: rotateY(-9deg) rotateX(4deg) rotateZ(-0.6deg);
     box-shadow:
       0 0 0 var(--hairline) color-mix(in oklab, var(--glow) 35%, transparent),
+      /* The bloom: the light behind spills round the screen's edges. */ 0 0
+        var(--space-8) color-mix(in oklab, var(--glow) 38%, transparent),
       var(--shadow-artifact);
   }
 
@@ -1008,11 +1045,6 @@ html[data-header="hidden"] .section-nav {
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
   .scene-artifact img {
     animation: artifact-float var(--dur-float) var(--ease-breathe) infinite
-      alternate;
-  }
-
-  .scene-artifact::after {
-    animation: artifact-shadow var(--dur-float) var(--ease-breathe) infinite
       alternate;
   }
 
@@ -1031,13 +1063,6 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
-@keyframes artifact-shadow {
-  to {
-    scale: 0.7;
-    opacity: 0.4;
-  }
-}
-
 @keyframes artifact-enter {
   from {
     opacity: 0;
@@ -1052,7 +1077,9 @@ html[data-header="hidden"] .section-nav {
   column-gap: var(--grid-gap);
   row-gap: var(--space-6);
   block-size: 100%;
-  padding-block: clamp(var(--space-6), 9vh, var(--space-8)) var(--space-6);
+  /* The same margin above the first rule and below the thumbnails: the
+     pinned screen is framed evenly (the header steps aside while it pins). */
+  padding-block: clamp(var(--space-6), 7vh, var(--space-7));
 }
 
 .showcase-grid > * {
@@ -1102,6 +1129,8 @@ html[data-header="hidden"] .section-nav {
 
 .hero-accent {
   color: var(--accent);
+  /* The accent phrase reads as one unit, never split across lines. */
+  white-space: nowrap;
 }
 
 /* The portrait (Home and About): a circle inside a thin ring of warm
@@ -1432,7 +1461,12 @@ html[data-header="hidden"] .section-nav {
   .showcase-panels {
     grid-column: 1 / span 6;
     grid-row: 1;
-    align-self: center;
+    align-self: start;
+  }
+  /* A project's name is one line: at the largest size it is a little
+     wider than its column, and the stage to its right has room for it. */
+  .scene-link .scene-title {
+    white-space: nowrap;
   }
   .showcase-nav {
     grid-column: 1 / span 6;
@@ -1677,9 +1711,7 @@ html[data-header="hidden"] .section-nav {
   margin-top: var(--space-1);
 }
 
-/* The CV and profiles: a quiet row of text links under the actions (Home's
-   hero) and under the address (the contact block). Third in rank after the
-   two pills, so plain words, no boxes. */
+/* The profiles: a quiet row of text links under the name on About. */
 .profile-links {
   display: flex;
   flex-wrap: wrap;
@@ -1691,31 +1723,12 @@ html[data-header="hidden"] .section-nav {
   display: inline-block;
   padding-block: var(--space-2);
   color: var(--fg-muted);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-decoration-thickness: var(--underline-thickness);
-  text-underline-offset: var(--underline-offset);
-  transition:
-    color var(--dur-ui) var(--ease-out),
-    text-decoration-color var(--dur-ui) var(--ease-out);
+  transition: color var(--dur-ui) var(--ease-out);
 }
 
 .profile-links a:hover {
   color: var(--fg);
-  text-decoration-color: var(--ring);
 }
-
-.profile-links-kind {
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--fg-dim);
-}
-
-.hero-links {
-  margin-top: calc(-1 * var(--space-2));
-}
-
-/* motion-id: trace-replay */
 
 /* ---------- case titles ----------
    The base for each case study's title in Selected work (`.scene-title`
@@ -1847,9 +1860,12 @@ html[data-header="hidden"] .section-nav {
 }
 
 @media (hover: hover) {
+  /* The chip lights up in its world: the panel fills and its edge takes
+     the glow, so a pointer on a test email reads as choosing it. */
   .replay-pick:hover {
     color: var(--fg);
-    box-shadow: var(--edge-strong);
+    background: var(--world-surface);
+    box-shadow: inset 0 0 0 var(--ring-w) var(--glow);
     translate: 0 calc(-1 * var(--hairline) * 2);
   }
 }
@@ -2163,8 +2179,9 @@ html[data-header="hidden"] .section-nav {
 
 /* ---------- home: other work ---------- */
 
+/* About me follows as the last row of this index: no gap, one rule. */
 .other-work {
-  padding-bottom: var(--section-gap);
+  padding-bottom: 0;
 }
 
 /* A typographic index: the name carries the row, one step below the case
@@ -2257,8 +2274,9 @@ html[data-header="hidden"] .section-nav {
    edge is a short arc of light orbiting a faint track (the same light as the
    portrait's ring and the scenes' ring light). */
 
+/* The contact block's own top padding is the gap after this row. */
 .about-cta {
-  padding-bottom: var(--section-gap);
+  padding-bottom: 0;
 }
 
 /* motion-id: other-row-hover */
@@ -2270,7 +2288,8 @@ html[data-header="hidden"] .section-nav {
   gap: var(--space-1) var(--space-6);
   align-items: center;
   padding-block: clamp(var(--space-5), 3vh, var(--space-6));
-  border-block: var(--hairline) solid var(--line);
+  /* The last Other work row's rule is this row's top edge. */
+  border-bottom: var(--hairline) solid var(--line);
   color: var(--fg);
   text-decoration: none;
 }
@@ -2403,7 +2422,9 @@ html[data-header="hidden"] .section-nav {
 
 @media (min-width: 960px) {
   .contact-inner {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    /* The words take the wider column: the question sits on one line; the
+       ring needs only its own width. */
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: var(--space-8);
   }
 }
@@ -2414,28 +2435,111 @@ html[data-header="hidden"] .section-nav {
   gap: var(--space-5);
 }
 
+/* The question in the light voice at a section headline's size, not a
+   poster's; the invitation answers it on its own line, softer. */
 .contact-title {
-  max-width: 14ch;
+  max-width: 24ch;
   font-family: var(--font-voice);
   font-weight: var(--weight-voice);
-  font-size: var(--text-page);
-  line-height: var(--leading-voice);
+  font-size: var(--text-h2-voice);
+  line-height: var(--leading-title);
   letter-spacing: var(--track-voice);
   text-wrap: balance;
 }
 
-.contact-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+.contact-title-soft {
+  display: block;
+  color: var(--fg-muted);
 }
 
-.contact-address {
-  margin-top: calc(-1 * var(--space-2));
-  font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--fg-dim);
-  user-select: all;
+/* The address is the action, and Copy sits beside it. */
+.contact-reach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-3);
+}
+
+/* motion-id: link-underline */
+/* The address in the light voice over a hairline: quiet at rest, it fills
+   with the ring's warm light from the left on hover or focus, and the arrow
+   steps toward the address's end. */
+.contact-mail {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
+  font-size: var(--text-title-voice);
+  letter-spacing: var(--track-voice);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.contact-mail::before,
+.contact-mail::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  block-size: var(--hairline);
+  background: var(--line-strong);
+}
+
+.contact-mail::after {
+  block-size: var(--ring-w);
+  background: linear-gradient(to right, var(--ring), var(--ring-glow));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+
+.contact-mail-arrow {
+  font-family: var(--font-text);
+  font-size: var(--text-lead);
+  color: var(--ring);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.contact-mail:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-mail:hover .contact-mail-arrow {
+    transform: translateX(var(--space-1));
+  }
+}
+
+/* Copy: a quiet text button, third in rank after the address. */
+.contact-copy-email {
+  min-block-size: var(--tap-sm);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: var(--underline-offset);
+  cursor: pointer;
+  transition:
+    color var(--dur-ui) var(--ease-out),
+    text-decoration-color var(--dur-ui) var(--ease-out);
+}
+
+.contact-copy-email:hover {
+  color: var(--fg);
+  text-decoration-color: var(--fg);
+}
+
+.contact-copy-email[data-status="copied"] {
+  color: var(--ring);
+  text-decoration-color: var(--ring);
 }
 
 /* Without media (About: its header already shows the portrait) the words
@@ -2444,17 +2548,10 @@ html[data-header="hidden"] .section-nav {
   .contact-inner:not(:has(.contact-media)) {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* The question is the closing poster, like the name that opens About. */
-  .contact-inner:not(:has(.contact-media)) .contact-title {
-    max-width: 18ch;
-    font-size: var(--text-poster);
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-  }
 }
 
-/* Contact closes on the ring of light holding a case's object (Home: the
-   first case; a case study: its own), cropped into the ring. The render is
+/* Contact closes on the ring of light: a case study's own object there
+   (Home and About: the open ring, below), cropped into the ring. The render is
    scaled about its own ring's center so that ring sits just inside ours. */
 .contact-media.contact-orb {
   justify-self: center;
@@ -2487,6 +2584,79 @@ html[data-header="hidden"] .section-nav {
   .contact-orb-ring {
     animation: ring-breathe var(--dur-breathe) var(--ease-breathe) infinite;
   }
+}
+
+/* motion-id: contact-orbit */
+/* Home and About close on the open ring: the ring of light that held the
+   portrait and every project, empty now. A faint warm light pools inside;
+   a single arc of the ring's light circles its edge, slowly (a masked
+   conic layer rotating: compositor-only). Still under reduced motion. */
+.contact-open.contact-media {
+  overflow: visible;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--ring-glow) 60%, transparent),
+    transparent 70%
+  );
+  box-shadow: none;
+}
+
+.contact-open .contact-orb-ring {
+  border-color: color-mix(in oklab, var(--ring) 45%, transparent);
+  box-shadow:
+    0 0 var(--space-6) var(--ring-glow),
+    inset 0 0 var(--space-5) var(--ring-glow);
+}
+
+.contact-open-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: conic-gradient(
+    transparent 0deg,
+    var(--ring) 50deg,
+    transparent 110deg 360deg
+  );
+  /* Only a band as wide as the ring shows: the arc rides the ring. */
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ring-w) * 2),
+    black calc(100% - var(--ring-w) * 2)
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-open-arc {
+    animation: orb-spin var(--dur-orbit) linear infinite;
+  }
+}
+
+/* The ring in WebGL (ContactRing): a 3D orbit of light drawn over a canvas
+   larger than the ring, so its specks and glow can spill past the edge.
+   Once it draws, the CSS ring and arc step aside; without it they stay. */
+.contact-gl {
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+}
+
+.contact-gl canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.contact-open[data-gl] .contact-open-arc {
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+
+/* The flat ring stays as the faint, still edge of a sphere the orbit turns
+   inside. */
+.contact-open[data-gl] .contact-orb-ring {
+  animation: none;
+  border-color: color-mix(in oklab, var(--ring) 22%, transparent);
+  box-shadow: none;
 }
 
 /* Phones: smaller, so the words stay the lead. */
@@ -3438,15 +3608,49 @@ html[data-header="hidden"] .section-nav {
   }
 }
 
-/* Below wide desktop the stack takes its own line under the other facts,
-   lined up with their text (past the dot). */
-@media (max-width: 1199px) {
-  .hero-fact[data-fact="stack"] {
+/* The stack takes its own line under the other facts, lined up with their
+   text (past the dot); its items never break inside, and each dot ends the
+   item before it, so no line starts with a separator. */
+.hero-fact[data-fact="stack"] {
+  flex-basis: 100%;
+  padding-inline-start: calc(var(--space-2) + var(--space-3));
+}
+
+.hero-fact[data-fact="stack"]::before {
+  content: none;
+}
+
+.hero-fact[data-fact="stack"] dd {
+  text-wrap: balance;
+}
+
+.hero-stack-item {
+  white-space: nowrap;
+}
+
+.hero-stack-item:not(:last-child)::after {
+  content: " ·";
+  color: var(--fg-dim);
+}
+
+/* Phones: one fact per line, no slashes. */
+@media (max-width: 759px) {
+  .hero-fact {
     flex-basis: 100%;
+  }
+  .hero-fact + .hero-fact {
     padding-inline-start: calc(var(--space-2) + var(--space-3));
   }
-  .hero-fact[data-fact="stack"]::before {
+  .hero-fact + .hero-fact::before {
     content: none;
+  }
+}
+
+/* Narrow phones: role and years only, so the headline starts high; the
+   stack is on About and in every case study. */
+@media (max-width: 479px) {
+  .hero-fact[data-fact="stack"] {
+    display: none;
   }
 }
 
@@ -3686,7 +3890,7 @@ html[data-header="hidden"] .section-nav {
 
 /* motion-id: vt-morph */
 /* The current scene's object and the case hero's object are one: it flies
-   from Selected work into the case study, and back. */
+   from Selected work into the case study (not back: see below). */
 .scene-media[data-on] .scene-still,
 .cs-object {
   view-transition-name: var(--vt-object);
@@ -4105,25 +4309,6 @@ html[data-nav-settle]
   text-decoration: none;
 }
 
-/* Phones: the closing question fills the measure like it does on desktop. */
-@media (max-width: 599px) {
-  .contact-title {
-    font-size: var(--text-contact-phone);
-  }
-}
-
-/* Wide screens: the first case study starts closer under the hero, so the
-   first screen reads as one composition (the hero keeps no bottom padding;
-   Selected work rides up under it, its seam behind the hero's buttons). */
-@media (min-width: 960px) {
-  .hero {
-    padding-bottom: 0;
-  }
-  .showcase {
-    margin-top: calc(-1 * var(--space-8));
-  }
-}
-
 /* Hover details. The case link's arrow steps forward inside its pill. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .scene-link:hover .scene-cta-line {
@@ -4178,9 +4363,12 @@ html[data-nav-settle]
 /* Phones: the section tabs scroll sideways; the edge fades so it's clear
    there's more. */
 @media (max-width: 759px) {
+  /* Both edges fade, so the row reads as one that scrolls either way. */
   .section-nav-list {
     mask-image: linear-gradient(
       to right,
+      transparent,
+      black var(--space-5),
       black calc(100% - var(--space-7)),
       transparent
     );
@@ -4396,26 +4584,23 @@ a:focus-visible:not(.btn, .nav-email) {
    into the case study's own title; card covers morph into the demo. */
 /* motion-id: vt-page */
 /* Each page is its own transition layer (<PageTransition>): the page being
-   left sinks and fades fast; the new one waits for it, then rises into
-   place over a scene's length. The header stays anchored. */
+   left steps out at once and the new one rises into place: no frame is
+   empty and no two pages ever show at once. The header stays anchored.
+   (Opening a case from its scene has its own portal, below.) */
 ::view-transition-old(.page-exit) {
-  animation: vt-sink var(--dur-ui) var(--ease-drawer) both;
+  animation: none;
+  opacity: 0;
 }
 
 ::view-transition-new(.page-enter) {
-  animation: vt-rise var(--dur-reveal) var(--ease-out) var(--dur-micro) both;
+  animation: vt-rise var(--dur-reveal) var(--ease-out) both;
 }
 
-@keyframes vt-sink {
-  to {
-    opacity: 0;
-    transform: translateY(calc(-2 * var(--reveal-rise)));
-  }
-}
-
+/* The new page is already partly there on its first frame, so the swap
+   never shows an empty screen between the two. */
 @keyframes vt-rise {
   from {
-    opacity: 0;
+    opacity: 0.35;
     transform: translateY(calc(2 * var(--reveal-rise)));
   }
 }
@@ -4454,6 +4639,8 @@ html[data-vt="portal"] .scene-media[data-on] {
 
 html[data-vt="portal"]::view-transition-old(.page-exit) {
   animation: vt-recede var(--dur-portal) var(--ease-portal) both;
+  /* Home stays on screen behind the opening (the plain exit hides it). */
+  opacity: 1;
 }
 
 html[data-vt="portal"]::view-transition-group(.page-enter) {
@@ -4523,11 +4710,12 @@ html[data-vt="portal"]::view-transition-new(.page-enter) {
    isn't a morph: it leaves or arrives with its own page instead of hanging
    in place over the next one. */
 ::view-transition-old(.morph):only-child {
-  animation: vt-sink var(--dur-ui) var(--ease-drawer) both;
+  animation: none;
+  opacity: 0;
 }
 
 ::view-transition-new(.morph):only-child {
-  animation: vt-rise var(--dur-reveal) var(--ease-out) var(--dur-micro) both;
+  animation: vt-rise var(--dur-reveal) var(--ease-out) both;
 }
 
 /* motion-id: vt-morph */
@@ -4536,6 +4724,15 @@ html[data-vt="portal"]::view-transition-new(.page-enter) {
 .cs-title {
   view-transition-name: var(--vt-title);
   view-transition-class: morph;
+}
+
+/* On Home, the scene's title and object carry their names only while a
+   case is opening from them (the portal). Coming back from a case study,
+   the case's title and object leave with their page instead of flying
+   down over the hero to a scene further down. */
+html:not([data-vt="portal"])
+  :is(.scene-media[data-on] .scene-still, .scene-panel[data-on] .scene-title) {
+  view-transition-name: none;
 }
 
 /* ---------- signature: the ring of light hands off ----------
@@ -4692,7 +4889,7 @@ html.lenis body {
 }
 
 .resume-body {
-  padding-bottom: var(--section-gap);
+  padding-bottom: 0;
 }
 
 .resume-section {
@@ -4702,10 +4899,14 @@ html.lenis body {
   border-top: var(--hairline) solid var(--line-strong);
 }
 
+/* Each section names itself in the site's light voice: a composed frame
+   on the left, not a small grey label. */
 .resume-label {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-strong);
-  color: var(--fg-muted);
+  font-family: var(--font-voice);
+  font-weight: var(--weight-voice);
+  font-size: var(--text-h2-voice);
+  line-height: var(--leading-voice);
+  letter-spacing: var(--track-voice);
 }
 
 @media (min-width: 900px) {
@@ -4731,6 +4932,54 @@ html.lenis body {
 .resume-entries {
   display: grid;
   gap: var(--space-7);
+}
+
+/* Experience and education as a timeline drawn in the site's ring of light:
+   each entry is a stop, the same small ring as the Selected work rail, and a
+   hairline joins it to the next. The most recent stop is lit (the ring
+   light, with its glow); the earlier ones are quiet rings. */
+.resume-timeline {
+  padding-inline-start: var(--space-7);
+}
+
+.resume-timeline > .resume-entry {
+  position: relative;
+}
+
+.resume-timeline > .resume-entry::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--space-7));
+  inset-block-start: var(--space-2);
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 var(--ring-w) var(--line-strong);
+}
+
+.resume-timeline > .resume-entry:first-child::before {
+  box-shadow:
+    inset 0 0 0 var(--ring-w) var(--ring),
+    0 0 var(--space-4) var(--ring-glow);
+}
+
+.resume-timeline > .resume-entry:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(
+    -1 * var(--space-7) + var(--space-3) / 2 - var(--hairline) / 2
+  );
+  /* From just under this stop to just above the next one (the entries
+     sit --space-7 apart). */
+  inset-block: calc(var(--space-2) + var(--space-3) + var(--space-2))
+    calc(-1 * var(--space-7));
+  inline-size: var(--hairline);
+  background: var(--line-strong);
+}
+
+/* The line out of the lit stop carries a little of its light. */
+.resume-timeline > .resume-entry:first-child::after {
+  background: linear-gradient(var(--ring), var(--line-strong) 60%);
 }
 
 .resume-entry-head {
@@ -4791,16 +5040,12 @@ html.lenis body {
 .resume-links a {
   display: inline-block;
   padding-block: var(--space-2);
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-color: var(--line-strong);
-  text-decoration-thickness: var(--underline-thickness);
-  text-underline-offset: var(--underline-offset);
-  transition: text-decoration-color var(--dur-ui) var(--ease-out);
+  color: var(--fg-muted);
+  transition: color var(--dur-ui) var(--ease-out);
 }
 
 .resume-links a:hover {
-  text-decoration-color: var(--ring);
+  color: var(--fg);
 }
 
 /* Skills and principles: a term and its text, side by side from tablets. */

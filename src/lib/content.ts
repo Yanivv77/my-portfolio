@@ -23,8 +23,6 @@ const contentSchema = z.object({
     positioningEmphasis: text,
     current: text,
     email: z.email(),
-    /** The CV, served from public/ (downloaded as a PDF). */
-    resume: z.string().startsWith("/").endsWith(".pdf"),
     socials: z.array(z.object({ label: text, href: z.url() })).min(1),
   }),
   otherWork: z
@@ -73,18 +71,17 @@ const contentSchema = z.object({
 const raw = {
   subject: {
     name: "Yaniv Bialik",
-    role: "AI engineer",
-    // From about.intro ("3+ years shipping SaaS across the frontend, the
-    // backend and the AI in between") and the stack in the home JSON-LD.
-    experience: "3+ years, full-stack",
-    stack: ["TypeScript", "Python", "React", "Next.js"],
-    positioning: "I build production AI agents and LLM pipelines",
-    positioningEmphasis: "AI agents",
+    role: "Full-stack developer",
+    // Title, years and stack as the CV states them ("Full Stack Developer",
+    // "3+ years building production SaaS", its headline stack).
+    experience: "3+ years, production SaaS",
+    stack: ["Python", "Node.js", "TypeScript", "React", "Next.js"],
+    positioning: "I build production SaaS end to end, AI included",
+    positioningEmphasis: "end to end",
     // Book format: "Currently at X, previously Y." Facts from the resume.
     current:
       "Most recently at Siftt, AI underwriting for commercial real estate. Before that, PlasBit and ZioNet.",
     email: "yanivv77@gmail.com",
-    resume: "/Yaniv_Bialik_Resume.pdf",
     socials: [
       { label: "GitHub", href: "https://github.com/Yanivv77" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/yanivv77/" },
@@ -114,11 +111,11 @@ const raw = {
       hrefLabel: "Code",
     },
     {
-      name: "Marginalia",
-      // GitHub: repo created 2026-11-18.
+      name: "AI Book Summary Vault",
+      // GitHub: repo created 2026-11-18; line from its README and description.
       year: "2026",
-      line: "Self-hosted library that summarises PDF and EPUB books chapter by chapter, offline (TextRank and embeddings), with an optional Claude rewrite.",
-      href: "https://github.com/Yanivv77/marginalia",
+      line: "Self-hosted library that summarises PDF and EPUB books, the whole book and every chapter, offline (TextRank and MMR over embeddings), with an optional Claude rewrite.",
+      href: "https://github.com/Yanivv77/Ai-book-summary-vault",
       hrefLabel: "Code",
     },
   ],
@@ -126,7 +123,7 @@ const raw = {
     // The portrait (public/media/me/portrait.jpg) is rendered by the shared
     // <Portrait /> on Home and About.
     intro: [
-      "I’m a full-stack engineer who builds AI for production: document extraction, LLM pipelines and browser agents. I’ve shipped SaaS for 3+ years, across the frontend, the backend and the AI.",
+      "I’m a full-stack developer who builds AI for production: document extraction, LLM pipelines and browser agents. I’ve shipped SaaS for 3+ years, across the frontend, the backend and the AI.",
       "Most of that time has been in real-estate tech. At Siftt.Ai I took an AI underwriting platform for commercial real estate from its first investor demo to a product clients use.",
     ],
     principles: [
@@ -200,7 +197,7 @@ const raw = {
       ],
     },
     // The CV's groups; AI also names what the projects on this site use
-    // (the support agent's stack, the valuation and Marginalia lines).
+    // (the support agent's stack, the valuation and AI Book Summary Vault lines).
     skills: [
       {
         group: "AI",

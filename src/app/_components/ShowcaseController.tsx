@@ -207,6 +207,12 @@ export function ShowcaseController() {
         // frame restyles a line and a ring, not the whole section.
         rail?.style.setProperty("--showcase-p", String(whole));
         root.toggleAttribute("data-last", index === n - 1);
+        // While the section is pinned on screen (from its first frame to its
+        // last), the header steps aside (globals.css).
+        root.toggleAttribute(
+          "data-inside",
+          r.top <= 1 && r.bottom >= window.innerHeight - 1,
+        );
         // The active ring fills as its scene's stretch of scroll is used.
         thumbNav?.style.setProperty(
           "--scene-p",

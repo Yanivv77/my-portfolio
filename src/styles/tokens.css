@@ -43,8 +43,6 @@
   --text-poster: clamp(3.5rem, 0.6rem + 11vw, 11rem);
   /* Phones: the name across the measure, edge to edge. */
   --text-poster-phone: 19vw;
-  /* Contact's question on phones: fills the measure. */
-  --text-contact-phone: 11vw;
   --leading-voice: 1;
   --track-voice: -0.035em;
   /* Showcase thumbnails (also the tap target). */
@@ -64,7 +62,7 @@
   /* Room the Selected work rail (numbers + dots) keeps clear at the right
      edge, inside the gutter, so the product screen never reaches it. */
   --rail-clear: 7.5rem;
-  --shadow-artifact: 0 40px 80px -30px var(--shadow);
+  --shadow-artifact: 0 24px 48px -24px var(--shadow);
 
   --track-display: -0.04em;
   --track-title: -0.03em;

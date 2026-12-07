@@ -1,8 +1,9 @@
 import { subject } from "@/lib/content";
 
 /**
- * The CV and the public profiles, as one quiet row of text links: what a
- * recruiter looks for next to the name and again at the contact block.
+ * The public profiles (and, on About, the email) as one quiet row of text
+ * links: what a recruiter looks for next to the name and again at the
+ * contact block.
  * `rel="me"` ties the profiles to this site.
  */
 export function ProfileLinks({
@@ -14,7 +15,7 @@ export function ProfileLinks({
   withEmail?: boolean;
 }) {
   return (
-    <ul className={`profile-links ${className}`} aria-label="CV and profiles">
+    <ul className={`profile-links ${className}`} aria-label="Profiles">
       {withEmail ? (
         <li>
           <a href={`mailto:${subject.email}`} translate="no">
@@ -22,11 +23,6 @@ export function ProfileLinks({
           </a>
         </li>
       ) : null}
-      <li>
-        <a href={subject.resume} download>
-          CV <span className="profile-links-kind">PDF</span>
-        </a>
-      </li>
       {subject.socials.map((s) => (
         <li key={s.label}>
           <a href={s.href} rel="me noreferrer">

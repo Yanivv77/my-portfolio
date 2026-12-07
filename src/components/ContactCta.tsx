@@ -2,8 +2,8 @@ import Image from "next/image";
 
 import { subject } from "@/lib/content";
 import { AmbientLoop } from "./AmbientLoop";
+import { ContactRing } from "./ContactRing";
 import { CopyEmail } from "./CopyEmail";
-import { ProfileLinks } from "./ProfileLinks";
 
 /**
  * Closing call to action, shared by Home, About and every case study. Two
@@ -30,22 +30,29 @@ export function ContactCta({ media }: { media?: ContactMedia } = {}) {
     <section className="contact" aria-labelledby="contact-title">
       <div className="shell contact-inner">
         <div className="contact-copy">
+          {/* Two tones: the question, then the invitation, softer. A
+              non-breaking hyphen keeps "full-" from ending a line. */}
           <h2 id="contact-title" className="contact-title" data-split-lines="">
-            Hiring for AI engineering? Let’s talk
+            Hiring a full‑stack developer?{" "}
+            <span className="contact-title-soft">Let’s talk</span>
           </h2>
-          <div className="contact-actions">
-            <a className="btn" href={`mailto:${subject.email}`}>
-              Email me{" "}
-              <span className="btn-arrow" aria-hidden="true">
+          {/* The address is the action: written out, in the light voice,
+              over a line of the ring's light. Copy sits quietly beside it
+              for visitors without a mail app. */}
+          <div className="contact-reach">
+            <a
+              className="contact-mail"
+              href={`mailto:${subject.email}`}
+              translate="no"
+            >
+              <span className="sr-only">Email </span>
+              {subject.email}
+              <span className="contact-mail-arrow" aria-hidden="true">
                 →
               </span>
             </a>
-            <CopyEmail email={subject.email} />
+            <CopyEmail email={subject.email} className="contact-copy-email" />
           </div>
-          <p className="contact-address" translate="no">
-            {subject.email}
-          </p>
-          <ProfileLinks className="contact-links" />
         </div>
 
         {media ? (
@@ -77,7 +84,21 @@ export function ContactCta({ media }: { media?: ContactMedia } = {}) {
             {/* motion-id: portrait-ring */}
             <span className="contact-orb-ring" />
           </div>
-        ) : null}
+        ) : (
+          // Home and About close on the open ring: the ring of light that held
+          // the portrait and every project, empty now, one arc of light
+          // circling it, waiting for the next one.
+          <div
+            className="contact-media contact-orb contact-open"
+            aria-hidden="true"
+          >
+            {/* motion-id: contact-orbit */}
+            <span className="contact-open-arc" />
+            <ContactRing />
+            {/* motion-id: portrait-ring */}
+            <span className="contact-orb-ring" />
+          </div>
+        )}
       </div>
     </section>
   );

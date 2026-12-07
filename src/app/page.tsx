@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { ContactCta } from "@/components/ContactCta";
 import { PageTransition } from "@/components/PageTransition";
-import { caseStudies } from "@/lib/case-studies";
 import { JsonLd, person } from "@/lib/json-ld";
-import { sceneMedia } from "@/lib/case-visuals";
 import { ogBase, siteConfig } from "@/lib/site";
 import { AboutLink } from "./_components/AboutLink";
 import { Hero } from "./_components/Hero";
@@ -36,9 +34,8 @@ export default function Home() {
         <Showcase />
         <OtherWork />
         <AboutLink />
-        {/* Closes on the first case's object: where the hero's ring of
-            light lands, now waiting for the next project. */}
-        <ContactCta media={sceneMedia(caseStudies[0]!.slug)} />
+        {/* Closes where it opened: the person in the ring of light. */}
+        <ContactCta />
       </main>
     </PageTransition>
   );
