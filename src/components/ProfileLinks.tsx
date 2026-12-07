@@ -5,9 +5,23 @@ import { subject } from "@/lib/content";
  * recruiter looks for next to the name and again at the contact block.
  * `rel="me"` ties the profiles to this site.
  */
-export function ProfileLinks({ className = "" }: { className?: string }) {
+export function ProfileLinks({
+  className = "",
+  withEmail = false,
+}: {
+  className?: string;
+  /** Lead with the email address (the About résumé's contact line). */
+  withEmail?: boolean;
+}) {
   return (
     <ul className={`profile-links ${className}`} aria-label="CV and profiles">
+      {withEmail ? (
+        <li>
+          <a href={`mailto:${subject.email}`} translate="no">
+            {subject.email}
+          </a>
+        </li>
+      ) : null}
       <li>
         <a href={subject.resume} download>
           CV <span className="profile-links-kind">PDF</span>

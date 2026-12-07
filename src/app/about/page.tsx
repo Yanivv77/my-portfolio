@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { ContactCta } from "@/components/ContactCta";
-import { caseStudies } from "@/lib/case-studies";
-import { sceneMedia } from "@/lib/case-visuals";
 import { PageTransition } from "@/components/PageTransition";
 import { Portrait } from "@/components/Portrait";
+import { ProfileLinks } from "@/components/ProfileLinks";
 import { Rich } from "@/components/Rich";
-import { about, subject } from "@/lib/content";
+import { caseStudies } from "@/lib/case-studies";
+import { sceneMedia } from "@/lib/case-visuals";
+import { about, otherWork, subject } from "@/lib/content";
 import { absoluteUrl, JsonLd, person } from "@/lib/json-ld";
 import { ogBase, siteConfig } from "@/lib/site";
 import { showTodos, stripTodos } from "@/lib/todo";
 
 const description =
-  "Yaniv Bialik is an AI engineer who builds production LLM pipelines, document extraction and browser agents, with a background in real-estate tech.";
+  "Yaniv Bialik's résumé: AI engineer and full-stack developer. Experience at Siftt, PlasBit and ZioNet, projects, skills and education.";
 
 export const metadata: Metadata = {
   title: "About",
@@ -27,17 +29,79 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * One résumé section: its name in the left column, its entries on the
+ * right, under a hairline (one column on phones).
+ */
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="resume-section" aria-labelledby={id}>
+      <h2 id={id} className="resume-label">
+        {title}
+      </h2>
+      <div className="resume-content">{children}</div>
+    </section>
+  );
+}
+
+/** An entry's first line: what and where on the left, when on the right. */
+function EntryHead({
+  title,
+  at,
+  when,
+}: {
+  title: React.ReactNode;
+  at?: React.ReactNode;
+  when: string;
+}) {
+  return (
+    <div className="resume-entry-head">
+      <h3 className="resume-entry-title">
+        {title}
+        {at ? (
+          <span className="resume-entry-at">
+            <span aria-hidden="true"> · </span>
+            <span className="sr-only">, </span>
+            {at}
+          </span>
+        ) : null}
+      </h3>
+      <p className="resume-when">{when}</p>
+    </div>
+  );
+}
+
+/**
+ * About is the résumé: the CV's content set as a page. Name, role and the
+ * ways to reach him at the top beside the portrait (where Home's portrait
+ * lands on the way here), then summary, experience, projects, skills,
+ * education and how he works, each as a row of the same two-column grid.
+ */
 export default function AboutPage() {
-  const [lede = "", ...story] = about.intro;
   const interests = showTodos
     ? about.interests
     : about.interests.filter((i) => stripTodos(i) !== "");
+  const projects = [
+    about.project,
+    ...otherWork.map((p) => ({
+      name: p.name,
+      year: p.year,
+      line: p.line,
+      links: [{ label: p.hrefLabel, href: p.href }],
+    })),
+  ];
+
   return (
     <PageTransition>
-      <main id="main" className="about">
-        {/* The name as a poster across the top; under it, the intro on the
-            left and the portrait in its ring on the right (where Home's
-            portrait lands on the way here). */}
+      <main id="main" className="resume">
         <JsonLd
           data={{
             "@type": "ProfilePage",
@@ -45,94 +109,121 @@ export default function AboutPage() {
             mainEntity: person,
           }}
         />
-        <header className="shell about-hero">
-          <div className="about-head">
-            <h1 className="display about-title">{subject.name}</h1>
-            {/* The first-person intro leads; Home's hero lines aren't
-                repeated here. */}
-            <div className="about-lede">
-              <p>
-                <Rich text={lede} />
-              </p>
-              {story.map((p) => (
-                <p key={p} className="about-story-line">
+        <header className="shell resume-head">
+          <div className="resume-id">
+            <h1 className="resume-name">{subject.name}</h1>
+            <p className="resume-role">
+              {subject.role} · {subject.experience}
+            </p>
+            <ProfileLinks className="resume-contact" withEmail />
+          </div>
+          <Portrait
+            className="resume-portrait"
+            sizes="(max-width: 759px) 5rem, 12rem"
+            preload
+          />
+        </header>
+
+        <div className="shell resume-body">
+          <Section id="r-summary" title="Summary">
+            <div className="resume-summary">
+              {about.intro.map((p) => (
+                <p key={p}>
                   <Rich text={p} />
                 </p>
               ))}
             </div>
-            <Portrait
-              className="about-portrait"
-              sizes="(max-width: 759px) 12rem, 22rem"
-              preload
-            />
-          </div>
-        </header>
+          </Section>
 
-        <section className="shell about-block" aria-labelledby="how-title">
-          <h2 id="how-title" className="section-label">
-            How I work
-          </h2>
-          <ol className="principles">
-            {about.principles.map((p) => (
-              <li key={p.title}>
-                <h3>{p.title}</h3>
-                <p>{p.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="shell about-block" aria-labelledby="exp-title">
-          <h2 id="exp-title" className="section-label">
-            Experience
-          </h2>
-          <ul className="timeline">
-            {about.experience.map((e) => (
-              <li key={e.company}>
-                <span className="timeline-period">{e.period}</span>
-                <span className="timeline-role">
-                  {e.role}, <strong>{e.company}</strong>
-                </span>
-                <span className="timeline-line">{e.line}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Its own list, newest first like the jobs. (Side projects live on
-            Home's "Other work"; they aren't repeated here.) */}
-        <section className="shell about-block" aria-labelledby="edu-title">
-          <h2 id="edu-title" className="section-label">
-            Education
-          </h2>
-          <ul className="timeline">
-            {about.education.map((e) => (
-              <li key={e.name}>
-                <span className="timeline-period">{e.period}</span>
-                <span className="timeline-role">
-                  {e.name}, <strong>{e.school}</strong>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Only once there is something real to say (placeholders aren't shown
-          to visitors, so an all-placeholder list would be an empty section). */}
-        {interests.length > 0 ? (
-          <section className="shell about-block" aria-labelledby="int-title">
-            <h2 id="int-title" className="section-label">
-              Outside work
-            </h2>
-            <ul className="interests">
-              {interests.map((i) => (
-                <li key={i}>
-                  <Rich text={i} />
+          <Section id="r-experience" title="Experience">
+            <ol className="resume-entries">
+              {about.experience.map((e) => (
+                <li key={e.company} className="resume-entry">
+                  <EntryHead title={e.role} at={e.company} when={e.period} />
+                  <p className="resume-context">{e.context}</p>
+                  <ul className="resume-points">
+                    {e.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
                 </li>
               ))}
-            </ul>
-          </section>
-        ) : null}
+            </ol>
+          </Section>
+
+          <Section id="r-projects" title="Projects">
+            <ol className="resume-entries">
+              {projects.map((p) => (
+                <li key={p.name} className="resume-entry">
+                  <EntryHead title={p.name} when={stripTodos(p.year)} />
+                  <p className="resume-context">
+                    <Rich text={p.line} />
+                  </p>
+                  <p className="resume-links">
+                    {p.links.map((l) =>
+                      l.href.startsWith("/") ? (
+                        <Link key={l.label} href={l.href}>
+                          {l.label}
+                        </Link>
+                      ) : (
+                        <a key={l.label} href={l.href} rel="noreferrer">
+                          {l.label}
+                          <span aria-hidden="true"> ↗</span>
+                        </a>
+                      ),
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section id="r-skills" title="Skills">
+            <dl className="resume-skills">
+              {about.skills.map((s) => (
+                <div key={s.group}>
+                  <dt>{s.group}</dt>
+                  <dd>{s.items.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+
+          <Section id="r-education" title="Education">
+            <ol className="resume-entries">
+              {about.education.map((e) => (
+                <li key={e.name} className="resume-entry">
+                  <EntryHead title={e.name} at={e.school} when={e.period} />
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section id="r-approach" title="How I work">
+            <dl className="resume-principles">
+              {about.principles.map((p) => (
+                <div key={p.title}>
+                  <dt>{p.title}</dt>
+                  <dd>{p.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+
+          {/* Only once there is something real to say (placeholders aren't
+            shown to visitors). */}
+          {interests.length > 0 ? (
+            <Section id="r-interests" title="Outside work">
+              <ul className="resume-points">
+                {interests.map((i) => (
+                  <li key={i}>
+                    <Rich text={i} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+        </div>
 
         {/* The same contact block as Home, closing on the same object. */}
         <ContactCta media={sceneMedia(caseStudies[0]!.slug)} />

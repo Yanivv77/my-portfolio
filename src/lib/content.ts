@@ -42,7 +42,28 @@ const contentSchema = z.object({
     intro: z.array(text).min(1),
     principles: z.array(z.object({ title: text, body: text })).min(1),
     experience: z
-      .array(z.object({ company: text, role: text, period: text, line: text }))
+      .array(
+        z.object({
+          company: text,
+          role: text,
+          period: text,
+          /** What the company does, in one line. */
+          context: text,
+          /** What I did there, from the CV. */
+          highlights: z.array(text).min(1),
+        }),
+      )
+      .min(1),
+    /** The CV's project, listed first among the projects. */
+    project: z.object({
+      name: text,
+      year: text,
+      line: text,
+      links: z.array(z.object({ label: text, href: text })).min(1),
+    }),
+    /** The CV's skills, by group. */
+    skills: z
+      .array(z.object({ group: text, items: z.array(text).min(1) }))
       .min(1),
     education: z.array(z.object({ name: text, school: text, period: text })),
     interests: z.array(text).min(1),
@@ -131,19 +152,104 @@ const raw = {
         company: "Siftt.Ai",
         role: "Full Stack Developer",
         period: "Mar 2025 to Aug 2026",
-        line: "AI underwriting for commercial real estate. Built the first working demo, took it to production, and built an internal AI validation system.",
+        context:
+          "AI-native commercial real estate platform, from early demos to client-facing product flows.",
+        highlights: [
+          "Built the first working demo used in investor and stakeholder meetings, then carried it into production.",
+          "Delivered full-stack features end to end: API integration, validation, state management, UI and testing.",
+          "Built an internal AI validation system using AI agents for self-checking and prompt improvement.",
+          "Built the frontend platform and landing page with React, Next.js and TypeScript.",
+          "Turned direct client feedback into shipped product improvements with simple user flows.",
+        ],
       },
       {
         company: "PlasBit",
         role: "Frontend Developer",
         period: "Jan 2024 to Mar 2025",
-        line: "Crypto payments. Shipped UI features and reusable components, refactored code and fixed production bugs on fast release cycles.",
+        context:
+          "Crypto payment platform: frontend feature delivery, refactoring, bug fixing and release support.",
+        highlights: [
+          "Shipped new UI features and reusable components for customer-facing product flows.",
+          "Refactored frontend code to make screens easier to maintain, extend and debug.",
+          "Fixed production bugs and UI edge cases on fast release cycles with product and QA.",
+        ],
       },
       {
         company: "ZioNet",
         role: "Full Stack Developer",
         period: "Jun 2022 to Nov 2023",
-        line: "Software house. Python services and APIs, React interfaces and QA automation for client projects.",
+        context:
+          "Software house: full-stack work on client projects across web applications and backend services.",
+        highlights: [
+          "Developed Python backend services and APIs for application logic and data flow.",
+          "Built responsive React interfaces for real-time web product flows.",
+          "Worked across frontend, backend and QA automation on multiple client projects.",
+        ],
+      },
+    ],
+    project: {
+      name: "AI Customer Support",
+      year: "2026",
+      line: "AI agents read customer emails and auto-reply from a knowledge base, with a React back office. I built the email pipeline (Gmail in, English or Hebrew out, risky email escalated) and the back office to review AI decisions, reply to tickets and edit the knowledge base.",
+      links: [
+        { label: "Case study", href: "/work/ai-customer-support" },
+        {
+          label: "Code",
+          href: "https://github.com/Yanivv77/ai-customer-support",
+        },
+      ],
+    },
+    // The CV's groups; AI also names what the projects on this site use
+    // (the support agent's stack, the valuation and Marginalia lines).
+    skills: [
+      {
+        group: "AI",
+        items: [
+          "Claude API",
+          "Gemini",
+          "Pydantic AI",
+          "Evals with golden sets",
+          "Embeddings",
+          "Prompt engineering",
+          "AI workflow automation",
+          "Claude Code",
+          "Cursor",
+        ],
+      },
+      {
+        group: "Backend",
+        items: [
+          "Node.js",
+          "Python",
+          "FastAPI",
+          "REST APIs",
+          "MongoDB",
+          "PostgreSQL",
+        ],
+      },
+      {
+        group: "Frontend",
+        items: [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "TanStack Query",
+          "Zustand",
+        ],
+      },
+      {
+        group: "Cloud and tools",
+        items: [
+          "Docker",
+          "AWS",
+          "Google Cloud",
+          "CI/CD",
+          "Git",
+          "Sentry",
+          "PostHog",
+        ],
       },
     ],
     // Newest first, like the experience above it.
