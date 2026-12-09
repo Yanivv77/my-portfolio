@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import type { CSSProperties } from "react";
 import "./globals.css";
 
+import { AuraCanvas } from "@/components/AuraCanvas";
 import { MotionRuntime } from "@/components/MotionRuntime";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -62,11 +63,13 @@ export default function RootLayout({
       style={rootVars}
     >
       <body>
-        {/* The aura: slow fields of light behind every page (CSS only). */}
+        {/* The aura: slow light behind every page. A WebGL shader over CSS
+            fields (which stay when WebGL2 is unavailable). */}
         <div className="aura" aria-hidden="true">
           <span className="aura-light aura-warm" />
           <span className="aura-light aura-cool" />
           <span className="aura-light aura-ember" />
+          <AuraCanvas />
         </div>
         <a href="#main" className="skip-link">
           Skip to content

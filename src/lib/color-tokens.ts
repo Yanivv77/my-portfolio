@@ -15,13 +15,15 @@
 type Oklch = readonly [l: number, c: number, h: number, alpha?: number];
 
 export const palette = {
-  // Deep slate-blue, not black: the room the ring light glows in.
-  bg: [0.205, 0.024, 262],
-  "bg-raise": [0.24, 0.027, 262],
-  "bg-sunk": [0.17, 0.022, 262],
+  // Deep blue ink, not black: the room the ring light glows in. One ink
+  // family for the page, its surfaces, the sticky bars and the shader
+  // aura's ground, so nothing sits on a slightly different blue.
+  bg: [0.19, 0.04, 256],
+  "bg-raise": [0.225, 0.04, 256],
+  "bg-sunk": [0.16, 0.035, 256],
   // Sticky bars: solid. Any translucency let the headings scrolling under
   // them show through (0.86, then 0.95 were both still readable).
-  "bg-glass": [0.205, 0.024, 262, 1],
+  "bg-glass": [0.19, 0.04, 256, 1],
   fg: [0.965, 0.006, 250],
   "fg-muted": [0.8, 0.014, 255],
   "fg-dim": [0.69, 0.016, 255],
@@ -64,6 +66,22 @@ export const palette = {
   "aura-support": [0.62, 0.13, 250, 0.34],
   "aura-siftt": [0.6, 0.14, 35, 0.3],
   "aura-scout": [0.66, 0.1, 195, 0.3],
+  /**
+   * The shader aura, the site's instrument (WebGL; the fields above are its
+   * fallback). Its ground is the page ink (bg), so the hero, the sticky bars
+   * and Selected work differ only in brightness. A pale steel light for the
+   * lit rule and its marks; the light it casts starts cyan-white at the rule
+   * and deepens to blue as it falls (steel there reads as fog). Alpha unused.
+   */
+  "aura-ground": [0.19, 0.04, 256],
+  "aura-light": [0.86, 0.07, 235],
+  "aura-cyan": [0.8, 0.09, 215],
+  "aura-pool": [0.62, 0.13, 250],
+  /**
+   * A neutral of the ink's lightness: case pages fade their colour world
+   * through it, so red never passes through plum on its way to the blue.
+   */
+  "ink-neutral": [0.19, 0, 0],
 } as const satisfies Record<string, Oklch>;
 
 export type ColorToken = keyof typeof palette;

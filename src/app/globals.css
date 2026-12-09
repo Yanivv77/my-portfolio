@@ -193,6 +193,42 @@ html:has(.showcase[data-world="scout"], main[data-world="scout"]) {
   }
 }
 
+/* No WebGL2: the louvre light drawn in CSS, still. The cool field becomes
+   the shafts, slanted stripes on the column rhythm, fading down and
+   gathered toward the portrait's side; the warm field becomes a faint pool
+   where the ring sits; the ember is not used. No motion, so nothing to
+   pause under reduced motion. */
+.aura-cool {
+  inset: 0 0 auto;
+  inline-size: 100%;
+  block-size: 100svh;
+  margin: 0;
+  scale: 1;
+  border-radius: 0;
+  animation: none;
+  will-change: auto;
+  background: repeating-linear-gradient(
+    100deg,
+    transparent 0 3.2%,
+    color-mix(in oklab, var(--aura-light) 13%, transparent) 4.4%,
+    transparent 5.8% 8.33%
+  );
+  mask-image: radial-gradient(ellipse 42% 80% at 76% 0%, black, transparent);
+}
+
+.aura-warm {
+  --size: 44vmax;
+  top: -6vmax;
+  right: -6vmax;
+  animation: none;
+  will-change: auto;
+  opacity: 0.5;
+}
+
+.aura-ember {
+  display: none;
+}
+
 /* Phones: the light stays, still. Three screen-sized layers drifting
    behind the text cost scroll frames on a mid-range phone for motion
    nobody watches there. */
@@ -228,6 +264,40 @@ html:has(.showcase[data-world="scout"], main[data-world="scout"]) {
   .aura-light {
     animation: none;
   }
+}
+
+/* ---------- the shader aura (motion-id: aura-shader) ----------
+   A WebGL shader (AuraCanvas, aura-shader.ts) paints the lit rule, its
+   wash and the grain over the CSS fields. It fades in once its first frame
+   is drawn; the CSS fields then freeze and hide beneath it. If WebGL2 is
+   unavailable it never starts and the CSS aura above is what shows. */
+.aura-canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+
+.aura[data-shader] .aura-canvas {
+  opacity: 1;
+}
+
+/* With scripting on, the CSS fields wait for the verdict: they only show if
+   WebGL2 turns out to be unavailable (data-noshader), so the page never
+   flashes the fallback's light before the shader's first frame. */
+@media (scripting: enabled) {
+  .aura:not([data-noshader]) .aura-light {
+    visibility: hidden;
+  }
+}
+
+.aura[data-shader] .aura-light {
+  animation-play-state: paused;
+  visibility: hidden;
+  transition: visibility var(--dur-instant) linear var(--dur-reveal);
 }
 
 /* motion-id: color-hover */
@@ -936,7 +1006,7 @@ html[data-header="hidden"] .section-nav {
     padding: var(--space-5) var(--space-4);
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--glow) 16%, transparent),
+      color-mix(in oklab, var(--accent) 22%, transparent),
       transparent
     );
   }
@@ -1004,9 +1074,9 @@ html[data-header="hidden"] .section-nav {
     }
   }
 
-  /* A cool glow behind the screen, in the world's light: brighter close
-     behind it, falling off wide into the scene, so the screen reads as lit
-     from behind rather than pasted on. */
+  /* An amber ember glow behind the screen, the ring's warm light: brighter
+     close behind it, falling off wide into the scene, so the screen reads as
+     lit from behind rather than pasted on. */
   .scene-artifact::before {
     content: "";
     position: absolute;
@@ -1014,8 +1084,8 @@ html[data-header="hidden"] .section-nav {
     z-index: -1;
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--glow) 62%, transparent),
-      color-mix(in oklab, var(--glow) 26%, transparent) 45%,
+      color-mix(in oklab, var(--accent) 50%, transparent),
+      color-mix(in oklab, var(--accent) 22%, transparent) 50%,
       transparent 75%
     );
     pointer-events: none;
@@ -1028,9 +1098,9 @@ html[data-header="hidden"] .section-nav {
     border-radius: var(--radius);
     transform: rotateY(-9deg) rotateX(4deg) rotateZ(-0.6deg);
     box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--glow) 35%, transparent),
+      0 0 0 var(--hairline) color-mix(in oklab, var(--ring) 35%, transparent),
       /* The bloom: the light behind spills round the screen's edges. */ 0 0
-        var(--space-8) color-mix(in oklab, var(--glow) 38%, transparent),
+        var(--space-8) color-mix(in oklab, var(--accent) 30%, transparent),
       var(--shadow-artifact);
   }
 
@@ -1186,6 +1256,22 @@ html[data-header="hidden"] .section-nav {
     opacity: 0.5;
     scale: 1.02;
   }
+}
+
+/* The ring answers the room's light: where the background's beam lands on
+   it, its glow rises (--ring-lit, 0..1, set each frame by the background
+   shader; 0 without it, so nothing shows). Compositor-only (opacity). */
+.hero-portrait .portrait-ring::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ring-w));
+  border-radius: inherit;
+  border: var(--ring-w) solid var(--ring);
+  box-shadow:
+    0 0 var(--space-7) color-mix(in oklab, var(--ring) 65%, transparent),
+    inset 0 0 var(--space-6) color-mix(in oklab, var(--ring) 40%, transparent);
+  opacity: var(--ring-lit, 0);
+  pointer-events: none;
 }
 
 @media (min-width: 960px) {
@@ -2410,8 +2496,32 @@ html[data-header="hidden"] .section-nav {
    the hero’s voice, the actions, the address); a case scene in its ring on the right,
    framed like the work. Phones: words, then the frame. */
 .contact {
+  position: relative;
+  isolation: isolate;
   padding-block: var(--section-gap);
   border-top: var(--hairline) solid var(--line);
+}
+
+/* Amber ember light pooling in the section, the ring's warmth: a wide glow
+   around the ring and a fainter one low behind the words. Kept low so every
+   text colour keeps its contrast. */
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      ellipse 34% 60% at 78% 50%,
+      color-mix(in oklab, var(--accent) 26%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 40% 55% at 18% 85%,
+      color-mix(in oklab, var(--accent) 15%, transparent),
+      transparent 70%
+    );
+  pointer-events: none;
 }
 
 .contact-inner {
@@ -2422,10 +2532,13 @@ html[data-header="hidden"] .section-nav {
 
 @media (min-width: 960px) {
   .contact-inner {
-    /* The words take the wider column: the question sits on one line; the
-       ring needs only its own width. */
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    /* Two equal halves: the words flush with the content's left edge, the
+       ring flush with its right edge, mirrored across the middle. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--space-8);
+  }
+  .contact-inner .contact-media.contact-orb {
+    justify-self: end;
   }
 }
 
@@ -3814,24 +3927,38 @@ html[data-header="hidden"] .section-nav {
   --glow: var(--glow-support);
 }
 
+/* Not isolated: the world layer below sits in the root stacking context, just
+   above the aura, so it can blend with it. */
 .cs[data-world] {
   position: relative;
-  isolation: isolate;
 }
 
+/* The case's colour world tints the aura instead of covering it: its hue
+   and chroma, the aura's lightness (a near match for the world's own dark
+   ground). So the instrument (the lit rule, its marks and its light) runs
+   through every page, warm on a warm world. It fades out through a neutral
+   (its chroma first, then its presence), so a red world never passes
+   through plum on its way to the blue. */
 .cs[data-world]::before {
   content: "";
   position: absolute;
   inset-inline: 0;
-  top: calc(-1 * var(--header-h));
+  /* A hairline past the page's top edge, so no row of ink shows above it. */
+  top: calc(-1 * (var(--header-h) + var(--hairline)));
   z-index: -1;
-  block-size: calc(var(--header-h) + 90svh);
+  /* Tall enough that the whole first screen stays in the world; the fade
+     happens below it, where it can't leave a cold corner. */
+  block-size: calc(var(--header-h) + 140svh);
+  /* A little of the world's chroma held back, so it reads as a tinted ink,
+     not a colour wash. */
   background: linear-gradient(
     to bottom,
-    var(--world),
-    var(--world) 35%,
+    color-mix(in oklab, var(--world) 85%, var(--ink-neutral)),
+    color-mix(in oklab, var(--world) 85%, var(--ink-neutral)) 58%,
+    color-mix(in oklab, var(--world) 30%, var(--ink-neutral)) 82%,
     transparent
   );
+  mix-blend-mode: color;
   pointer-events: none;
 }
 
