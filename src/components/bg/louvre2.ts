@@ -37,6 +37,22 @@ float dust(vec2 p, float s, float t, float cell, float keep, float size, float s
   return m * on * (0.35 + 0.65 * tw);
 }
 
+// Soft points of light: a few round glows on a large jittered grid, kept
+// away from the cell edges so none is clipped, drifting and pulsing slowly.
+float glints(vec2 p, float s, float t, float cell, float keep, float seed) {
+  vec2 drift = vec2(sin(t * 0.05 + seed) * 22.0, t * 3.5) * s;
+  vec2 g = (p + drift) / (cell * s);
+  vec2 c = floor(g);
+  vec2 r = hash22(c + seed);
+  vec2 pos = (c + 0.25 + 0.5 * r) * cell * s - drift;
+  float rad = (3.0 + 9.0 * r.y) * s;
+  float d = length(p - pos);
+  float m = exp(-(d * d) / (rad * rad)) + 0.6 * exp(-(d * d) / (1.2 * s * s));
+  float on = step(1.0 - keep, hash12(c * 2.3 + seed));
+  float pulse = 0.5 + 0.5 * sin(t * (0.18 + 0.25 * r.x) + r.y * 30.0);
+  return m * on * (0.35 + 0.65 * pulse);
+}
+
 void main() {
   vec2 p = px();
   float s = uCol.w;
@@ -76,7 +92,7 @@ void main() {
       * smoothstep(uCol.y + 40.0 * s, uCol.y - 80.0 * s, u);
   float haze = fbm(vec2(p.x / (560.0 * s) + t * 0.012, p.y / (420.0 * s) - t * 0.02));
   haze = 0.55 + 0.7 * haze;
-  float fall = exp(-y / (0.55 * H)) * smoothstep(0.98 * H, 0.5 * H, p.y);
+  float fall = exp(-y / (0.7 * H)) * smoothstep(1.0 * H, 0.55 * H, p.y);
   float scrolled = 1.0 - 0.8 * smoothstep(0.0, 0.9 * H, uScroll.x);
   // A haze bed between shafts, so the light reads as one soft fall, not stripes.
   float beam = mix(0.4, 1.0, shaft) * breathe;
@@ -90,7 +106,7 @@ void main() {
   float pageK = uPage < 0.5 ? 1.0 : 0.55;
   // The light ends at its subject.
   float past = uRingC.z > 0.5
-    ? smoothstep(uRingC.y + 1.5 * uRingC.z, uRingC.y + 0.4 * uRingC.z, p.y) : 1.0;
+    ? smoothstep(uRingC.y + 3.2 * uRingC.z, uRingC.y + 1.0 * uRingC.z, p.y) : 1.0;
   float vol = beam * inside * fall * haze * below * scrolled * open * pageK * past;
 
   // Near the ring the light warms.
@@ -113,6 +129,20 @@ void main() {
   float onStage = smoothstep(uStage, uStage - 60.0 * s, p.y + uScroll.x);
   float lightAt = min(vol * 2.6, 0.16) * inBeam * onStage * smoothstep(0.4, 0.85, inside);
   float dustLum = motes * lightAt * dustIn * textMask(p, 0.0, 40.0) * past;
+  // And a sparse amber dust over the whole background, randomly spread
+  // (large jittered cells, few kept), drifting slowly and moving a little
+  // with the scroll; faint, never over text.
+  vec2 pa = p + vec2(0.0, uScroll.x * 0.25);
+  float scatter = dust(pa, s, t * 0.6, 40.0, 0.32, 1.2, 11.3)
+    + dust(pa, s, t * 0.45, 80.0, 0.26, 1.9, 19.7) * 1.4;
+  float ambientIn = smoothstep(1.6, 3.2, uIntro);
+  float ambientLum = scatter * 0.14 * ambientIn * textMask(p, 0.0, 36.0);
+  // Plus soft round lights scattered over the page, two depths: smaller and
+  // nearer moving more with the scroll.
+  vec2 pg = p + vec2(0.0, uScroll.x * 0.12);
+  float lights = glints(pg, s, t, 190.0, 0.42, 4.1)
+    + glints(p + vec2(0.0, uScroll.x * 0.35), s, t * 1.2, 120.0, 0.3, 9.6) * 0.7;
+  float lightsLum = lights * 0.075 * ambientIn * textMask(p, 0.0, 70.0);
 
   // The louvre itself: a quiet 1px hairline, a touch brighter in the gaps.
   float rail = exp(-pow((p.y - top) / (0.55 * s), 2.0));
@@ -126,6 +156,8 @@ void main() {
   col += uPool * exp(-y / (0.5 * H)) * 0.012;
   col += lightCol * vol * 0.1 * txt * (1.0 + clearOfText * 0.8 * warm);
   col += mix(uRingCol, uLight, 0.35) * dustLum;
+  col += mix(uRingCol, uAccent, 0.7) * ambientLum;
+  col += mix(uRingCol, uAccent, 0.5) * lightsLum;
   col += uLight * rail * railIn * (0.04 + 0.12 * railLit * open * railAim);
   col *= vignette();
   outColor = finish(col);

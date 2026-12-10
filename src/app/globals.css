@@ -1080,13 +1080,14 @@ html[data-header="hidden"] .section-nav {
   .scene-artifact::before {
     content: "";
     position: absolute;
-    inset: -45% -35%;
+    inset: -55% -40%;
     z-index: -1;
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--accent) 50%, transparent),
-      color-mix(in oklab, var(--accent) 22%, transparent) 50%,
-      transparent 75%
+      color-mix(in oklab, var(--accent) 75%, transparent),
+      color-mix(in oklab, var(--accent) 45%, transparent) 45%,
+      color-mix(in oklab, var(--accent) 16%, transparent) 68%,
+      transparent 88%
     );
     pointer-events: none;
   }
@@ -1098,9 +1099,10 @@ html[data-header="hidden"] .section-nav {
     border-radius: var(--radius);
     transform: rotateY(-9deg) rotateX(4deg) rotateZ(-0.6deg);
     box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--ring) 35%, transparent),
-      /* The bloom: the light behind spills round the screen's edges. */ 0 0
-        var(--space-8) color-mix(in oklab, var(--accent) 30%, transparent),
+      0 0 0 var(--hairline) color-mix(in oklab, var(--accent) 70%, transparent),
+      /* The bloom: the amber light behind spills round the screen's edges. */ 0
+        0 var(--space-5) color-mix(in oklab, var(--accent) 55%, transparent),
+      0 0 var(--space-8) color-mix(in oklab, var(--accent) 40%, transparent),
       var(--shadow-artifact);
   }
 
@@ -5018,10 +5020,11 @@ html.lenis body {
 .resume-head {
   display: grid;
   gap: var(--space-5);
-  padding-block: var(--section-gap) var(--space-7);
+  padding-block: var(--space-7) var(--space-6);
 }
 
 .resume-name {
+  color: var(--accent);
   font-family: var(--font-voice);
   font-weight: var(--weight-voice);
   font-size: var(--text-page);
@@ -5045,15 +5048,27 @@ html.lenis body {
   inline-size: calc(var(--portrait-sm) * 1.4);
 }
 
+/* Wider screens: the portrait on the left, the name on the right. On the
+   résumé's own grid, so the portrait sits over the section names and the
+   name lines up with the entries below it. */
 @media (min-width: 760px) {
   .resume-head {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     column-gap: var(--space-7);
   }
   .resume-portrait {
-    order: 0;
     inline-size: var(--portrait-md);
+  }
+}
+
+@media (min-width: 900px) {
+  .resume-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: var(--grid-gap);
+  }
+  .resume-portrait {
+    inline-size: min(100%, 15rem);
   }
 }
 
