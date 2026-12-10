@@ -1,5 +1,5 @@
 /**
- * Background concept runtime (prototype harness). One WebGL2 fullscreen pass,
+ * Background shader runtime (drives ./light). One WebGL2 fullscreen pass,
  * optionally fed by a ping-pong simulation pass, with the inputs every concept
  * needs: time, an intro clock, the pointer (with a spring-smoothed copy and
  * velocity), scroll, the page's geometry (content column, header, headline,

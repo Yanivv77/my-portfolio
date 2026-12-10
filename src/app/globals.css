@@ -267,8 +267,8 @@ html:has(.showcase[data-world="scout"], main[data-world="scout"]) {
 }
 
 /* ---------- the shader aura (motion-id: aura-shader) ----------
-   A WebGL shader (AuraCanvas, aura-shader.ts) paints the lit rule, its
-   wash and the grain over the CSS fields. It fades in once its first frame
+   A WebGL shader (AuraCanvas, bg/light.ts) paints the light through the
+   grid, its dust and the grain over the CSS fields. It fades in once its first frame
    is drawn; the CSS fields then freeze and hide beneath it. If WebGL2 is
    unavailable it never starts and the CSS aura above is what shows. */
 .aura-canvas {
