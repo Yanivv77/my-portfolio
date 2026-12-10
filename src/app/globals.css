@@ -1006,7 +1006,7 @@ html[data-header="hidden"] .section-nav {
     padding: var(--space-5) var(--space-4);
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--accent) 22%, transparent),
+      color-mix(in oklab, var(--fg) 16%, transparent),
       transparent
     );
   }
@@ -1074,9 +1074,9 @@ html[data-header="hidden"] .section-nav {
     }
   }
 
-  /* An amber ember glow behind the screen, the ring's warm light: brighter
-     close behind it, falling off wide into the scene, so the screen reads as
-     lit from behind rather than pasted on. */
+  /* A white glow behind the screen, the light of the screen itself:
+     brighter close behind it, falling off wide into the scene, so the screen
+     reads as lit from behind rather than pasted on. */
   .scene-artifact::before {
     content: "";
     position: absolute;
@@ -1084,9 +1084,9 @@ html[data-header="hidden"] .section-nav {
     z-index: -1;
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--accent) 75%, transparent),
-      color-mix(in oklab, var(--accent) 45%, transparent) 45%,
-      color-mix(in oklab, var(--accent) 16%, transparent) 68%,
+      color-mix(in oklab, var(--fg) 40%, transparent),
+      color-mix(in oklab, var(--fg) 20%, transparent) 45%,
+      color-mix(in oklab, var(--fg) 6%, transparent) 68%,
       transparent 88%
     );
     pointer-events: none;
@@ -1099,10 +1099,10 @@ html[data-header="hidden"] .section-nav {
     border-radius: var(--radius);
     transform: rotateY(-9deg) rotateX(4deg) rotateZ(-0.6deg);
     box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--accent) 70%, transparent),
-      /* The bloom: the amber light behind spills round the screen's edges. */ 0
-        0 var(--space-5) color-mix(in oklab, var(--accent) 55%, transparent),
-      0 0 var(--space-8) color-mix(in oklab, var(--accent) 40%, transparent),
+      0 0 0 var(--hairline) color-mix(in oklab, var(--fg) 60%, transparent),
+      /* The bloom: the white light behind spills round the screen's edges. */ 0
+        0 var(--space-5) color-mix(in oklab, var(--fg) 35%, transparent),
+      0 0 var(--space-8) color-mix(in oklab, var(--fg) 22%, transparent),
       var(--shadow-artifact);
   }
 

@@ -29,12 +29,19 @@ float dust(vec2 p, float s, float t, float cell, float keep, float size, float s
   vec2 c = floor(g);
   vec2 r = hash22(c + seed);
   vec2 sway = vec2(sin(t * 0.4 + r.x * 6.3), cos(t * 0.3 + r.y * 6.3)) * 0.12;
-  vec2 pos = (c + 0.2 + 0.6 * r + sway) * cell * s - drift;
+  vec2 pos = (c + 0.12 + 0.76 * r + sway) * cell * s - drift;
   float rad = (0.45 + size * r.y) * s;
   float m = smoothstep(rad + 0.7 * s, rad - 0.3 * s, length(p - pos));
   float on = step(1.0 - keep, hash12(c * 1.7 + seed));
   float tw = 0.5 + 0.5 * sin(t * (0.5 + r.x) + r.y * 40.0);
   return m * on * (0.35 + 0.65 * tw);
+}
+
+// Each scattered layer sits on its own turned grid, so no rows or columns
+// line up between (or within) layers and the spread reads as random.
+vec2 turn(vec2 p, float a) {
+  float c = cos(a), s = sin(a);
+  return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
 }
 
 // Soft points of light: a few round glows on a large jittered grid, kept
@@ -129,20 +136,27 @@ void main() {
   float onStage = smoothstep(uStage, uStage - 60.0 * s, p.y + uScroll.x);
   float lightAt = min(vol * 2.6, 0.16) * inBeam * onStage * smoothstep(0.4, 0.85, inside);
   float dustLum = motes * lightAt * dustIn * textMask(p, 0.0, 40.0) * past;
-  // And a sparse amber dust over the whole background, randomly spread
-  // (large jittered cells, few kept), drifting slowly and moving a little
-  // with the scroll; faint, never over text.
+  // And a sparse dust over the whole background, amber with some white,
+  // randomly spread: each layer on its own turned grid (so nothing lines
+  // up), few cells kept, wide jitter. Slow and smooth, like silk: a gentle
+  // drift in a slightly different direction per layer, a slow twinkle, a
+  // little parallax with the scroll; faint, never over text.
   vec2 pa = p + vec2(0.0, uScroll.x * 0.25);
-  float scatter = dust(pa, s, t * 0.6, 40.0, 0.32, 1.2, 11.3)
-    + dust(pa, s, t * 0.45, 80.0, 0.26, 1.9, 19.7) * 1.4;
-  float ambientIn = smoothstep(1.6, 3.2, uIntro);
-  float ambientLum = scatter * 0.14 * ambientIn * textMask(p, 0.0, 36.0);
-  // Plus soft round lights scattered over the page, two depths: smaller and
-  // nearer moving more with the scroll.
   vec2 pg = p + vec2(0.0, uScroll.x * 0.12);
-  float lights = glints(pg, s, t, 190.0, 0.42, 4.1)
-    + glints(p + vec2(0.0, uScroll.x * 0.35), s, t * 1.2, 120.0, 0.3, 9.6) * 0.7;
-  float lightsLum = lights * 0.075 * ambientIn * textMask(p, 0.0, 70.0);
+  float tm = t * 0.35;
+  float ambientIn = smoothstep(1.6, 3.2, uIntro);
+  float maskD = textMask(p, 0.0, 36.0);
+  float maskL = textMask(p, 0.0, 70.0);
+  float scatter = dust(turn(pa, 0.37), s, tm, 70.0, 0.3, 1.2, 11.3)
+    + dust(turn(pa, -0.61), s, tm * 0.8, 140.0, 0.24, 1.9, 19.7) * 1.3;
+  float ambientLum = scatter * 0.13 * ambientIn * maskD;
+  // Plus a few soft round lights, far apart.
+  float lights = glints(turn(pg, 0.83), s, tm, 220.0, 0.3, 4.1);
+  float lightsLum = lights * 0.075 * ambientIn * maskL;
+  // The white ones: their own layers and seeds, so the colours mix at random.
+  float whiteDust = dust(turn(pa, -0.24), s, tm * 0.9, 90.0, 0.26, 1.0, 31.7);
+  float whiteLights = glints(turn(pg, -0.95), s, tm * 0.85, 280.0, 0.3, 27.3);
+  float whiteLum = (whiteDust * 0.11 * maskD + whiteLights * 0.05 * maskL) * ambientIn;
 
   // The louvre itself: a quiet 1px hairline, a touch brighter in the gaps.
   float rail = exp(-pow((p.y - top) / (0.55 * s), 2.0));
@@ -158,6 +172,7 @@ void main() {
   col += mix(uRingCol, uLight, 0.35) * dustLum;
   col += mix(uRingCol, uAccent, 0.7) * ambientLum;
   col += mix(uRingCol, uAccent, 0.5) * lightsLum;
+  col += vec3(0.94, 0.95, 0.97) * whiteLum;
   col += uLight * rail * railIn * (0.04 + 0.12 * railLit * open * railAim);
   col *= vignette();
   outColor = finish(col);
