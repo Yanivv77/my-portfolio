@@ -6,12 +6,13 @@ export const scout = {
   title: "Scout",
   kicker: "A browser agent for job matching",
   card: {
-    outcome: "Ranks only roles it scraped live from the company’s own board.",
+    outcome:
+      "Ranks only roles it scraped live from the company’s own board. When the agent can’t do the job, it says so.",
+    // From the architecture: roles come only from a live scrape, the model
+    // only ranks them. Swap for a measured number once there is one.
     metric: {
-      value: todo("Scout → card → one headline number"),
-      label: todo(
-        "Scout → card → what that number measures, e.g. median seconds per company or success rate across N boards",
-      ),
+      value: "0",
+      label: "invented roles: every match is scraped live",
     },
     visual: {
       todo: todo(

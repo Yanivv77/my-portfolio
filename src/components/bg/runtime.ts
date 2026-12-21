@@ -516,7 +516,7 @@ export function runConcept(
     gl.uniform3fv(u("uCyan"), lin("aura-cyan"));
     gl.uniform3fv(u("uPool"), lin("aura-pool"));
     gl.uniform3fv(u("uAccent"), lin("accent"));
-    gl.uniform3fv(u("uRingCol"), lin("ring"));
+    gl.uniform3fv(u("uRingCol"), lin("ring-light"));
     gl.uniform3fv(u("uWorld"), geo.world);
     gl.uniform1f(u("uWorldK"), geo.worldK);
     gl.uniform1f(u("uPage"), geo.page);

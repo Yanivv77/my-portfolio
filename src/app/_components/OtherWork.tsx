@@ -4,7 +4,9 @@ import { otherWork } from "@/lib/content";
 /**
  * A typographic index (A24-style): each project name large in the display
  * face with its year as a superscript, the one-line description and the link
- * quiet beside it.
+ * quiet beside it. The name is the row's one link (to the project's Live or
+ * Code destination), stretched over the whole row in CSS, so the row is the
+ * click target without nested or duplicate links.
  */
 export function OtherWork() {
   return (
@@ -19,19 +21,21 @@ export function OtherWork() {
       <ul className="other-list">
         {otherWork.map((p) => (
           <li key={p.name} className="other-row">
-            <span className="other-name">
-              {p.name}
-              <span className="other-year">
-                <Rich text={p.year} />
+            <a className="other-row-link" href={p.href} rel="noreferrer">
+              <span className="other-name">
+                {p.name}
+                <span className="other-year">
+                  <Rich text={p.year} />
+                </span>
               </span>
-            </span>
+              <span className="sr-only">, {p.hrefLabel}</span>
+            </a>
             <span className="other-line">
               <Rich text={p.line} />
             </span>
-            <a className="other-link" href={p.href} rel="noreferrer">
-              {p.hrefLabel}
-              <span className="sr-only">: {p.name}</span> ↗
-            </a>
+            <span className="other-link" aria-hidden="true">
+              {p.hrefLabel} ↗
+            </span>
           </li>
         ))}
       </ul>

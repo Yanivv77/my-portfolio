@@ -172,6 +172,7 @@ export default async function CaseStudyPage({ params }: Props) {
     !showTodos && items.every((p) => stripTodos(p).trim() === "");
   const showBefore = !blank(study.before);
   const showLearnings = !blank(study.learnings);
+  const showDemo = demo.status === "ready" || showTodos;
   const omit = [
     ...(results.length ? [] : ["s-result"]),
     ...(impact.length ? [] : ["s-impact"]),
@@ -274,72 +275,77 @@ export default async function CaseStudyPage({ params }: Props) {
           ) : null}
         </header>
 
-        <section
-          data-section="demo"
-          aria-label="Demo"
-          className="shell cs-demo"
-        >
-          <ViewTransition name={`case-media-${study.slug}`} share="morph">
-            <div className="cs-demo-media">
-              {demo.status === "ready" ? (
-                <>
-                  <DemoVideo
-                    mp4={demo.mp4}
-                    webm={demo.webm}
-                    width={demo.poster.width}
-                    height={demo.poster.height}
-                    title={`${study.title} demo, ${demo.durationSec} second muted loop`}
-                    describedBy="demo-transcript"
-                  >
-                    {/* The poster is this page's LCP element: preload it from <head>
-                  so it's requested alongside the CSS, sized per viewport. */}
-                    <Image
-                      src={demo.poster.src}
+        {/* Without a recording the cover would repeat the hero's own render
+          (the same image, twice in one screen), so the section waits for
+          the demo; preview builds still show the cover with its note. */}
+        {showDemo ? (
+          <section
+            data-section="demo"
+            aria-label="Demo"
+            className="shell cs-demo"
+          >
+            <ViewTransition name={`case-media-${study.slug}`} share="morph">
+              <div className="cs-demo-media">
+                {demo.status === "ready" ? (
+                  <>
+                    <DemoVideo
+                      mp4={demo.mp4}
+                      webm={demo.webm}
                       width={demo.poster.width}
                       height={demo.poster.height}
-                      alt=""
-                      sizes="(max-width: 1290px) 100vw, 1216px"
-                      quality={60}
-                      preload
-                      loading="eager"
-                      fetchPriority="high"
-                    />
-                  </DemoVideo>
-                  {demo.note ? (
-                    <p className="cs-demo-note">{demo.note}</p>
-                  ) : null}
-                  <details className="transcript">
-                    <summary>What the demo shows</summary>
-                    <ol id="demo-transcript">
-                      {demo.transcript.map((line) => (
-                        <li key={line}>{line}</li>
-                      ))}
-                    </ol>
-                  </details>
-                </>
-              ) : (
-                // No recording yet: the same teaser as the Home card (so the
-                // card morphs straight into it), with the gap noted.
-                <figure className="cs-cover">
-                  {teaser ? (
-                    <Image
-                      className="cs-cover-img"
-                      src={teaser.src}
-                      width={teaser.width}
-                      height={teaser.height}
-                      alt={teaser.alt}
-                      sizes="(max-width: 1290px) 100vw, 1216px"
-                      quality={75}
-                    />
-                  ) : null}
-                  <figcaption className="cs-cover-note">
-                    <Rich text={demo.todo} />
-                  </figcaption>
-                </figure>
-              )}
-            </div>
-          </ViewTransition>
-        </section>
+                      title={`${study.title} demo, ${demo.durationSec} second muted loop`}
+                      describedBy="demo-transcript"
+                    >
+                      {/* The poster is this page's LCP element: preload it from <head>
+                  so it's requested alongside the CSS, sized per viewport. */}
+                      <Image
+                        src={demo.poster.src}
+                        width={demo.poster.width}
+                        height={demo.poster.height}
+                        alt=""
+                        sizes="(max-width: 1290px) 100vw, 1216px"
+                        quality={60}
+                        preload
+                        loading="eager"
+                        fetchPriority="high"
+                      />
+                    </DemoVideo>
+                    {demo.note ? (
+                      <p className="cs-demo-note">{demo.note}</p>
+                    ) : null}
+                    <details className="transcript">
+                      <summary>What the demo shows</summary>
+                      <ol id="demo-transcript">
+                        {demo.transcript.map((line) => (
+                          <li key={line}>{line}</li>
+                        ))}
+                      </ol>
+                    </details>
+                  </>
+                ) : (
+                  // No recording yet: the same teaser as the Home card (so the
+                  // card morphs straight into it), with the gap noted.
+                  <figure className="cs-cover">
+                    {teaser ? (
+                      <Image
+                        className="cs-cover-img"
+                        src={teaser.src}
+                        width={teaser.width}
+                        height={teaser.height}
+                        alt={teaser.alt}
+                        sizes="(max-width: 1290px) 100vw, 1216px"
+                        quality={75}
+                      />
+                    ) : null}
+                    <figcaption className="cs-cover-note">
+                      <Rich text={demo.todo} />
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
+            </ViewTransition>
+          </section>
+        ) : null}
 
         {/* The section bar is sticky inside this wrapper only, so it lets go
           after the last section instead of riding over the next case and

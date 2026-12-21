@@ -1,6 +1,9 @@
 import Image from "next/image";
 
 import { subject } from "@/lib/content";
+// Statically imported for its size and a build-time blurred placeholder, so
+// the frame shows a soft version of the photo at once, never an empty disc.
+import portrait from "../../public/media/me/portrait.jpg";
 
 /**
  * The portrait, used on Home and About: a circle inside a thin ring of warm
@@ -24,10 +27,9 @@ export function Portrait({
       <div className="portrait-frame">
         <Image
           className="portrait-img"
-          src="/media/me/portrait.jpg"
+          src={portrait}
           alt={subject.name}
-          width={1153}
-          height={1153}
+          placeholder="blur"
           sizes={sizes}
           quality={75}
           preload={preload}

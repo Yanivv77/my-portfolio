@@ -11,12 +11,13 @@ export const siftt = {
   title: "Siftt",
   kicker: "AI underwriting for commercial real estate",
   card: {
-    outcome: "Took it from the first investor demo to a production product.",
+    outcome:
+      "Took it from the first investor demo to a production product. Every number shows its source, and a person signs off before it reaches the workbook.",
+    // From the summary: three deal documents in, one workbook out. Swap for
+    // a measured number (e.g. hours saved per deal) once it's shareable.
     metric: {
-      value: todo("Siftt → card → one headline number"),
-      label: todo(
-        "Siftt → card → what that number measures, e.g. hours saved per underwritten deal",
-      ),
+      value: "3 → 1",
+      label: "deal documents into one underwriting workbook",
     },
     visual: {
       todo: todo(

@@ -12,7 +12,8 @@ import { ShowcaseController } from "./ShowcaseController";
  * case study's title, what it is, its outcome, its number and the link sit
  * on the left; the scene plays on the right; thumbnails switch scenes.
  * Everything is server-rendered: the first scene is complete without JS.
- * The controller switches and autoplays scenes and plays the loops.
+ * The controller switches scenes (by scroll, thumbnail, or on its own every
+ * 8 seconds) and plays the loops.
  */
 export function Showcase() {
   const first = scenes[0]!;
@@ -59,22 +60,15 @@ export function Showcase() {
                 // screens; lazy, so it's fetched only where it shows (phones).
                 loading={i === 0 && !s.artifact ? "eager" : "lazy"}
               />
-              <video
-                className="scene-video"
-                muted
-                loop
-                playsInline
-                preload="none"
-                data-mp4={s.video.mp4}
-                data-webm={s.video.webm}
-                tabIndex={-1}
-              />
-              {/* motion-id: scene-artifact. The product, in front of its
-                  object: the real screen leads, the render becomes light
-                  behind it. Decorative here (the case study shows it with
+              {/* motion-id: scene-artifact. Every scene leads with a
+                  floating window: the product's real screen where there is
+                  one, otherwise the scene's own loop playing inside the
+                  same window. Decorative here (the case study shows it with
                   its caption). */}
               {s.artifact ? (
                 <div className="scene-artifact">
+                  {/* Star dust drifting round the window (CSS). */}
+                  <span className="scene-dust" />
                   <Image
                     src={s.artifact.src}
                     alt=""
@@ -85,7 +79,41 @@ export function Showcase() {
                     loading={i === 0 ? "eager" : "lazy"}
                   />
                 </div>
-              ) : null}
+              ) : (
+                <div className="scene-artifact">
+                  <span className="scene-dust" />
+                  <div
+                    className="scene-window"
+                    // motion-id: vt-morph. Opening the case, this window
+                    // becomes its hero's object (name set in CSS).
+                    style={
+                      {
+                        "--vt-object": `case-object-${s.slug}`,
+                      } as CSSProperties
+                    }
+                  >
+                    <Image
+                      src={s.poster}
+                      alt=""
+                      width={1924}
+                      height={1076}
+                      sizes="(min-width: 960px) 50vw, 92vw"
+                      quality={75}
+                      loading={i === 0 ? "eager" : "lazy"}
+                    />
+                    <video
+                      className="scene-window-video"
+                      muted
+                      loop
+                      playsInline
+                      preload="none"
+                      data-mp4={s.video.mp4}
+                      data-webm={s.video.webm}
+                      tabIndex={-1}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -160,41 +188,30 @@ export function Showcase() {
                 data-scene={s.slug}
                 data-world={s.world}
                 aria-pressed={i === 0}
-                aria-label={`Show ${s.title}`}
               >
-                <Image
-                  src={s.poster}
-                  alt=""
-                  width={128}
-                  height={128}
-                  sizes="4rem"
-                />
-                {/* motion-id: showcase-progress */}
-                <svg
-                  className="scene-ring"
-                  viewBox="0 0 36 36"
-                  aria-hidden="true"
-                >
-                  <circle cx="18" cy="18" r="17" pathLength="1" />
-                </svg>
+                <span className="scene-thumb-disc">
+                  <Image
+                    src={s.poster}
+                    alt=""
+                    width={128}
+                    height={128}
+                    sizes="4rem"
+                  />
+                  {/* motion-id: showcase-progress */}
+                  <svg
+                    className="scene-ring"
+                    viewBox="0 0 36 36"
+                    aria-hidden="true"
+                  >
+                    <circle cx="18" cy="18" r="17" pathLength="1" />
+                  </svg>
+                </span>
+                <span className="scene-thumb-label">
+                  <span className="sr-only">Show </span>
+                  {s.title}
+                </span>
               </button>
             ))}
-            {/* Stops autoplay and the loop. Hidden until the controller knows
-              motion is on (no JS or reduced motion: nothing moves). */}
-            <button
-              type="button"
-              className="scene-pause"
-              data-state="playing"
-              hidden
-            >
-              <span className="scene-pause-label" data-for="playing">
-                Pause
-              </span>
-              <span className="scene-pause-label" data-for="paused">
-                Play
-              </span>
-              <span className="sr-only"> showcase</span>
-            </button>
           </div>
         </div>
 

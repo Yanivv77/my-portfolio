@@ -25,8 +25,9 @@ export const palette = {
   // them show through (0.86, then 0.95 were both still readable).
   "bg-glass": [0.19, 0.04, 256, 1],
   fg: [0.965, 0.006, 250],
-  "fg-muted": [0.8, 0.014, 255],
-  "fg-dim": [0.69, 0.016, 255],
+  // Secondary and tertiary text, each a step under the one above.
+  "fg-muted": [0.85, 0.012, 255],
+  "fg-dim": [0.76, 0.014, 255],
   line: [0.965, 0.006, 250, 0.11],
   "line-strong": [0.965, 0.006, 250, 0.26],
   accent: [0.72, 0.17, 45],
@@ -44,18 +45,21 @@ export const palette = {
   "on-scrim-line": [0.98, 0.004, 250, 0.24],
   shadow: [0.08, 0.01, 255, 0.55],
   /**
-   * Home showcase: one color world per case study, sampled from its hero
-   * render (the dark left third, where the copy sits), and its glow accent.
+   * Home showcase and case pages: one world per case study, each a small
+   * step of the page's own navy (deeper, as is, lighter) so the projects
+   * differ without leaving the palette. Their glow is the one accent.
    */
-  "world-siftt": [0.19, 0.06, 25],
-  "glow-siftt": [0.82, 0.12, 65],
-  "world-scout": [0.21, 0.035, 195],
-  "glow-scout": [0.86, 0.07, 195],
+  "world-siftt": [0.175, 0.045, 262],
+  "glow-siftt": [0.72, 0.17, 45],
+  "world-scout": [0.21, 0.04, 248],
+  "glow-scout": [0.72, 0.17, 45],
   "world-support": [0.19, 0.045, 255],
-  "glow-support": [0.86, 0.07, 235],
-  /** The ring of warm light around the portrait (the scenes' ring light). */
-  ring: [0.86, 0.09, 70],
-  "ring-glow": [0.82, 0.12, 65, 0.32],
+  "glow-support": [0.72, 0.17, 45],
+  /** The UI's ring of light (portrait, thumbnails, rail, focus): the accent. */
+  ring: [0.72, 0.17, 45],
+  "ring-glow": [0.72, 0.17, 45, 0.16],
+  /** The background shader's and contact orbit's warm light (WebGL only). */
+  "ring-light": [0.86, 0.09, 70],
   /**
    * The aura: wide, slow fields of light behind every page. Warm is the ring
    * light spilling from the portrait; ember is the accent, low; the cool
@@ -64,8 +68,8 @@ export const palette = {
   "aura-warm": [0.74, 0.12, 62, 0.26],
   "aura-ember": [0.66, 0.17, 42, 0.2],
   "aura-support": [0.62, 0.13, 250, 0.34],
-  "aura-siftt": [0.6, 0.14, 35, 0.3],
-  "aura-scout": [0.66, 0.1, 195, 0.3],
+  "aura-siftt": [0.6, 0.12, 262, 0.3],
+  "aura-scout": [0.64, 0.11, 242, 0.3],
   /**
    * The shader aura, the site's instrument (WebGL; the fields above are its
    * fallback). Its ground is the page ink (bg), so the hero, the sticky bars

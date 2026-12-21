@@ -63,6 +63,9 @@ export const showcase = {
   copyStaggerS: 0.06,
   /** How far the copy rises when a scene enters. */
   rise: "14px",
+  /** Each project holds this long before the next one comes in on its own
+   * (the active thumbnail's ring fills over it). */
+  autoS: 8,
 } as const;
 
 /** Opening a case study from Selected work: the circle of light. */

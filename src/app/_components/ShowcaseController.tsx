@@ -11,12 +11,21 @@
  *   scroll throughout: nothing is intercepted.
  * - Thumbnails jump the scroll to their scene (or switch it directly where
  *   the section isn't pinned, e.g. short phones).
- * - The active scene's ambient loop plays only while on screen, after the
- *   page has loaded. Pause stops it (WCAG 2.2.2). Never under reduced motion
- *   or Save-Data.
+ * - Autoplay: while the section fills the screen, each project holds
+ *   `showcase.autoS` seconds, then the next comes in (the last wraps to the
+ *   first); the active thumbnail's ring fills as the countdown. It holds
+ *   while the pointer is over the copy or the thumbnails, while keyboard
+ *   focus is inside, and while the tab is hidden; any manual switch restarts
+ *   the countdown. One rAF loop, running only while the section is in view.
+ * - The active scene's ambient loop (in its floating window) plays only
+ *   while on screen, after the page has loaded.
+ * - Under reduced motion or Save-Data nothing moves on its own: no autoplay,
+ *   no loops.
  */
 
 import { useEffect, useRef } from "react";
+
+import { showcase } from "@/lib/motion-tokens";
 
 // motion-id: showcase-scene, showcase-progress, showcase-rail, vt-portal
 export function ShowcaseController() {
@@ -49,7 +58,6 @@ export function ShowcaseController() {
     const thumbNav = root.querySelector<HTMLElement>(".showcase-nav");
     let index = 0;
     let inView = false;
-    let paused = false;
     let loaded = document.readyState === "complete";
     let frame = 0;
     let settle: ReturnType<typeof setTimeout> | undefined;
@@ -63,7 +71,7 @@ export function ShowcaseController() {
 
     const videoOf = (slug: string) =>
       root.querySelector<HTMLVideoElement>(
-        `.scene-media[data-scene="${slug}"] .scene-video`,
+        `.scene-media[data-scene="${slug}"] .scene-window-video`,
       );
 
     const syncVideo = () => {
@@ -79,7 +87,6 @@ export function ShowcaseController() {
         const play =
           slug === slugs[index] &&
           motion &&
-          !paused &&
           loaded &&
           inView &&
           !document.hidden;
@@ -114,6 +121,7 @@ export function ShowcaseController() {
       if (next === index) return;
       index = Math.max(0, Math.min(n - 1, next));
       shownAt = performance.now();
+      resetCountdown();
       const slug = slugs[index]!;
       const world = worlds.get(slug);
       if (world) root.dataset.world = world;
@@ -159,6 +167,9 @@ export function ShowcaseController() {
     // the track (past either end) is never held back.
     let rest = 0;
     let jumping = false;
+    /** Where a thumbnail or the autoplay is taking the scroll: shown at once,
+     * so the scenes in between never flash past on the way. */
+    let target: number | null = null;
     let quiet: ReturnType<typeof setTimeout> | undefined;
     const QUIET_MS = 180;
     /** A scene on screen this long counts as seen, so a slow, continuous
@@ -171,6 +182,7 @@ export function ShowcaseController() {
       if (!pinned()) return;
       const whole = progress();
       jumping = false;
+      target = null;
       rest = index;
       if (whole <= 0 || whole >= 1) return;
       const top = restTop(index);
@@ -196,9 +208,10 @@ export function ShowcaseController() {
         lastY = y;
         if (performance.now() - shownAt > SEEN_MS) rest = index;
         show(
-          inside && !jumping
-            ? Math.max(rest - 1, Math.min(rest + 1, raw))
-            : raw,
+          target ??
+            (inside && !jumping
+              ? Math.max(rest - 1, Math.min(rest + 1, raw))
+              : raw),
         );
         clearTimeout(quiet);
         quiet = setTimeout(settleScene, QUIET_MS);
@@ -213,20 +226,105 @@ export function ShowcaseController() {
           "data-inside",
           r.top <= 1 && r.bottom >= window.innerHeight - 1,
         );
-        // The active ring fills as its scene's stretch of scroll is used.
-        thumbNav?.style.setProperty(
-          "--scene-p",
-          String(p - Math.floor(p) || 1),
-        );
       });
     };
 
-    const pauseBtn = root.querySelector<HTMLButtonElement>(".scene-pause");
-    const setPaused = (on: boolean) => {
-      paused = on;
-      // The visible label swaps (Pause ↔ Play); it is also the button's name.
-      if (pauseBtn) pauseBtn.dataset.state = on ? "paused" : "playing";
-      syncVideo();
+    /** Show scene `i`: scroll to its resting point where the section pins
+     * (one smooth jump, no stops on the way), switch directly where not. */
+    const goTo = (i: number) => {
+      if (!pinned()) return show(i);
+      jumping = true;
+      target = i;
+      rest = i;
+      window.scrollTo({
+        top: restTop(i),
+        behavior: motion ? "smooth" : "auto",
+      });
+    };
+
+    // motion-id: showcase-progress. The countdown: one rAF loop that runs
+    // only while the section is on screen and advances only while it holds
+    // the screen and nobody is reading or choosing.
+    const AUTO_MS = showcase.autoS * 1000;
+    let elapsed = 0;
+    let last = 0;
+    let tick = 0;
+    let focused = false;
+    // The mouse's last position over the section (touch never holds).
+    let px = -1;
+    let py = -1;
+    const resetCountdown = () => {
+      elapsed = 0;
+      if (motion) thumbNav?.style.setProperty("--scene-p", "0");
+    };
+    /** The section holds the screen: pinned and filling it, or (unpinned,
+     * short screens) mostly in view. */
+    const holdsScreen = () => {
+      const r = (pinned() ? root : pin).getBoundingClientRect();
+      if (pinned()) return r.top <= 1 && r.bottom >= window.innerHeight - 1;
+      const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      return seen >= Math.min(r.height, window.innerHeight) * 0.6;
+    };
+    const step = (now: number) => {
+      tick = requestAnimationFrame(step);
+      const dt = last ? now - last : 0;
+      last = now;
+      if (overCopy() || focused || document.hidden || jumping) return;
+      if (!holdsScreen()) return;
+      elapsed += dt;
+      thumbNav?.style.setProperty(
+        "--scene-p",
+        String(Math.min(1, elapsed / AUTO_MS)),
+      );
+      if (elapsed >= AUTO_MS) {
+        resetCountdown();
+        goTo((index + 1) % n);
+      }
+    };
+    const runCountdown = (on: boolean) => {
+      if (!motion || n < 2) return;
+      if (on && !tick) {
+        last = 0;
+        tick = requestAnimationFrame(step);
+      } else if (!on && tick) {
+        cancelAnimationFrame(tick);
+        tick = 0;
+      }
+    };
+
+    // Reading the copy or choosing a thumbnail holds the countdown: the
+    // pointer over the current scene's words or the thumbnails themselves
+    // (not the case link's wide hit area over the window).
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      px = e.clientX;
+      py = e.clientY;
+    };
+    const onOut = () => {
+      px = -1;
+      py = -1;
+    };
+    const overCopy = () => {
+      if (px < 0) return false;
+      const zones = [
+        thumbNav,
+        ...root.querySelectorAll<HTMLElement>(
+          ".scene-panel[data-on] :is(.scene-title, .scene-kicker, .scene-outcome, .scene-cta, .scene-metric)",
+        ),
+      ];
+      return zones.some((z) => {
+        if (!z) return false;
+        const r = z.getBoundingClientRect();
+        return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom;
+      });
+    };
+    // Keyboard focus anywhere inside holds it too (a mouse click that leaves
+    // a button focused doesn't).
+    const onFocusIn = (e: FocusEvent) => {
+      focused = (e.target as Element).matches(":focus-visible");
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      if (!root.contains(e.relatedTarget as Node | null)) focused = false;
     };
 
     // motion-id: vt-portal. Opening a case study from its scene: the new
@@ -257,24 +355,19 @@ export function ShowcaseController() {
     const onClick = (e: Event) => {
       const target = e.target as Element;
       if (target.closest(".scene-link")) return openPortal();
-      if (target.closest(".scene-pause")) return setPaused(!paused);
       const btn = target.closest<HTMLElement>(".scene-thumb");
       if (!btn) return;
       const i = slugs.indexOf(btn.dataset.scene!);
       if (i === -1) return;
-      if (!pinned()) return show(i);
-      // A thumbnail may jump several scenes: no one-step hold on the way.
-      jumping = true;
-      rest = i;
-      window.scrollTo({
-        top: restTop(i),
-        behavior: motion ? "smooth" : "auto",
-      });
+      // A manual choice restarts the countdown, even on the current scene.
+      resetCountdown();
+      goTo(i);
     };
 
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = !!entry?.isIntersecting;
+        runCountdown(inView);
         syncVideo();
       },
       { threshold: 0 },
@@ -287,6 +380,10 @@ export function ShowcaseController() {
     };
 
     root.addEventListener("click", onClick);
+    root.addEventListener("pointermove", onMove, { passive: true });
+    root.addEventListener("pointerleave", onOut);
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
     window.addEventListener("scroll", onScroll, { passive: true });
     const onResize = () => {
       isPinned = getComputedStyle(pin).position === "sticky";
@@ -296,20 +393,24 @@ export function ShowcaseController() {
     document.addEventListener("visibilitychange", onVisibility);
     if (!loaded) window.addEventListener("load", onLoad, { once: true });
     io.observe(pin);
-    // Pause only means something when the loops play.
-    if (pauseBtn) pauseBtn.hidden = !motion;
+    resetCountdown();
     root.dataset.ready = "";
     onScroll();
     syncVideo();
 
     return () => {
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(tick);
       clearTimeout(settle);
       clearTimeout(quiet);
       // Not cleared on unmount: the navigation that unmounts this section is
       // the one the portal is for. The timer removes the mark afterwards.
       io.disconnect();
       root.removeEventListener("click", onClick);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onOut);
+      root.removeEventListener("focusin", onFocusIn);
+      root.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);

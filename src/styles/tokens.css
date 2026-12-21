@@ -51,13 +51,17 @@
   --scene-run: 80svh;
   /* Hero portrait: wide screens, phones; the ring light's line. */
   --portrait: 19rem;
+  /* Home hero: the portrait a step larger than the base size. */
+  --portrait-hero: 21.5rem;
   --portrait-sm: 5rem;
+  /* Home hero on phones and tablets: large enough that the person reads. */
+  --portrait-hero-sm: 8.5rem;
   /* About: beside the story on wide screens, above it on phones. */
   --portrait-lg: 22rem;
   --portrait-md: 12rem;
   --ring-w: 1.5px;
   /* Selected work: the product screen in front of its scene. */
-  --artifact-max: 46rem;
+  --artifact-max: 60rem;
   --artifact-depth: 1600px;
   /* Room the Selected work rail (numbers + dots) keeps clear at the right
      edge, inside the gutter, so the product screen never reaches it. */
@@ -102,7 +106,7 @@
   --seam: clamp(4rem, 14vh, 9rem);
 
   /* ---------- layout ---------- */
-  --shell: 76rem;
+  --shell: 84rem;
   --gutter: clamp(1rem, 4vw, 3.5rem);
   /* 12 columns on desktop, 4 on phones, fixed gutters. */
   --grid-cols: 4;

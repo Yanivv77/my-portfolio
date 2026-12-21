@@ -49,6 +49,13 @@ summary {
   scroll-margin-top: var(--scroll-offset);
 }
 
+/* Decorative layers that bleed past the content (a case's object, the
+   contact orbit's glow) never make the page scroll sideways. clip, not
+   hidden, so position: sticky keeps working. */
+html {
+  overflow-x: clip;
+}
+
 body {
   min-height: 100dvh;
   display: flex;
@@ -711,26 +718,11 @@ html:not([data-scrolled]) .site-header {
   background-color: transparent;
 }
 
-/* Hides on scroll down, returns on any scroll up. The case-study section
-   bar slides up with it so no gap opens above it. Transform only. */
-html[data-header="hidden"] .site-header {
-  transform: translateY(-100%);
-}
-
 /* While Selected work is pinned and being walked, the header stays tucked
    away so it never covers the scene, its copy or the rail; it returns past
    the section, or when keyboard focus moves into it. */
 html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   transform: translateY(-100%);
-}
-
-/* motion-id: header-hide */
-.section-nav {
-  transition: transform var(--dur-panel) var(--ease-drawer);
-}
-
-html[data-header="hidden"] .section-nav {
-  transform: translateY(calc(-1 * (var(--header-h) + var(--hairline))));
 }
 
 .site-header-inner {
@@ -822,14 +814,27 @@ html[data-header="hidden"] .section-nav {
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
+  gap: 0 var(--space-3);
+  /* The links' own padding is the gap's other half; the row keeps its
+     edges flush with the content. */
+  margin-inline: calc(-1 * var(--space-2));
   font-size: var(--text-sm);
 }
 
+/* Each link a full tap target (44px tall, padded sideways), its underline
+   still under the text. */
 .footer-links a {
+  display: inline-block;
+  padding: var(--space-3) var(--space-2);
   color: var(--fg-muted);
   text-decoration: none;
-  padding-block: var(--space-2);
+}
+
+/* (Footer-scoped, to outrank the shared underline rule above.) */
+.site-footer .footer-links a::after {
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-3);
 }
 
 .footer-links a:hover {
@@ -923,6 +928,10 @@ html[data-header="hidden"] .section-nav {
 /* The screen that stays while the track scrolls past (native sticky: the
    scroll itself is never intercepted). */
 .showcase-pin {
+  /* The content column's side margin inside this full-bleed screen, so the
+     stage's window and rail stop where the rest of the page's content
+     does, the same distance from the right edge as the copy from the left. */
+  --shell-edge: max(var(--gutter), (100% - var(--shell)) / 2);
   position: sticky;
   top: 0;
   isolation: isolate;
@@ -988,6 +997,34 @@ html[data-header="hidden"] .section-nav {
   opacity: 1;
 }
 
+/* A scene without a product screen plays its loop inside the same floating
+   window: the poster holds the window's size, the loop fades in over it
+   once it plays. */
+.scene-window {
+  position: relative;
+  overflow: hidden;
+}
+
+.scene-window img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.scene-window-video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-reveal) var(--ease-out);
+}
+
+.scene-media[data-playing] .scene-window-video {
+  opacity: 1;
+}
+
 /* motion-id: scene-artifact */
 /* The product leads: its real screen floats alone in the scene's world,
    in place of the rendered object. Tilted a little toward the
@@ -1003,30 +1040,55 @@ html[data-header="hidden"] .section-nav {
     inset: 0;
     display: grid;
     place-items: center;
-    padding: var(--space-5) var(--space-4);
+    /* More room above than below: the window floats upward. */
+    padding: var(--space-6) var(--space-3) var(--space-4);
+    perspective: var(--artifact-depth);
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--fg) 16%, transparent),
+      color-mix(in oklab, var(--fg) 11%, transparent),
+      color-mix(in oklab, var(--fg) 4%, transparent) 60%,
       transparent
     );
   }
-  .scene-artifact img {
+  /* The dust keeps to a thin band round the window, clear of the copy
+     above and the thumbnails below. */
+  .scene-dust {
+    inset: -6% 0;
+  }
+  /* The same lit, slightly turned window as on wide screens. */
+  .scene-artifact > img,
+  .scene-window {
     inline-size: auto;
     block-size: auto;
     max-inline-size: 100%;
     max-block-size: 100%;
     border-radius: var(--radius);
+    transform: rotateY(-7deg) rotateX(3deg) rotateZ(-0.5deg);
     box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--glow) 35%, transparent),
+      0 0 0 var(--hairline) color-mix(in oklab, var(--fg) 60%, transparent),
+      0 0 var(--space-3) color-mix(in oklab, var(--fg) 15%, transparent),
+      0 0 var(--space-6) color-mix(in oklab, var(--fg) 9%, transparent),
       var(--shadow-artifact);
+  }
+  .scene-window {
+    inline-size: 100%;
   }
   .scene-media:has(.scene-artifact) :is(.scene-still, .scene-video) {
     display: none;
   }
 }
 
+/* Tablets: the window keeps a margin of stage round it instead of running
+   edge to edge. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .scene-artifact > img,
+  .scene-window {
+    max-inline-size: 82%;
+  }
+}
+
 @media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
-  .scene-artifact img {
+  :is(.scene-artifact > img, .scene-window) {
     animation: artifact-bob var(--dur-float) var(--ease-breathe) infinite
       alternate;
   }
@@ -1041,25 +1103,42 @@ html[data-header="hidden"] .section-nav {
 @media (min-width: 960px) {
   .scene-artifact {
     position: absolute;
-    /* Centered in the open space between the copy and the rail: it starts
-       under the end of the title but sits low enough to clear it (and the
-       copy, the button, the figure and the thumbnails), measured from 1024
-       to 2560 px wide. */
+    /* In the open space between the copy and the rail: it starts past the
+       end of the title and fills the stage's lower part, a little above the
+       thumbnails' line (measured from 1024 to 2560 px wide). */
     --artifact-start: calc(
-      max(var(--gutter), (100% - var(--shell)) / 2) + 6.6 *
+      max(var(--gutter), (100% - var(--shell)) / 2) + 5.4 *
         var(--text-showcase) + var(--space-6)
     );
     inset-inline-start: var(--artifact-start);
-    inset-block-start: 56%;
+    /* Raised a tenth of the screen above the thumbnails' line (the grid's
+       bottom padding), so it floats in the stage instead of standing on
+       its floor. */
+    inset-block-end: calc(clamp(var(--space-6), 7vh, var(--space-7)) + 10svh);
     display: block;
-    /* Never wider than the room left before the rail's numbers. */
+    /* As large as the stage allows: never wider than the room left before
+       the rail's numbers, never taller than about half the screen
+       (so its top, floating, stays clear of the copy above). */
     inline-size: min(
-      40vw,
+      56vw,
       var(--artifact-max),
-      100% - var(--artifact-start) - var(--gutter) - var(--rail-clear)
+      100% - var(--artifact-start) - var(--shell-edge) - var(--rail-clear),
+      (55svh - clamp(var(--space-6), 7vh, var(--space-7))) * 16 / 9
     );
-    translate: 0 -50%;
     perspective: var(--artifact-depth);
+  }
+
+  /* Under 700px tall the section doesn't pin and the copy fills most of
+     the height: the window stays to the lower 45%. */
+  @media (max-height: 699px) {
+    .scene-artifact {
+      inline-size: min(
+        48vw,
+        var(--artifact-max),
+        100% - var(--artifact-start) - var(--shell-edge) - var(--rail-clear),
+        (45svh - clamp(var(--space-6), 7vh, var(--space-7))) * 16 / 9
+      );
+    }
   }
 
   /* Short screens: the title sits close above the screen, so the screen
@@ -1080,19 +1159,20 @@ html[data-header="hidden"] .section-nav {
   .scene-artifact::before {
     content: "";
     position: absolute;
-    inset: -55% -40%;
+    inset: -32% -22%;
     z-index: -1;
     background: radial-gradient(
       closest-side,
-      color-mix(in oklab, var(--fg) 40%, transparent),
-      color-mix(in oklab, var(--fg) 20%, transparent) 45%,
-      color-mix(in oklab, var(--fg) 6%, transparent) 68%,
+      color-mix(in oklab, var(--fg) 20%, transparent),
+      color-mix(in oklab, var(--fg) 10%, transparent) 45%,
+      color-mix(in oklab, var(--fg) 3%, transparent) 68%,
       transparent 88%
     );
     pointer-events: none;
   }
 
-  .scene-artifact img {
+  .scene-artifact > img,
+  .scene-window {
     display: block;
     inline-size: 100%;
     block-size: auto;
@@ -1100,9 +1180,10 @@ html[data-header="hidden"] .section-nav {
     transform: rotateY(-9deg) rotateX(4deg) rotateZ(-0.6deg);
     box-shadow:
       0 0 0 var(--hairline) color-mix(in oklab, var(--fg) 60%, transparent),
-      /* The bloom: the white light behind spills round the screen's edges. */ 0
-        0 var(--space-5) color-mix(in oklab, var(--fg) 35%, transparent),
-      0 0 var(--space-8) color-mix(in oklab, var(--fg) 22%, transparent),
+      /* The bloom: the light behind just touches the screen's edges, so
+         they stay crisp. */
+        0 0 var(--space-4) color-mix(in oklab, var(--fg) 16%, transparent),
+      0 0 var(--space-7) color-mix(in oklab, var(--fg) 10%, transparent),
       var(--shadow-artifact);
   }
 
@@ -1115,7 +1196,7 @@ html[data-header="hidden"] .section-nav {
 }
 
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  .scene-artifact img {
+  :is(.scene-artifact > img, .scene-window) {
     animation: artifact-float var(--dur-float) var(--ease-breathe) infinite
       alternate;
   }
@@ -1123,6 +1204,188 @@ html[data-header="hidden"] .section-nav {
   /* On a switch the screen rises into place after the object. */
   .scene-media[data-on] .scene-artifact {
     animation: artifact-enter var(--dur-scene) var(--ease-out) both;
+  }
+}
+
+/* motion-id: scene-dust */
+/* Star dust round the floating window: a few specks of the accent and of
+   white in the band around the window (never over it), on two layers that
+   drift up and twinkle on their own slow periods. Sparse on purpose.
+   Transforms and opacity only; still under reduced motion. */
+.scene-dust {
+  position: absolute;
+  inset: -30% -25%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.scene-dust::before,
+.scene-dust::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.scene-dust::before {
+  background:
+    radial-gradient(
+      circle at 6% 22%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1.5 * var(--hairline)),
+      transparent calc(2.5 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 11% 64%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 4% 88%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 24% 7%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 47% 4%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1.5 * var(--hairline)),
+      transparent calc(2.5 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 71% 10%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 90% 30%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 95% 72%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1.5 * var(--hairline)),
+      transparent calc(2.5 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 78% 92%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 36% 95%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 58% 88%,
+      color-mix(in oklab, var(--accent) 85%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    );
+}
+
+.scene-dust::after {
+  background:
+    radial-gradient(
+      circle at 14% 40%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 9% 8%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 33% 12%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 62% 6%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 88% 12%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 97% 50%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 86% 86%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 52% 96%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 20% 92%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    ),
+    radial-gradient(
+      circle at 2% 58%,
+      color-mix(in oklab, var(--fg) 80%, transparent) 0
+        calc(1 * var(--hairline)),
+      transparent calc(2 * var(--hairline))
+    );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-dust::before {
+    animation:
+      dust-drift var(--dur-float) var(--ease-breathe) infinite alternate,
+      dust-twinkle var(--dur-breathe) var(--ease-breathe) infinite alternate;
+  }
+  .scene-dust::after {
+    animation:
+      dust-drift var(--dur-orbit) var(--ease-breathe) infinite alternate-reverse,
+      dust-twinkle var(--dur-float) var(--ease-breathe) infinite
+        alternate-reverse;
+  }
+}
+
+@keyframes dust-drift {
+  to {
+    translate: var(--space-2) calc(-1 * var(--space-5));
+  }
+}
+
+@keyframes dust-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -1138,7 +1401,7 @@ html[data-header="hidden"] .section-nav {
 @keyframes artifact-enter {
   from {
     opacity: 0;
-    translate: 0 calc(-50% + var(--scene-rise));
+    translate: 0 var(--scene-rise);
   }
 }
 
@@ -1239,9 +1502,6 @@ html[data-header="hidden"] .section-nav {
   inset: 0;
   border-radius: var(--radius-pill);
   border: var(--ring-w) solid var(--ring);
-  box-shadow:
-    0 0 var(--space-6) var(--ring-glow),
-    inset 0 0 var(--space-5) var(--ring-glow);
   pointer-events: none;
 }
 
@@ -1269,9 +1529,7 @@ html[data-header="hidden"] .section-nav {
   inset: calc(-1 * var(--ring-w));
   border-radius: inherit;
   border: var(--ring-w) solid var(--ring);
-  box-shadow:
-    0 0 var(--space-7) color-mix(in oklab, var(--ring) 65%, transparent),
-    inset 0 0 var(--space-6) color-mix(in oklab, var(--ring) 40%, transparent);
+  box-shadow: 0 0 var(--space-4) var(--ring-glow);
   opacity: var(--ring-lit, 0);
   pointer-events: none;
 }
@@ -1282,15 +1540,19 @@ html[data-header="hidden"] .section-nav {
   }
   .hero-portrait {
     grid-column: 9 / -1;
+    /* Flush with the content's right edge (the header's Contact above). */
+    justify-self: end;
+    inline-size: min(100%, var(--portrait-hero));
   }
 }
 
-/* Phones and tablets: a small portrait leads, then the copy. */
+/* Phones and tablets: the portrait leads the hero at a size where the
+   person reads, on the copy's left edge, then the copy. */
 @media (max-width: 959px) {
   .hero-portrait {
     order: -1;
     justify-self: start;
-    inline-size: var(--portrait-sm);
+    inline-size: var(--portrait-hero-sm);
   }
 }
 
@@ -1367,12 +1629,15 @@ html[data-header="hidden"] .section-nav {
   color: var(--fg);
 }
 
+/* The project's name in the accent, always: the one warm thing in the
+   copy, so each scene is led by its name. */
 .scene-link .scene-title {
   font-family: var(--font-voice);
   font-weight: var(--weight-voice);
   font-size: var(--text-showcase);
   line-height: 1;
   letter-spacing: var(--track-voice);
+  color: var(--accent);
 }
 
 /* The case in one line, in the reading face: a sentence, not data. */
@@ -1407,10 +1672,6 @@ html[data-header="hidden"] .section-nav {
     color var(--dur-ui) var(--ease-out);
 }
 
-.scene-link:hover .scene-title {
-  color: var(--glow);
-}
-
 /* The number: a quiet figure on a hairline at the foot of the panel, the
    same ink as the copy (no bright card to pull the eye off the work). */
 .scene-metric {
@@ -1443,29 +1704,75 @@ html[data-header="hidden"] .section-nav {
 /* Thumbnails: one per scene, a ring that fills while the scene holds. */
 .showcase-nav {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
+/* Each thumbnail is the disc and its project's name under it; the whole
+   column is the button (a tap target wider and taller than the disc). */
 .scene-thumb {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  /* As wide as its name on one line plus a margin (never narrower than
+     the disc), so every label sits on the same baseline; on the narrowest
+     screens only a long name gives way. */
+  flex: 0 1 auto;
+  min-inline-size: var(--thumb);
+  min-block-size: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.scene-thumb-disc {
   position: relative;
+  display: block;
   inline-size: var(--thumb);
   block-size: var(--thumb);
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-pill);
   background: var(--bg-sunk);
-  cursor: pointer;
+  /* A quiet edge so a dim render still reads as a control (an outline
+     drawn inside, so it shows over the image). */
+  outline: var(--hairline) solid var(--line-strong);
+  outline-offset: calc(-1 * var(--hairline));
+}
+
+.scene-thumb-label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-align: center;
+  /* One line; on the narrowest screens a long name is cut with an
+     ellipsis (the button's accessible name stays whole). */
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scene-thumb:hover,
+.scene-thumb[aria-pressed="true"] {
+  color: var(--fg);
+}
+
+.scene-thumb[aria-pressed="true"] .scene-thumb-label {
+  color: var(--accent);
 }
 
 /* motion-id: color-hover */
 .scene-thumb img {
+  display: block;
   inline-size: 100%;
   block-size: 100%;
   border-radius: var(--radius-pill);
   object-fit: cover;
   object-position: 72% 50%;
-  opacity: 0.55;
+  opacity: 0.8;
   transition: opacity var(--dur-ui) var(--ease-out);
 }
 
@@ -1496,35 +1803,11 @@ html[data-header="hidden"] .section-nav {
   stroke-dashoffset: calc(1 - var(--scene-p, 1));
 }
 
-/* motion-id: color-hover */
-/* Pause / Play for the autoplay and the loop: a quiet pill after the
-   thumbnails. The label that isn't current is display:none, so the button's
-   name is always the visible word. */
-.scene-pause {
-  min-block-size: var(--tap);
-  padding: var(--space-1) var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  box-shadow: var(--edge-strong);
-  color: var(--fg-muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-  transition:
-    color var(--dur-ui) var(--ease-out),
-    box-shadow var(--dur-ui) var(--ease-out);
-}
-
-.scene-pause:hover {
-  color: var(--fg);
-  box-shadow: var(--edge-strong), var(--shadow-1);
-}
-
-.scene-pause[hidden],
-.scene-pause[data-state="playing"] [data-for="paused"],
-.scene-pause[data-state="paused"] [data-for="playing"] {
-  display: none;
+/* The current project's disc is edged in the accent too, so it reads as
+   chosen even before its ring has filled. */
+.scene-thumb[aria-pressed="true"] .scene-thumb-disc {
+  outline: var(--ring-w) solid var(--accent);
+  outline-offset: calc(-1 * var(--ring-w));
 }
 
 /* Wide screens: the render behind, anchored low with the object centered at
@@ -1581,15 +1864,14 @@ html[data-header="hidden"] .section-nav {
     padding-block: var(--space-5) var(--space-6);
     row-gap: var(--space-5);
   }
+  /* The stage, as on wide screens: no frame of its own, the window floats
+     in the page's light with its glow and dust spilling past the edges. */
   .showcase-media {
     position: relative;
     inset: auto;
     z-index: 0;
     aspect-ratio: 16 / 10;
     margin-inline: var(--gutter);
-    border-radius: var(--radius);
-    overflow: hidden;
-    box-shadow: var(--edge);
     order: 1;
   }
   .showcase-pin {
@@ -1658,7 +1940,8 @@ html[data-header="hidden"] .section-nav {
   align-items: center;
   gap: var(--space-5);
   position: absolute;
-  inset-inline-end: var(--gutter);
+  /* On the content's right edge, mirroring the copy on its left. */
+  inset-inline-end: var(--shell-edge);
   inset-block-start: 50%;
   translate: 0 -50%;
   z-index: var(--z-raised);
@@ -1686,8 +1969,8 @@ html[data-header="hidden"] .section-nav {
   position: absolute;
   inset-inline-start: 50%;
   inset-block-start: calc(var(--at) * 100%);
-  inline-size: var(--space-3);
-  block-size: var(--space-3);
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
   translate: -50% -50%;
   border-radius: var(--radius-pill);
   background: var(--bg);
@@ -1804,13 +2087,13 @@ html[data-header="hidden"] .section-nav {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--space-5);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
 }
 
 .profile-links a {
   display: inline-block;
   padding-block: var(--space-2);
-  color: var(--fg-muted);
+  color: var(--fg);
   transition: color var(--dur-ui) var(--ease-out);
 }
 
@@ -2307,12 +2590,41 @@ html[data-header="hidden"] .section-nav {
     transform var(--dur-ui) var(--ease-out);
 }
 
-.other-row:hover .other-name {
+/* The name is the row's link; its layer covers the whole row, so any
+   point on the row opens the project. Keyboard focus rings the row. */
+.other-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.other-row-link .other-name {
+  display: block;
+}
+
+.other-row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  cursor: pointer;
+}
+
+.other-row-link:focus-visible {
+  outline: none;
+}
+
+.other-row:has(.other-row-link:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--space-1);
+}
+
+.other-row:is(:hover, :focus-within) .other-name {
   color: var(--accent);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .other-row:hover .other-name {
+  .other-row:is(:hover, :focus-within) .other-name {
     transform: translateX(0.35rem);
   }
 }
@@ -2332,9 +2644,10 @@ html[data-header="hidden"] .section-nav {
   color: var(--fg-muted);
 }
 
-/* Secondary text at rest; the accent arrives on hover, so orange stays rare. */
+/* Secondary text at rest; the accent arrives on hover, so orange stays rare.
+   It names the row's destination (the row itself is the link). */
 .other-link {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: var(--fg-muted);
   text-decoration: none;
   white-space: nowrap;
@@ -2342,9 +2655,17 @@ html[data-header="hidden"] .section-nav {
   transition: color var(--dur-ui) var(--ease-out);
 }
 
-.other-link:hover,
-.other-row:hover .other-link {
+.other-row:is(:hover, :focus-within) .other-link {
   color: var(--accent);
+}
+
+/* The row's hover draws the destination's underline too. */
+@media (hover: hover) and (pointer: fine) {
+  .other-row:hover .other-link::after {
+    transform: scaleX(1);
+    transform-origin: left;
+    transition-duration: var(--dur-ui);
+  }
 }
 
 @media (max-width: 760px) {
@@ -2368,12 +2689,12 @@ html[data-header="hidden"] .section-nav {
 }
 
 /* motion-id: other-row-hover */
-/* One more row of the index: the name, the line, and the ring at the end
-   (the same columns as Other work, so the three line up). */
+/* One more row of the index: the name on the left; the line and the ring
+   grouped at the end, the line set against the ring it leads to. */
 .about-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem) var(--space-8);
-  gap: var(--space-1) var(--space-6);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-1) var(--space-5);
   align-items: center;
   padding-block: clamp(var(--space-5), 3vh, var(--space-6));
   /* The last Other work row's rule is this row's top edge. */
@@ -2396,6 +2717,7 @@ html[data-header="hidden"] .section-nav {
 .about-row-line {
   font-size: var(--text-sm);
   color: var(--fg-muted);
+  text-align: end;
 }
 
 .about-row .about-orb {
@@ -2420,6 +2742,7 @@ html[data-header="hidden"] .section-nav {
   .about-row-line {
     grid-column: 1;
     grid-row: 2;
+    text-align: start;
   }
   .about-row .about-orb {
     grid-column: 2;
@@ -2504,25 +2827,18 @@ html[data-header="hidden"] .section-nav {
   border-top: var(--hairline) solid var(--line);
 }
 
-/* Amber ember light pooling in the section, the ring's warmth: a wide glow
-   around the ring and a fainter one low behind the words. Kept low so every
-   text colour keeps its contrast. */
+/* Amber ember light pooling around the ring, the ring's warmth. Nothing
+   behind the words: the address stays on the plain ground. */
 .contact::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(
-      ellipse 34% 60% at 78% 50%,
-      color-mix(in oklab, var(--accent) 26%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 40% 55% at 18% 85%,
-      color-mix(in oklab, var(--accent) 15%, transparent),
-      transparent 70%
-    );
+  background: radial-gradient(
+    ellipse 34% 60% at 78% 50%,
+    color-mix(in oklab, var(--accent) 26%, transparent),
+    transparent 70%
+  );
   pointer-events: none;
 }
 
@@ -2556,7 +2872,9 @@ html[data-header="hidden"] .section-nav {
   max-width: 24ch;
   font-family: var(--font-voice);
   font-weight: var(--weight-voice);
-  font-size: var(--text-h2-voice);
+  /* A step under the section headlines above (About me), so the closing
+     question reads as its own, quieter voice. */
+  font-size: var(--text-metric);
   line-height: var(--leading-title);
   letter-spacing: var(--track-voice);
   text-wrap: balance;
@@ -2577,19 +2895,20 @@ html[data-header="hidden"] .section-nav {
 }
 
 /* motion-id: link-underline */
-/* The address in the light voice over a hairline: quiet at rest, it fills
-   with the ring's warm light from the left on hover or focus, and the arrow
-   steps toward the address's end. */
+/* The address, plainly: reading text at a heading's step, over a hairline.
+   The question above leads; the address is the calm action under it. On
+   hover or focus a thin line of the accent draws in from the left and the
+   arrow steps toward the address's end. */
 .contact-mail {
   position: relative;
   display: inline-flex;
   align-items: baseline;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding-block: var(--space-2);
-  font-family: var(--font-voice);
-  font-weight: var(--weight-voice);
-  font-size: var(--text-title-voice);
-  letter-spacing: var(--track-voice);
+  font-family: var(--font-text);
+  font-weight: var(--weight-strong);
+  font-size: var(--text-h3);
+  letter-spacing: var(--track-tight);
   color: var(--fg);
   text-decoration: none;
 }
@@ -2606,17 +2925,21 @@ html[data-header="hidden"] .section-nav {
 
 .contact-mail::after {
   block-size: var(--ring-w);
-  background: linear-gradient(to right, var(--ring), var(--ring-glow));
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--dur-panel) var(--ease-out);
 }
 
 .contact-mail-arrow {
-  font-family: var(--font-text);
-  font-size: var(--text-lead);
-  color: var(--ring);
-  transition: transform var(--dur-ui) var(--ease-out);
+  color: var(--fg-dim);
+  transition:
+    color var(--dur-ui) var(--ease-out),
+    transform var(--dur-ui) var(--ease-out);
+}
+
+.contact-mail:is(:hover, :focus-visible) .contact-mail-arrow {
+  color: var(--accent);
 }
 
 .contact-mail:is(:hover, :focus-visible)::after {
@@ -2819,6 +3142,19 @@ html[data-header="hidden"] .section-nav {
 /* Phones: smaller, so the words stay the lead. */
 @media (max-width: 959px) {
   .contact-media.contact-orb {
+    inline-size: var(--portrait-md);
+  }
+}
+
+/* The open ring (Home, About) is a quiet accompaniment to the address:
+   smaller and dimmer, so the email stays the one thing to look at. */
+.contact-media.contact-orb.contact-open {
+  inline-size: min(100%, var(--portrait-md) * 1.6);
+  opacity: 0.85;
+}
+
+@media (max-width: 959px) {
+  .contact-media.contact-orb.contact-open {
     inline-size: var(--portrait-md);
   }
 }
@@ -3790,8 +4126,9 @@ html[data-header="hidden"] .section-nav {
   color: var(--fg-dim);
 }
 
-/* Phones: one fact per line, no slashes. */
-@media (max-width: 759px) {
+/* Narrow phones: one fact per line, no slashes (the two facts don't fit
+   one line). From 540px they share one line, the stack under it. */
+@media (max-width: 539px) {
   .hero-fact {
     flex-basis: 100%;
   }
@@ -4062,7 +4399,7 @@ html[data-header="hidden"] .section-nav {
 /* motion-id: vt-morph */
 /* The current scene's object and the case hero's object are one: it flies
    from Selected work into the case study (not back: see below). */
-.scene-media[data-on] .scene-still,
+.scene-media[data-on] :is(.scene-still, .scene-window),
 .cs-object {
   view-transition-name: var(--vt-object);
   view-transition-class: morph;
@@ -4177,7 +4514,6 @@ html[data-header="hidden"] .section-nav {
    is a state, not a movement. */
 /* motion-id: btn-fill */
 .btn,
-.scene-pause,
 .video-toggle,
 .site-nav .nav-email {
   --fill: var(--accent);
@@ -4203,7 +4539,6 @@ html[data-header="hidden"] .section-nav {
 }
 
 .btn-quiet,
-.scene-pause,
 .video-toggle {
   --fill: var(--fg);
 }
@@ -4231,17 +4566,17 @@ html[data-header="hidden"] .section-nav {
   background-color: var(--scrim);
 }
 
-:is(.btn, .scene-pause, .video-toggle, .site-nav .nav-email):focus-visible {
+:is(.btn, .video-toggle, .site-nav .nav-email):focus-visible {
   background-size: 100% 100%;
 }
 
-:is(.btn-quiet, .scene-pause, .video-toggle):focus-visible {
+:is(.btn-quiet, .video-toggle):focus-visible {
   color: var(--bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
   /* Restates the image: the older :hover rules use the background shorthand. */
-  :is(.btn, .scene-pause, .video-toggle, .site-nav .nav-email):hover {
+  :is(.btn, .video-toggle, .site-nav .nav-email):hover {
     background-image: linear-gradient(var(--fill), var(--fill));
     background-repeat: no-repeat;
     background-position: 50% 100%;
@@ -4251,13 +4586,13 @@ html[data-header="hidden"] .section-nav {
     outline-color: var(--ring);
     outline-offset: var(--focus-offset);
   }
-  :is(.btn-quiet, .scene-pause, .video-toggle):hover {
+  :is(.btn-quiet, .video-toggle):hover {
     color: var(--bg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.btn, .scene-pause, .video-toggle, .site-nav .nav-email) {
+  :is(.btn, .video-toggle, .site-nav .nav-email) {
     transition-duration: var(--dur-instant);
   }
 }
@@ -4384,16 +4719,12 @@ html[data-nav-settle]
   }
 }
 
-/* Phones: every scene shares one cell, sized by the tallest. The one number
-   (shown for only one scene, and again on its case study) is left out here
-   so the scenes are near one height. Each scene's copy starts at the top,
-   so titles hold their place from scene to scene. */
+/* Phones: every scene shares one cell, sized by the tallest (every scene
+   has its figure, so they are near one height). Each scene's copy starts
+   at the top, so titles hold their place from scene to scene. */
 @media (max-width: 959px) {
   .scene-panel {
     align-content: flex-start;
-  }
-  .scene-metric {
-    display: none;
   }
   /* A square plate the width of the screen, cropped so the object's ring
      sits in the middle (the ring's center is 64.8% across the 16:9 render;
@@ -4691,9 +5022,65 @@ a:focus-visible:not(.btn, .nav-email) {
   }
 }
 
-/* Short pinned phones (browser toolbars showing): tighter spacing so the
-   plate keeps its 16:9 minimum and the rail stays on screen. */
-@media (max-width: 959px) and (min-height: 700px) and (max-height: 779px) {
+/* Phones and tablets: the stage is only as tall as the floating window
+   needs (with room for its float and glow), not the height left over on
+   the screen; the pinned screen centers copy, window and thumbnails as one
+   group, so the spare height sits around the group, not inside it. No fade
+   mask: the window's glow and dust spill past the stage. */
+@media (max-width: 959px) {
+  .showcase-media {
+    flex: none;
+    aspect-ratio: 4 / 3;
+    min-block-size: 0;
+    max-block-size: none;
+    mask-image: none;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 959px) {
+  .showcase-media {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Short tablet-width screens: a smaller window, so copy, window and
+   thumbnails still fit the pinned screen together. */
+@media (min-width: 600px) and (max-width: 959px) and (max-height: 820px) {
+  .showcase-media {
+    aspect-ratio: 2.6;
+  }
+  .scene-artifact > img,
+  .scene-window {
+    max-inline-size: 56%;
+  }
+}
+
+/* Short pinned phones and tablet-width windows (browser toolbars showing):
+   tighter spacing and a shallower stage, so the copy, the window and the
+   thumbnails with the rail all fit the pinned screen together. */
+@media (max-width: 599px) and (min-height: 700px) and (max-height: 860px) {
+  .showcase-media {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+@media (max-width: 599px) and (min-height: 700px) and (max-height: 760px) {
+  .showcase-media {
+    aspect-ratio: 16 / 9;
+  }
+  .scene-artifact {
+    padding-block: var(--space-3);
+  }
+  .scene-artifact > img,
+  .scene-window {
+    max-inline-size: 88%;
+  }
+}
+
+@media (max-width: 959px) and (min-height: 700px) and (max-height: 860px) {
+  .scene-artifact {
+    padding-block: var(--space-4) var(--space-2);
+  }
   .showcase-panels {
     padding-top: var(--space-4);
   }
@@ -4902,7 +5289,10 @@ html[data-vt="portal"]::view-transition-new(.page-enter) {
    the case's title and object leave with their page instead of flying
    down over the hero to a scene further down. */
 html:not([data-vt="portal"])
-  :is(.scene-media[data-on] .scene-still, .scene-panel[data-on] .scene-title) {
+  :is(
+    .scene-media[data-on] :is(.scene-still, .scene-window),
+    .scene-panel[data-on] .scene-title
+  ) {
   view-transition-name: none;
 }
 
@@ -4932,9 +5322,6 @@ html:not([data-vt="portal"])
       aspect-ratio: 1;
       border: var(--ring-w) solid var(--ring);
       border-radius: var(--radius-pill);
-      box-shadow:
-        0 0 var(--space-6) var(--ring-glow),
-        inset 0 0 var(--space-5) var(--ring-glow);
       pointer-events: none;
       animation: ring-handoff linear both;
       animation-timeline: scroll(root);
@@ -5218,13 +5605,13 @@ html.lenis body {
   flex-wrap: wrap;
   column-gap: var(--space-5);
   margin-top: var(--space-1);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
 }
 
 .resume-links a {
   display: inline-block;
   padding-block: var(--space-2);
-  color: var(--fg-muted);
+  color: var(--fg);
   transition: color var(--dur-ui) var(--ease-out);
 }
 
