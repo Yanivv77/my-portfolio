@@ -1132,38 +1132,43 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 }
 
 @media (min-width: 960px) {
-  .scene-artifact {
-    position: absolute;
-    /* In the open space between the copy and the rail: it starts past the
-       end of the title and fills the stage's lower part, a little above the
-       thumbnails' line (measured from 1024 to 2560 px wide). */
+  /* The window's box, shared with the scroll rail so the two stay centred on
+     each other. It sits in the open space between the copy and the rail: it
+     starts past the end of the title and fills the stage's lower part, a
+     little above the thumbnails' line (measured from 1024 to 2560 px wide). */
+  .showcase-pin {
     --artifact-start: calc(
-      max(var(--gutter), (100% - var(--shell)) / 2) + 5.4 *
-        var(--text-showcase) + var(--space-6)
+      var(--shell-edge) + 5.4 * var(--text-showcase) + var(--space-6)
     );
-    inset-inline-start: var(--artifact-start);
     /* Raised a tenth of the screen above the thumbnails' line (the grid's
        bottom padding), so it floats in the stage instead of standing on
        its floor. */
-    inset-block-end: calc(clamp(var(--space-6), 7vh, var(--space-7)) + 10svh);
-    display: block;
+    --artifact-end: calc(clamp(var(--space-6), 7vh, var(--space-7)) + 10svh);
     /* As large as the stage allows: never wider than the room left before
        the rail's numbers, never taller than about half the screen
        (so its top, floating, stays clear of the copy above). */
-    inline-size: min(
+    --artifact-size: min(
       56vw,
       var(--artifact-max),
       100% - var(--artifact-start) - var(--shell-edge) - var(--rail-clear),
       (55svh - clamp(var(--space-6), 7vh, var(--space-7))) * 16 / 9
     );
+  }
+
+  .scene-artifact {
+    position: absolute;
+    inset-inline-start: var(--artifact-start);
+    inset-block-end: var(--artifact-end);
+    display: block;
+    inline-size: var(--artifact-size);
     perspective: var(--artifact-depth);
   }
 
   /* Under 700px tall the section doesn't pin and the copy fills most of
      the height: the window stays to the lower 45%. */
   @media (max-height: 699px) {
-    .scene-artifact {
-      inline-size: min(
+    .showcase-pin {
+      --artifact-size: min(
         48vw,
         var(--artifact-max),
         100% - var(--artifact-start) - var(--shell-edge) - var(--rail-clear),
@@ -1176,10 +1181,9 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
      starts just past the end of the longest title ("AI Customer Support" is
      about 8.7 of its font size) and its float can never reach the words. */
   @media (max-height: 800px) {
-    .scene-artifact {
+    .showcase-pin {
       --artifact-start: calc(
-        max(var(--gutter), (100% - var(--shell)) / 2) + 8.4 *
-          var(--text-showcase) + var(--space-6)
+        var(--shell-edge) + 8.4 * var(--text-showcase) + var(--space-6)
       );
     }
   }
@@ -2002,22 +2006,30 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 .showcase-rail {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-5);
+  justify-content: flex-end;
   position: absolute;
-  /* On the content's right edge, mirroring the copy on its left. */
-  inset-inline-end: var(--shell-edge);
-  inset-block-start: 50%;
-  translate: 0 -50%;
+  inset-inline: 0;
+  inset-block-end: var(--artifact-end);
   z-index: var(--z-raised);
   pointer-events: none;
+}
+
+/* As tall as the floating window, so the line centres on it. */
+.showcase-rail::before {
+  content: "";
+  inline-size: var(--artifact-size);
+  aspect-ratio: 16 / 9;
 }
 
 .showcase-rail-track {
   position: relative;
   inline-size: var(--hairline);
-  block-size: calc(var(--space-8) * 3);
+  block-size: calc(var(--space-8) * 4.5);
+  /* On the content's right edge, mirroring the copy on its left. The block
+     margin lets the line outgrow a small window and still centre on it. */
+  margin-block: calc(-1 * var(--space-8));
+  margin-inline-end: var(--shell-edge);
   background: var(--line-strong);
 }
 
@@ -2066,22 +2078,30 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   color: var(--fg);
 }
 
+/* The window drifts up by --space-7 and back: centre on the middle of it. */
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .showcase-rail {
+    translate: 0 calc(-0.5 * var(--space-7));
+  }
+}
+
 /* Phones and tablets: across, under the thumbnails; numbers stay on the
    thumbnails, so only the line and its stops remain. */
 @media (max-width: 959px) {
   .showcase-rail {
     position: relative;
     inset: auto;
-    translate: none;
     order: 3;
-    flex-direction: row;
-    gap: var(--space-4);
     margin: var(--space-4) var(--gutter) 0;
+  }
+  .showcase-rail::before {
+    content: none;
   }
   .showcase-rail-track {
     flex: 1;
     inline-size: auto;
     block-size: var(--hairline);
+    margin: 0;
   }
   .showcase-rail-fill {
     transform-origin: left;
