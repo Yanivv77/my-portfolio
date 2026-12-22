@@ -16,6 +16,7 @@ export type Scene = {
   metric: { value: string; label: string };
   world: World;
   poster: string;
+  thumbnail: string;
   video: { mp4: string; webm: string };
   /** The product itself: the case study's first real result screen, shown
    * in front of the scene's object. Absent until the case has one, and when
@@ -39,6 +40,7 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
       metric: s.card.metric,
       world: v.world,
       poster: v.scene.src,
+      thumbnail: v.thumbnail ?? v.scene.src,
       video: v.scene.video,
       readout: s.card.readout,
       artifact:

@@ -23,6 +23,8 @@ export type CaseVisual = {
   world: World;
   /** Home showcase scene. */
   scene: Picture & { video: { mp4: string; webm: string } };
+  /** Alternate artwork when the poster is too detailed for the round button. */
+  thumbnail?: string;
   /** Card and case-page teaser: the work itself, or the render for now. */
   teaser: Picture & { kind: "screen" | "render" };
 };
@@ -68,6 +70,7 @@ const VISUALS: Record<string, CaseVisual> = {
   "real-estate-valuation": {
     world: "estate",
     scene: scene("estate", ESTATE_ALT),
+    thumbnail: "/media/hero/estate-tower.webp",
     teaser: { ...still("estate", ESTATE_ALT), kind: "render" },
   },
   scout: {

@@ -187,7 +187,7 @@ export function Showcase() {
               >
                 <span className="scene-thumb-disc">
                   <Image
-                    src={s.poster}
+                    src={s.thumbnail}
                     alt=""
                     width={128}
                     height={128}
