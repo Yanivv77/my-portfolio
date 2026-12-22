@@ -47,6 +47,8 @@
   --track-voice: -0.035em;
   /* Showcase thumbnails (also the tap target). */
   --thumb: 3.5rem;
+  /* From one thumbnail's center to the next, whatever their names' length. */
+  --thumb-pitch: 7rem;
   /* Selected work: the scroll each further scene takes while pinned. */
   --scene-run: 80svh;
   /* Hero portrait: wide screens, phones; the ring light's line. */

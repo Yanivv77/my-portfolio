@@ -82,16 +82,3 @@ const VISUALS: Record<string, CaseVisual> = {
 export function caseVisual(slug: string): CaseVisual | undefined {
   return VISUALS[slug];
 }
-
-/** A case's scene as a still plus its loop (the Contact ring's media). */
-export function sceneMedia(slug: string) {
-  const scene = VISUALS[slug]?.scene;
-  if (!scene) return undefined;
-  return {
-    src: scene.src,
-    width: scene.width,
-    height: scene.height,
-    mp4: scene.video.mp4,
-    webm: scene.video.webm,
-  };
-}

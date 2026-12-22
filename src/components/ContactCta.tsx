@@ -1,33 +1,17 @@
-import Image from "next/image";
 import type { CSSProperties } from "react";
 
 import { aiLogos } from "@/lib/ai-logos";
 import { subject } from "@/lib/content";
-import { AmbientLoop } from "./AmbientLoop";
 import { ContactRing } from "./ContactRing";
 import { CopyEmail } from "./CopyEmail";
 
 /**
- * Closing call to action, shared by Home, About and every case study. Two
- * columns: the words on the left (the question in the hero's light voice, the
- * actions, the address in plain text), and on the right the site's ring of
- * light holding a case's object: Home passes its first case (where the
- * hero's ring lands), a case study its own (a still and its quiet loop; the
- * still shows until the loop plays, and always under reduced motion).
- * Without `media` (About, whose header already shows the portrait) the
- * words stand alone. Decorative either way.
+ * Closing call to action on Home and About. Two columns: the words on the
+ * left (the question in the hero's light voice, the address, Copy), and on
+ * the right the open ring: the ring of light that held the portrait and every
+ * project, empty now, one arc of light circling it, waiting for the next one.
  */
-
-/** A still and its loop. */
-export type ContactMedia = {
-  src: string;
-  width: number;
-  height: number;
-  mp4: string;
-  webm: string;
-};
-
-export function ContactCta({ media }: { media?: ContactMedia } = {}) {
+export function ContactCta() {
   return (
     <section className="contact" aria-labelledby="contact-title">
       <div className="shell contact-inner">
@@ -57,64 +41,30 @@ export function ContactCta({ media }: { media?: ContactMedia } = {}) {
           </div>
         </div>
 
-        {media ? (
-          <div
-            className="contact-media contact-orb"
-            data-ambient=""
-            aria-hidden="true"
+        <div
+          className="contact-media contact-orb contact-open"
+          aria-hidden="true"
+        >
+          {/* motion-id: contact-orbit */}
+          <span className="contact-open-arc" />
+          {/* The AI models on the ring. The 3D scene draws its own; these
+              still beads are for reduced motion and no WebGL. */}
+          <ul
+            className="contact-logos"
+            style={{ "--n": aiLogos.length } as CSSProperties}
           >
-            <Image
-              className="contact-still"
-              src={media.src}
-              alt=""
-              width={media.width}
-              height={media.height}
-              sizes="(min-width: 960px) 22rem, 12rem"
-              quality={75}
-            />
-            <video
-              className="contact-video"
-              muted
-              loop
-              playsInline
-              preload="none"
-              tabIndex={-1}
-              data-mp4={media.mp4}
-              data-webm={media.webm}
-            />
-            <AmbientLoop />
-            {/* motion-id: portrait-ring */}
-            <span className="contact-orb-ring" />
-          </div>
-        ) : (
-          // Home and About close on the open ring: the ring of light that held
-          // the portrait and every project, empty now, one arc of light
-          // circling it, waiting for the next one.
-          <div
-            className="contact-media contact-orb contact-open"
-            aria-hidden="true"
-          >
-            {/* motion-id: contact-orbit */}
-            <span className="contact-open-arc" />
-            {/* The AI models on the ring. The 3D scene draws its own; these
-                still beads are for reduced motion and no WebGL. */}
-            <ul
-              className="contact-logos"
-              style={{ "--n": aiLogos.length } as CSSProperties}
-            >
-              {aiLogos.map((logo, i) => (
-                <li key={logo.name} style={{ "--i": i } as CSSProperties}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={logo.path} fillRule="evenodd" />
-                  </svg>
-                </li>
-              ))}
-            </ul>
-            <ContactRing />
-            {/* motion-id: portrait-ring */}
-            <span className="contact-orb-ring" />
-          </div>
-        )}
+            {aiLogos.map((logo, i) => (
+              <li key={logo.name} style={{ "--i": i } as CSSProperties}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={logo.path} fillRule="evenodd" />
+                </svg>
+              </li>
+            ))}
+          </ul>
+          <ContactRing />
+          {/* motion-id: portrait-ring */}
+          <span className="contact-orb-ring" />
+        </div>
       </div>
     </section>
   );

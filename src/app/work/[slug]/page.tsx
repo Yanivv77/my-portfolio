@@ -4,8 +4,7 @@ import Link from "next/link";
 import { ViewTransition, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 
-import { ContactCta } from "@/components/ContactCta";
-import { caseVisual, sceneMedia } from "@/lib/case-visuals";
+import { caseVisual } from "@/lib/case-visuals";
 import { DemoVideo } from "@/components/DemoVideo";
 import { PageTransition } from "@/components/PageTransition";
 import { Rich } from "@/components/Rich";
@@ -348,8 +347,8 @@ export default async function CaseStudyPage({ params }: Props) {
         ) : null}
 
         {/* The section bar is sticky inside this wrapper only, so it lets go
-          after the last section instead of riding over the next case and
-          the contact block. */}
+          after the last section instead of riding over the next
+          case. */}
         <div className="cs-flow">
           <SectionNav omit={omit} />
 
@@ -653,9 +652,6 @@ export default async function CaseStudyPage({ params }: Props) {
             <span className="next-kicker">{next.kicker}</span>
           </Link>
         </nav>
-
-        {/* Closes on the case's own object, in its own light. */}
-        <ContactCta media={sceneMedia(study.slug)} />
       </main>
     </PageTransition>
   );

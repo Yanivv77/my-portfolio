@@ -3,8 +3,8 @@ import Link from "next/link";
 import { subject } from "@/lib/content";
 
 /**
- * One quiet row: who, then the links (email included). The contact section
- * sits just above, so the footer doesn't repeat it.
+ * One quiet row: who, then the links (email included, so every page
+ * ends with a way to get in touch).
  */
 export function SiteFooter() {
   const year = new Date().getFullYear();

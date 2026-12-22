@@ -1717,25 +1717,26 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 /* Thumbnails: one per scene, a ring that fills while the scene holds. */
 .showcase-nav {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
+  display: grid;
+  /* Equal columns, so the discs stand the same distance apart however long
+     each name is; they only narrow together, on the smallest phones. */
+  grid-template-columns: repeat(var(--scenes), minmax(0, var(--thumb-pitch)));
+  align-items: start;
+  /* The first name is centered in its column: this brings its start back
+     to the page margin, under the copy. */
+  margin-inline-start: calc(-1 * var(--space-3));
 }
 
 /* Each thumbnail is the disc and its project's name under it; the whole
    column is the button (a tap target wider and taller than the disc). */
 .scene-thumb {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   gap: var(--space-2);
-  /* As wide as its name on one line plus a margin (never narrower than
-     the disc), so every label sits on the same baseline; on the narrowest
-     screens only a long name gives way. */
-  flex: 0 1 auto;
-  min-inline-size: var(--thumb);
   min-block-size: var(--tap);
-  padding: 0 var(--space-3);
+  padding: 0;
   border: 0;
   border-radius: var(--radius);
   background: none;
@@ -1758,15 +1759,13 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 }
 
 .scene-thumb-label {
-  max-inline-size: 100%;
-  overflow: hidden;
   font-size: var(--text-xs);
   line-height: 1.25;
+  /* Centered under its disc and kept inside its column: a long name takes
+     two lines, so the row stays even. */
+  max-inline-size: 100%;
   text-align: center;
-  /* One line; on the narrowest screens a long name is cut with an
-     ellipsis (the button's accessible name stays whole). */
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 
 .scene-thumb:hover,
@@ -1824,6 +1823,16 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   outline-offset: calc(-1 * var(--ring-w));
 }
 
+/* Keyboard focus rings the disc, the shape that is chosen. */
+.scene-thumb:focus-visible {
+  outline: none;
+}
+
+.scene-thumb:focus-visible .scene-thumb-disc {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+}
+
 /* Wide screens: the render behind, anchored low with the object centered at
    ~62% of the width, between the copy and the case study panel, at any
    size. (The render is 72% of the hero's height, so 1.29Ã that wide; the
@@ -1857,8 +1866,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     grid-column: 1 / span 6;
     grid-row: 2;
     align-self: end;
-    /* The first name starts on the page margin, like the copy above it. */
-    margin-inline-start: calc(-1 * var(--space-3));
   }
 }
 
@@ -2854,8 +2861,8 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 /* ---------- contact CTA ---------- */
 
 /* Two columns: the words on the left, in one calm stack (the question in
-   the hero’s voice, the actions, the address); a case scene in its ring on the right,
-   framed like the work. Phones: words, then the frame. */
+   the hero’s voice, the address); the open ring on the right. Phones: words,
+   then the ring. */
 .contact {
   position: relative;
   isolation: isolate;
@@ -3016,39 +3023,12 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   text-decoration-color: var(--ring);
 }
 
-/* Without media (About: its header already shows the portrait) the words
-   take the whole row. */
-@media (min-width: 960px) {
-  .contact-inner:not(:has(.contact-media)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Contact closes on the ring of light: a case study's own object there
-   (Home and About: the open ring, below), cropped into the ring. The render is
-   scaled about its own ring's center so that ring sits just inside ours. */
+/* Contact closes on the ring of light. */
 .contact-media.contact-orb {
   justify-self: center;
   inline-size: min(100%, var(--portrait-lg));
   aspect-ratio: 1;
   border-radius: var(--radius-pill);
-}
-
-/* object-position aligns the image's p% point with the box's p% point, so
-   to put the render's ring center (64.8% across a 16:9 image) at the middle
-   of a square: p = (0.5 â 0.648 Ã 1.778) / (1 â 1.778) â 83.8%. Vertically
-   the image fills the square, so 50% is its own center. */
-.contact-orb :is(.contact-still, .contact-video) {
-  object-position: 83.8% 50%;
-  transform-origin: 50% 50%;
-  scale: 1.15;
-}
-
-/* Siftt's object is wider than the others' ring: unscaled, on its own
-   center (60.5% across), so its plates aren't cut on one side. */
-.cs[data-world="siftt"] .contact-orb :is(.contact-still, .contact-video) {
-  object-position: 74% 50%;
-  scale: 1;
 }
 
 .contact-orb-ring {
@@ -3210,26 +3190,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   border-radius: var(--radius);
   background: var(--bg-sunk);
   box-shadow: var(--edge), var(--shadow-2);
-}
-
-.contact-still,
-.contact-video {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  object-position: 78% 55%;
-}
-
-/* motion-id: ambient-loop */
-.contact-video {
-  opacity: 0;
-  transition: opacity var(--dur-reveal) var(--ease-out);
-}
-
-.contact-media[data-playing] .contact-video {
-  opacity: 1;
 }
 
 /* ---------- case study ---------- */
@@ -5140,19 +5100,7 @@ a:focus-visible:not(.btn, .nav-email) {
    thumbnails with the rail all fit the pinned screen together. */
 @media (max-width: 599px) and (min-height: 700px) and (max-height: 860px) {
   .showcase-media {
-    aspect-ratio: 16 / 10;
-  }
-}
-
-@media (max-width: 599px) and (min-height: 700px) and (max-height: 760px) {
-  .showcase-media {
     aspect-ratio: 16 / 9;
-  }
-  .scene-artifact {
-    padding-block: var(--space-3);
-  }
-  .scene-window {
-    max-inline-size: 88%;
   }
 }
 
@@ -5174,6 +5122,26 @@ a:focus-visible:not(.btn, .nav-email) {
   }
   .showcase-pin {
     padding-bottom: var(--space-3);
+  }
+}
+
+/* The shortest pinned phones: a shallower stage and smaller discs, so the
+   rail under the thumbnails stays on the screen. */
+@media (max-width: 599px) and (min-height: 700px) and (max-height: 760px) {
+  .showcase {
+    --thumb: var(--space-7);
+  }
+  .showcase-media {
+    aspect-ratio: 2.1;
+  }
+  .scene-artifact {
+    padding-block: var(--space-3);
+  }
+  .scene-panel {
+    gap: var(--space-3);
+  }
+  .showcase-nav {
+    padding-top: var(--space-2);
   }
 }
 
