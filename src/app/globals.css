@@ -1025,6 +1025,19 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   opacity: 1;
 }
 
+/* Phones: a whole app screen is unreadable at this width, so the window
+   zooms onto the part that matters, past the app's own sidebar. */
+@media (max-width: 599px) {
+  .scene-window[data-screen] {
+    aspect-ratio: 16 / 10;
+  }
+  .scene-window[data-screen] img {
+    inline-size: 215%;
+    max-inline-size: none;
+    margin-inline-start: -26%;
+  }
+}
+
 /* motion-id: scene-artifact */
 /* The product leads: its real screen floats alone in the scene's world,
    in place of the rendered object. Tilted a little toward the
@@ -1050,13 +1063,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
       transparent
     );
   }
-  /* The dust keeps to a thin band round the window, clear of the copy
-     above and the thumbnails below. */
-  .scene-dust {
-    inset: -6% 0;
-  }
   /* The same lit, slightly turned window as on wide screens. */
-  .scene-artifact > img,
   .scene-window {
     inline-size: auto;
     block-size: auto;
@@ -1081,14 +1088,13 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 /* Tablets: the window keeps a margin of stage round it instead of running
    edge to edge. */
 @media (min-width: 600px) and (max-width: 959px) {
-  .scene-artifact > img,
   .scene-window {
     max-inline-size: 82%;
   }
 }
 
 @media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
-  :is(.scene-artifact > img, .scene-window) {
+  .scene-window {
     animation: artifact-bob var(--dur-float) var(--ease-breathe) infinite
       alternate;
   }
@@ -1171,7 +1177,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     pointer-events: none;
   }
 
-  .scene-artifact > img,
   .scene-window {
     display: block;
     inline-size: 100%;
@@ -1196,7 +1201,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 }
 
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  :is(.scene-artifact > img, .scene-window) {
+  .scene-window {
     animation: artifact-float var(--dur-float) var(--ease-breathe) infinite
       alternate;
   }
@@ -1214,9 +1219,18 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
    Transforms and opacity only; still under reduced motion. */
 .scene-dust {
   position: absolute;
-  inset: -30% -25%;
+  /* Above, right of and below the window, never left: the copy is there. */
+  inset: -12% -25% -30% 0;
   z-index: -1;
   pointer-events: none;
+}
+
+/* Phones and tablets: the copy sits right above the stage, so the dust
+   starts low enough that its drift never reaches the words. */
+@media (max-width: 959px) {
+  .scene-dust {
+    inset: var(--space-6) 0 0;
+  }
 }
 
 .scene-dust::before,
@@ -1843,6 +1857,26 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     grid-column: 1 / span 6;
     grid-row: 2;
     align-self: end;
+    /* The first name starts on the page margin, like the copy above it. */
+    margin-inline-start: calc(-1 * var(--space-3));
+  }
+}
+
+/* Tall wide screens: the copy takes reading size and more air, so it holds
+   the column beside the window instead of leaving a gap under it. */
+@media (min-width: 960px) and (min-height: 801px) {
+  .scene-link {
+    gap: var(--space-3);
+  }
+  .scene-outcome {
+    max-width: 22rem;
+    font-size: var(--text-base);
+  }
+  .scene-cta {
+    margin-top: var(--space-4);
+  }
+  .scene-panel {
+    gap: var(--space-7);
   }
 }
 
@@ -2043,6 +2077,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-2);
   font-family: var(--font-code);
   font-size: var(--text-xs);
   color: var(--fg-muted);
@@ -2079,7 +2114,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-1);
+  margin-top: var(--space-3);
 }
 
 /* The profiles: a quiet row of text links under the name on About. */
@@ -2671,6 +2706,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 @media (max-width: 760px) {
   .other-row {
     grid-template-columns: 1fr auto;
+    row-gap: var(--space-2);
   }
   .other-line {
     grid-column: 1 / -1;
@@ -3006,6 +3042,13 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   object-position: 83.8% 50%;
   transform-origin: 50% 50%;
   scale: 1.15;
+}
+
+/* Siftt's object is wider than the others' ring: unscaled, on its own
+   center (60.5% across), so its plates aren't cut on one side. */
+.cs[data-world="siftt"] .contact-orb :is(.contact-still, .contact-video) {
+  object-position: 74% 50%;
+  scale: 1;
 }
 
 .contact-orb-ring {
@@ -3406,6 +3449,12 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   gap: clamp(var(--space-7), 6vh, var(--space-8));
 }
 
+/* A case without result screens goes straight from its architecture to its
+   tail; the gap the results would have made stays. */
+.cs-arch + .cs-tail {
+  padding-top: clamp(var(--space-7), 6vh, var(--space-8));
+}
+
 .cs-tail .cs-body > p,
 .cs-tail .cs-heading {
   max-width: 48rem;
@@ -3546,7 +3595,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
   text-wrap: balance;
 }
 
@@ -4170,6 +4219,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 .cs-links > span:has(.todo-gap),
 .failure:has(> .failure-what > .todo-gap[data-whole]),
 .failure dl > div:has(> dd > .todo-gap[data-whole]),
+.decision:has(> h4 + p > .todo-gap[data-whole]),
 .cs-section:has(> .cs-body > p:only-child > .todo-gap[data-whole]) {
   display: none;
 }
@@ -4351,48 +4401,79 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   block-size: var(--space-3);
 }
 
-/* The case's object waits on the right of its hero, in its own light, faded
-   at the edges like the Selected work render it came from. Behind the copy,
-   wide screens only (phones go straight from the title to the demo). */
+/* The case's render is its hero's stage. It was composed for this: an empty
+   left for the copy, the object on the right. So it runs to the screen's
+   edge and only its left, top and foot fade into the page. */
 .cs-hero {
   position: relative;
 }
 
-/* Phones: the object leads the case, above the breadcrumb and the title,
-   at the column's width (it used to vanish below 960px). */
+.cs-object {
+  display: block;
+  object-fit: cover;
+  object-position: 100% 50%;
+  pointer-events: none;
+}
+
+/* Phones and tablets: the stage opens the page, edge to edge under the
+   header, the whole object in it, and fades into the copy. */
 @media (max-width: 959px) {
   .cs-object {
-    display: block;
-    /* Smaller than the column, and pulled up into the hero's top padding,
-       so the title still lands in the first screen. */
-    inline-size: min(80%, var(--portrait-md) * 1.5);
-    margin-inline: auto;
-    margin-top: calc(-1 * var(--space-6));
+    inline-size: calc(100% + 2 * var(--gutter));
+    max-inline-size: none;
     block-size: auto;
-    aspect-ratio: 1;
-    margin-bottom: var(--space-2);
-    object-fit: cover;
-    object-position: 83.8% 50%;
-    mask-image: radial-gradient(closest-side, black 80%, transparent);
-    pointer-events: none;
+    aspect-ratio: 4 / 3;
+    margin-block: calc(-1 * var(--section-gap)) var(--space-2);
+    margin-inline: calc(-1 * var(--gutter));
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black 14%,
+      black 72%,
+      transparent
+    );
+  }
+  /* Its plates sit left of where the other objects' rings do. */
+  .cs[data-world="siftt"] .cs-object {
+    object-position: 92% 50%;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 959px) {
+  .cs-object {
+    aspect-ratio: 2;
   }
 }
 
 @media (min-width: 960px) {
+  /* Tall enough for the object to stand in, the copy centred beside it. */
+  .cs-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: min(66svh, 42vw);
+    padding-block: var(--space-7);
+  }
+  /* The copy keeps to the render's empty side. */
+  .cs-hero > :is(.cs-summary, .impact-hero) {
+    max-width: min(36rem, 40vw);
+  }
   .cs-object {
     position: absolute;
-    inset-inline-end: calc(-1 * var(--gutter));
-    top: 0;
+    /* From behind the clear header to the hero's foot, and out to the
+       screen's edge whatever the page's margins are. */
+    inset-block: calc(-1 * var(--header-h)) 0;
+    inset-inline-end: calc(50% - 50vw);
     z-index: -1;
-    display: block;
-    inline-size: min(50vw, var(--portrait-lg) * 2.4);
-    block-size: auto;
+    margin-block: auto;
+    block-size: min(100% + var(--header-h), 42vw);
+    inline-size: auto;
+    max-inline-size: none;
     aspect-ratio: 16 / 9;
     mask-image:
-      radial-gradient(38% 64% at 62% 50%, black 58%, transparent),
-      linear-gradient(to bottom, transparent, black 16%, black 86%, transparent);
+      linear-gradient(to right, transparent, black 38%),
+      linear-gradient(to bottom, transparent, black 10%, black 80%, transparent);
     mask-composite: intersect;
-    pointer-events: none;
   }
 }
 
@@ -5049,7 +5130,6 @@ a:focus-visible:not(.btn, .nav-email) {
   .showcase-media {
     aspect-ratio: 2.6;
   }
-  .scene-artifact > img,
   .scene-window {
     max-inline-size: 56%;
   }
@@ -5071,7 +5151,6 @@ a:focus-visible:not(.btn, .nav-email) {
   .scene-artifact {
     padding-block: var(--space-3);
   }
-  .scene-artifact > img,
   .scene-window {
     max-inline-size: 88%;
   }

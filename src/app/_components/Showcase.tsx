@@ -69,15 +69,18 @@ export function Showcase() {
                 <div className="scene-artifact">
                   {/* Star dust drifting round the window (CSS). */}
                   <span className="scene-dust" />
-                  <Image
-                    src={s.artifact.src}
-                    alt=""
-                    width={s.artifact.width}
-                    height={s.artifact.height}
-                    sizes="(min-width: 960px) 50vw, 92vw"
-                    quality={80}
-                    loading={i === 0 ? "eager" : "lazy"}
-                  />
+                  <div className="scene-window" data-screen="">
+                    <Image
+                      src={s.artifact.src}
+                      alt=""
+                      width={s.artifact.width}
+                      height={s.artifact.height}
+                      // Phones zoom onto part of the screen (globals.css).
+                      sizes="(min-width: 960px) 50vw, (min-width: 600px) 82vw, 160vw"
+                      quality={75}
+                      loading={i === 0 ? "eager" : "lazy"}
+                    />
+                  </div>
                 </div>
               ) : (
                 <div className="scene-artifact">

@@ -197,9 +197,9 @@ export default async function CaseStudyPage({ params }: Props) {
           }}
         />
         <header data-section="hero" className="shell cs-hero">
-          {/* The case's object, in its own light on the right of the hero
-            (wide screens): the same render as its Selected work scene, which
-            morphs into it on the way here. Decorative. */}
+          {/* The case's render as the hero's stage: the same one as its
+            Selected work scene, which morphs into it on the way here.
+            Decorative. */}
           {visual ? (
             <Image
               className="cs-object"
@@ -208,9 +208,9 @@ export default async function CaseStudyPage({ params }: Props) {
               height={visual.scene.height}
               alt=""
               aria-hidden="true"
-              sizes="(min-width: 960px) 50vw, 100vw"
+              sizes="(min-width: 960px) 75vw, 100vw"
               loading="eager"
-              quality={60}
+              quality={75}
               style={
                 {
                   "--vt-object": `case-object-${study.slug}`,
