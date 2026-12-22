@@ -1050,6 +1050,48 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   opacity: 1;
 }
 
+/* A real result, written in the render's empty corner. Sized by the window
+   (cqi), so it keeps its place beside the object at every width. */
+.scene-readout {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  color: var(--fg);
+}
+
+.scene-readout > p {
+  position: absolute;
+  inset-block-start: 8cqb;
+  inset-inline-start: 4.5cqi;
+  display: grid;
+  row-gap: 0.8cqi;
+}
+
+.scene-readout-label,
+.scene-readout-note {
+  font-size: max(var(--text-xs), 1.9cqi);
+  line-height: 1.3;
+}
+
+.scene-readout-note {
+  color: var(--fg-muted);
+}
+
+.scene-readout-value {
+  color: var(--accent);
+  font-size: 5.2cqi;
+  font-weight: var(--weight-voice);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Phones: the label and the value; the note would run into the object. */
+@media (max-width: 599px) {
+  .scene-readout-note {
+    display: none;
+  }
+}
+
 /* Phones: a whole app screen is unreadable at this width, so the window
    zooms onto the part that matters, past the app's own sidebar. */
 @media (max-width: 599px) {
@@ -4498,6 +4540,13 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
       linear-gradient(to bottom, transparent, black 10%, black 80%, transparent);
     mask-composite: intersect;
   }
+  /* The block's ring and plinth reach further left than the other objects:
+     they fade out before the copy. */
+  .cs[data-world="estate"] .cs-object {
+    mask-image:
+      linear-gradient(to right, transparent 20%, black 46%),
+      linear-gradient(to bottom, transparent, black 10%, black 80%, transparent);
+  }
 }
 
 /* motion-id: case-settle */
@@ -4604,6 +4653,10 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   .next-media {
     inline-size: 70%;
     opacity: 0.55;
+  }
+  /* A whole block, not one object: it clears the longer title too. */
+  .next-link[data-world="estate"] .next-media {
+    mask-image: linear-gradient(to right, transparent 25%, black 90%);
   }
 }
 

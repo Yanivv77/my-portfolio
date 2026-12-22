@@ -49,9 +49,9 @@ export function Showcase() {
                 height={1076}
                 sizes="(min-width: 960px) 90vw, 100vw"
                 quality={75}
-                // A scene led by its product screen hides the render on wide
-                // screens; lazy, so it's fetched only where it shows (phones).
-                loading={i === 0 && !s.artifact ? "eager" : "lazy"}
+                // The window stands in front of it at every width (CSS hides
+                // it), so it must never be fetched early.
+                loading="lazy"
               />
               {/* motion-id: scene-artifact. Every scene leads with a
                   floating window: the product's real screen where there is
@@ -102,6 +102,21 @@ export function Showcase() {
                       data-webm={s.video.webm}
                       tabIndex={-1}
                     />
+                    {s.readout ? (
+                      <div className="scene-readout">
+                        <p>
+                          <span className="scene-readout-label">
+                            {s.readout.label}
+                          </span>
+                          <span className="scene-readout-value">
+                            {s.readout.value}
+                          </span>
+                          <span className="scene-readout-note">
+                            {s.readout.note}
+                          </span>
+                        </p>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               )}

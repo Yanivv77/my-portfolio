@@ -6,8 +6,8 @@
  * Teasers follow "show the end result": a real screen of the work when one
  * exists, otherwise the case study's
  * render until a key screen is supplied (docs/notes/MISSING_CONTENT.md). Renders are
- * generated (Gemini still, Kling loop): abstract objects, no people, text or
- * logos.
+ * generated: a Gemini still and a video loop, or, for the valuation, a 3D scene
+ * made in Blender. No people, text or logos.
  */
 
 export type World = "estate" | "scout" | "support";
@@ -27,31 +27,38 @@ export type CaseVisual = {
   teaser: Picture & { kind: "screen" | "render" };
 };
 
+/** Each world's artwork, by file name. */
+const ART: Record<World, string> = {
+  estate: "estate-block",
+  scout: "scout-future",
+  support: "support-future",
+};
+
 /**
  * The scene: its loop's poster (the clip's own first frame, so nothing jumps
  * when it plays) and the loop itself.
  */
 const scene = (world: World, alt: string) => ({
-  src: `/media/hero/${world}-future.jpg`,
+  src: `/media/hero/${ART[world]}.jpg`,
   width: 1920,
   height: 1080,
   alt,
   video: {
-    mp4: `/media/hero/${world}-future.mp4`,
-    webm: `/media/hero/${world}-future.webm`,
+    mp4: `/media/hero/${ART[world]}.mp4`,
+    webm: `/media/hero/${ART[world]}.webm`,
   },
 });
 
 /** The full-resolution still (2752 px): sharp on retina cards and covers. */
 const still = (world: World, alt: string) => ({
-  src: `/media/cases/${world}-future.jpg`,
+  src: `/media/cases/${ART[world]}.jpg`,
   width: 2752,
   height: 1536,
   alt,
 });
 
 const ESTATE_ALT =
-  "Thin glass sheets edged in amber light hovering above a grid-etched sapphire slab";
+  "A miniature Tel Aviv block at dusk: a few buildings lit in amber, one glowing orange under a ring of light";
 const SCOUT_ALT =
   "A titanium optical scanner in a gimbal, an amber ring of light deep inside its lens";
 const SUPPORT_ALT =

@@ -18,8 +18,11 @@ export type Scene = {
   poster: string;
   video: { mp4: string; webm: string };
   /** The product itself: the case study's first real result screen, shown
-   * in front of the scene's object. Absent until the case has one. */
+   * in front of the scene's object. Absent until the case has one, and when
+   * the case leads with its render (`readout`). */
   artifact?: { src: string; width: number; height: number; rtl?: boolean };
+  /** A real result, written on the render's loop. */
+  readout?: { label: string; value: string; note: string };
 };
 
 export const scenes: Scene[] = caseStudies.flatMap((s) => {
@@ -37,8 +40,9 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
       world: v.world,
       poster: v.scene.src,
       video: v.scene.video,
+      readout: s.card.readout,
       artifact:
-        shot && "src" in shot
+        !s.card.readout && shot && "src" in shot
           ? {
               src: shot.src,
               width: shot.width,

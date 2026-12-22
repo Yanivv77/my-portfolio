@@ -16,11 +16,17 @@ export const valuation = {
     outcome:
       "Code works out every number from official sales records. Gemini only explains them, in Hebrew.",
     metric: { value: "$0.00013", label: "of AI per valuation" },
+    // The same run as the first result screen.
+    readout: {
+      label: "Estimated value",
+      value: "₪4,848,315",
+      note: "from 6 similar sales out of 18",
+    },
     visual: {
-      src: "/media/work/estate/verdict.png",
+      src: "/media/hero/estate-block.jpg",
       width: 1920,
       height: 1080,
-      alt: "A valuation report in Hebrew: an estimated value of ₪4,848,315, the asking price 7% above it, and the four steps behind the number",
+      alt: "A miniature Tel Aviv block at dusk: a few buildings lit in amber, one glowing orange under a ring of light",
     },
   },
   hero: {

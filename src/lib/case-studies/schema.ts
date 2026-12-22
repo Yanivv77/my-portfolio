@@ -73,6 +73,11 @@ export const caseStudySchema = z
       outcome: text,
       /** The one number the card leads with (or TODO markers asking for it). */
       metric: z.object({ value: text, label: text }),
+      /**
+       * Set when the render shows the work better than a screen does. The Home
+       * scene then plays its loop, with this real result written on it.
+       */
+      readout: z.object({ label: text, value: text, note: text }).optional(),
       visual: visualSchema,
     }),
     hero: z.object({
