@@ -4,6 +4,8 @@
  * Page-level motion, all of it off under prefers-reduced-motion:
  *  - Lenis smooth scroll (dynamic import, out of the initial bundle; native
  *    scrolling on touch devices).
+ *  - A page opened by a link always starts at its top (also with reduced
+ *    motion): smooth scroll still under way ends with the page it was on.
  *  - Scroll reveals: blocks that start below the fold fade up once when they
  *    are ~20% into the viewport. Content above the fold never animates, and
  *    nothing is hidden before this code runs (the pending state is set here,
@@ -14,8 +16,9 @@
  * `window.__motion` reports what actually ran (the Playwright gate reads it).
  */
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import type Lenis from "lenis";
 
 import {
   duration,
@@ -52,6 +55,48 @@ const belowFold = (el: Element) =>
 
 export function MotionRuntime() {
   const pathname = usePathname();
+  const lenisRef = useRef<Lenis | null>(null);
+  const shownPath = useRef(pathname);
+  /** Where Back/Forward is heading: the browser restores that scroll. */
+  const poppedTo = useRef<string | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => {
+      poppedTo.current = location.pathname;
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Before paint, so the page transition captures the new page at its top.
+  // Next leaves a slightly scrolled page where it is, and Lenis would carry
+  // its momentum over from the previous page.
+  useLayoutEffect(() => {
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    const restoring = poppedTo.current === pathname;
+    poppedTo.current = null;
+    if (!restoring && !location.hash)
+      window.scrollTo({ top: 0, behavior: "instant" });
+    // Stopping is Lenis's public way to drop its target and velocity.
+    lenisRef.current?.stop();
+    lenisRef.current?.start();
+    if (restoring || reducedMotion()) return;
+    // The last of a wheel or trackpad flick made on the previous page ends
+    // with it, instead of pushing the new page down as it fades in.
+    const swallow = (event: WheelEvent) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    const options = { capture: true, passive: false };
+    window.addEventListener("wheel", swallow, options);
+    const release = () => window.removeEventListener("wheel", swallow, options);
+    const timer = setTimeout(release, (duration.ui + duration.panel) * 1000);
+    return () => {
+      clearTimeout(timer);
+      release();
+    };
+  }, [pathname]);
 
   // motion-id: lenis — smooth scroll, once per page load.
   useEffect(() => {
@@ -96,10 +141,12 @@ export function MotionRuntime() {
         target.focus({ preventScroll: true });
       };
       document.addEventListener("click", onAnchorClick);
+      lenisRef.current = instance;
       s.lenis = true;
       destroy = () => {
         document.removeEventListener("click", onAnchorClick);
         instance.destroy();
+        lenisRef.current = null;
       };
     });
     return () => {

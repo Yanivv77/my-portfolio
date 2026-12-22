@@ -68,14 +68,6 @@ export const showcase = {
   autoS: 8,
 } as const;
 
-/** Opening a case study from Selected work: the circle of light. */
-export const portal = {
-  /** The circle grows from the object to the far corner. */
-  s: 1.1,
-  /** Slow start so the circle is seen opening, then it sweeps out. */
-  ease: [0.7, 0, 0.25, 1],
-} as const;
-
 /**
  * The aura behind every page: each field of light drifts on its own slow
  * period (unrelated lengths, so the pattern never visibly repeats), and the
@@ -189,8 +181,6 @@ export const motionCssVars = {
   "--ease-breathe": bezier(easing.breathe),
   "--dur-breathe": `${breatheS}s`,
   "--dur-orbit": `${orbitS}s`,
-  "--dur-portal": `${portal.s}s`,
-  "--ease-portal": bezier(portal.ease),
   "--dur-drift-1": `${aura.driftS[0]}s`,
   "--dur-drift-2": `${aura.driftS[1]}s`,
   "--dur-drift-3": `${aura.driftS[2]}s`,

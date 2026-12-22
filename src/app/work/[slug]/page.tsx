@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition, type CSSProperties } from "react";
 import { notFound } from "next/navigation";
 
 import { caseVisual } from "@/lib/case-visuals";
@@ -210,11 +209,6 @@ export default async function CaseStudyPage({ params }: Props) {
               sizes="(min-width: 960px) 75vw, 100vw"
               loading="eager"
               quality={75}
-              style={
-                {
-                  "--vt-object": `case-object-${study.slug}`,
-                } as CSSProperties
-              }
             />
           ) : null}
           {/* Navigation, not a label: the way back sits alone above the
@@ -224,16 +218,7 @@ export default async function CaseStudyPage({ params }: Props) {
               ← Case studies
             </Link>
           </p>
-          {/* motion-id: vt-morph. Same name as the showcase and next-case
-            titles, so either morphs into this one. */}
-          <h1
-            className="display cs-title"
-            style={
-              { "--vt-title": `case-title-${study.slug}` } as CSSProperties
-            }
-          >
-            {study.title}
-          </h1>
+          <h1 className="display cs-title">{study.title}</h1>
           <p className="cs-subtitle">{study.kicker}</p>
           {/* One lead, not two: the summary. The subtitle said the same thing
             in fewer words; it stays in the data for snippets and previews.
@@ -283,66 +268,64 @@ export default async function CaseStudyPage({ params }: Props) {
             aria-label="Demo"
             className="shell cs-demo"
           >
-            <ViewTransition name={`case-media-${study.slug}`} share="morph">
-              <div className="cs-demo-media">
-                {demo.status === "ready" ? (
-                  <>
-                    <DemoVideo
-                      mp4={demo.mp4}
-                      webm={demo.webm}
+            <div className="cs-demo-media">
+              {demo.status === "ready" ? (
+                <>
+                  <DemoVideo
+                    mp4={demo.mp4}
+                    webm={demo.webm}
+                    width={demo.poster.width}
+                    height={demo.poster.height}
+                    title={`${study.title} demo, ${demo.durationSec} second muted loop`}
+                    describedBy="demo-transcript"
+                  >
+                    {/* The poster is this page's LCP element: preload it from <head>
+                  so it's requested alongside the CSS, sized per viewport. */}
+                    <Image
+                      src={demo.poster.src}
                       width={demo.poster.width}
                       height={demo.poster.height}
-                      title={`${study.title} demo, ${demo.durationSec} second muted loop`}
-                      describedBy="demo-transcript"
-                    >
-                      {/* The poster is this page's LCP element: preload it from <head>
-                  so it's requested alongside the CSS, sized per viewport. */}
-                      <Image
-                        src={demo.poster.src}
-                        width={demo.poster.width}
-                        height={demo.poster.height}
-                        alt=""
-                        sizes="(max-width: 1290px) 100vw, 1216px"
-                        quality={60}
-                        preload
-                        loading="eager"
-                        fetchPriority="high"
-                      />
-                    </DemoVideo>
-                    {demo.note ? (
-                      <p className="cs-demo-note">{demo.note}</p>
-                    ) : null}
-                    <details className="transcript">
-                      <summary>What the demo shows</summary>
-                      <ol id="demo-transcript">
-                        {demo.transcript.map((line) => (
-                          <li key={line}>{line}</li>
-                        ))}
-                      </ol>
-                    </details>
-                  </>
-                ) : (
-                  // No recording yet: the same teaser as the Home card (so the
-                  // card morphs straight into it), with the gap noted.
-                  <figure className="cs-cover">
-                    {teaser ? (
-                      <Image
-                        className="cs-cover-img"
-                        src={teaser.src}
-                        width={teaser.width}
-                        height={teaser.height}
-                        alt={teaser.alt}
-                        sizes="(max-width: 1290px) 100vw, 1216px"
-                        quality={75}
-                      />
-                    ) : null}
-                    <figcaption className="cs-cover-note">
-                      <Rich text={demo.todo} />
-                    </figcaption>
-                  </figure>
-                )}
-              </div>
-            </ViewTransition>
+                      alt=""
+                      sizes="(max-width: 1290px) 100vw, 1216px"
+                      quality={60}
+                      preload
+                      loading="eager"
+                      fetchPriority="high"
+                    />
+                  </DemoVideo>
+                  {demo.note ? (
+                    <p className="cs-demo-note">{demo.note}</p>
+                  ) : null}
+                  <details className="transcript">
+                    <summary>What the demo shows</summary>
+                    <ol id="demo-transcript">
+                      {demo.transcript.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ol>
+                  </details>
+                </>
+              ) : (
+                // No recording yet: the same teaser as the Home card (so the
+                // card morphs straight into it), with the gap noted.
+                <figure className="cs-cover">
+                  {teaser ? (
+                    <Image
+                      className="cs-cover-img"
+                      src={teaser.src}
+                      width={teaser.width}
+                      height={teaser.height}
+                      alt={teaser.alt}
+                      sizes="(max-width: 1290px) 100vw, 1216px"
+                      quality={75}
+                    />
+                  ) : null}
+                  <figcaption className="cs-cover-note">
+                    <Rich text={demo.todo} />
+                  </figcaption>
+                </figure>
+              )}
+            </div>
           </section>
         ) : null}
 
@@ -641,14 +624,7 @@ export default async function CaseStudyPage({ params }: Props) {
               />
             ) : null}
             <span className="eyebrow">Next case study →</span>
-            <span
-              className="next-title"
-              style={
-                { "--vt-title": `case-title-${next.slug}` } as CSSProperties
-              }
-            >
-              {next.title}
-            </span>
+            <span className="next-title">{next.title}</span>
             <span className="next-kicker">{next.kicker}</span>
           </Link>
         </nav>

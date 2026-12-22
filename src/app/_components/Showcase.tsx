@@ -43,13 +43,6 @@ export function Showcase() {
             >
               <Image
                 className="scene-still"
-                // motion-id: vt-morph. The current scene's object flies into
-                // its case study's hero (name set in CSS from --vt-object).
-                style={
-                  {
-                    "--vt-object": `case-object-${s.slug}`,
-                  } as CSSProperties
-                }
                 src={s.poster}
                 alt=""
                 width={1924}
@@ -85,16 +78,7 @@ export function Showcase() {
               ) : (
                 <div className="scene-artifact">
                   <span className="scene-dust" />
-                  <div
-                    className="scene-window"
-                    // motion-id: vt-morph. Opening the case, this window
-                    // becomes its hero's object (name set in CSS).
-                    style={
-                      {
-                        "--vt-object": `case-object-${s.slug}`,
-                      } as CSSProperties
-                    }
-                  >
+                  <div className="scene-window">
                     <Image
                       src={s.poster}
                       alt=""
@@ -144,17 +128,7 @@ export function Showcase() {
                   className="scene-link"
                   data-case-card=""
                 >
-                  {/* motion-id: vt-morph. Only the current scene's title
-                      carries the name (CSS), so it morphs into the case
-                      study's title. */}
-                  <h3
-                    className="card-title scene-title"
-                    style={
-                      { "--vt-title": `case-title-${s.slug}` } as CSSProperties
-                    }
-                  >
-                    {s.title}
-                  </h3>
+                  <h3 className="card-title scene-title">{s.title}</h3>
                   <p className="scene-kicker">{s.kicker}</p>
                   <p className="scene-outcome">
                     <Rich text={s.outcome} />

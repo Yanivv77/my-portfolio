@@ -27,7 +27,7 @@ import { useEffect, useRef } from "react";
 
 import { showcase } from "@/lib/motion-tokens";
 
-// motion-id: showcase-scene, showcase-progress, showcase-rail, vt-portal
+// motion-id: showcase-scene, showcase-progress, showcase-rail
 export function ShowcaseController() {
   const anchor = useRef<HTMLSpanElement>(null);
 
@@ -327,34 +327,8 @@ export function ShowcaseController() {
       if (!root.contains(e.relatedTarget as Node | null)) focused = false;
     };
 
-    // motion-id: vt-portal. Opening a case study from its scene: the new
-    // page is revealed through a circle of light that grows out of the
-    // scene's object (CSS reads --vt-x/--vt-y). Marked on <html> only for
-    // this navigation, so every other page change keeps its own transition.
-    let portalEnd: ReturnType<typeof setTimeout> | undefined;
-    const openPortal = () => {
-      if (!motion) return;
-      const media = root.querySelector<HTMLElement>(".showcase-media");
-      const r = (media ?? root).getBoundingClientRect();
-      const html = document.documentElement;
-      const x = r.left + r.width / 2;
-      const y = r.top + r.height / 2;
-      // The circle is done once it reaches the farthest corner.
-      const reach = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
-      );
-      html.style.setProperty("--vt-x", `${Math.round(x)}px`);
-      html.style.setProperty("--vt-y", `${Math.round(y)}px`);
-      html.style.setProperty("--vt-reach", `${Math.ceil(reach)}px`);
-      html.dataset.vt = "portal";
-      clearTimeout(portalEnd);
-      portalEnd = setTimeout(() => delete html.dataset.vt, 2400);
-    };
-
     const onClick = (e: Event) => {
       const target = e.target as Element;
-      if (target.closest(".scene-link")) return openPortal();
       const btn = target.closest<HTMLElement>(".scene-thumb");
       if (!btn) return;
       const i = slugs.indexOf(btn.dataset.scene!);
@@ -403,8 +377,6 @@ export function ShowcaseController() {
       cancelAnimationFrame(tick);
       clearTimeout(settle);
       clearTimeout(quiet);
-      // Not cleared on unmount: the navigation that unmounts this section is
-      // the one the portal is for. The timer removes the mark afterwards.
       io.disconnect();
       root.removeEventListener("click", onClick);
       root.removeEventListener("pointermove", onMove);
