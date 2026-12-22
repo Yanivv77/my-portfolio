@@ -14,7 +14,7 @@
     "test:e2e": "playwright test",
     "lint": "eslint",
     "lint:tokens": "node --no-warnings scripts/check-tokens.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:biome": "biome check"
