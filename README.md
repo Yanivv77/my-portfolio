@@ -1,7 +1,7 @@
 # Yaniv Bialik: portfolio
 
 The source of my portfolio: a full-stack developer's site with three case studies
-(AI Customer Support, Siftt, Scout), each told through its problem, the
+(AI Customer Support, Israeli Real-Estate Valuation, Scout), each told through its problem, the
 system's architecture and decisions, its results and the ways it fails.
 
 ## Stack

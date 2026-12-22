@@ -89,13 +89,6 @@ const raw = {
   },
   otherWork: [
     {
-      name: "Israeli Real-Estate Valuation",
-      year: "2026",
-      line: "Sale price and rent estimates from government data. Code does the numbers; Gemini only writes the explanation.",
-      href: "https://israeli-rental-property-pricing-pre.vercel.app",
-      hrefLabel: "Live",
-    },
-    {
       name: "Form Craft AI",
       year: "2026",
       line: "Builds forms from a plain-language prompt. Runs on Cloudflare Workers, with rate limits and a daily spending cap on the AI endpoint.",

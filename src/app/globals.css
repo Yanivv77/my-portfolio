@@ -106,8 +106,8 @@ html {
   transition: --aura-cool var(--dur-world) var(--ease-breathe);
 }
 
-html:has(.showcase[data-world="siftt"], main[data-world="siftt"]) {
-  --aura-cool: var(--aura-siftt);
+html:has(.showcase[data-world="estate"], main[data-world="estate"]) {
+  --aura-cool: var(--aura-estate);
 }
 
 html:has(.showcase[data-world="scout"], main[data-world="scout"]) {
@@ -894,8 +894,8 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
    server HTML; the others wait, hidden. */
 
 .showcase {
-  --world: var(--world-siftt);
-  --glow: var(--glow-siftt);
+  --world: var(--world-estate);
+  --glow: var(--glow-estate);
   position: relative;
   /* One screen, plus a stretch of scroll for every further scene. */
   block-size: calc(100svh + (var(--scenes) - 1) * var(--scene-run));
@@ -938,8 +938,8 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 /* Each scene layer carries its own world color, so the opacity crossfade
    between layers is also the color change. */
-.scene-media[data-world="siftt"] {
-  background-color: var(--world-siftt);
+.scene-media[data-world="estate"] {
+  background-color: var(--world-estate);
 }
 
 .scene-media[data-world="scout"] {
@@ -1060,6 +1060,10 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     inline-size: 215%;
     max-inline-size: none;
     margin-inline-start: -26%;
+  }
+  /* A right-to-left app: its figures start on the right. */
+  .scene-window[data-screen][data-rtl] img {
+    margin-inline-start: -88%;
   }
 }
 
@@ -1610,6 +1614,8 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
    a light card. All scenes share one cell; only the active one shows. */
 .showcase-panels {
   display: grid;
+  /* A long one-line name spills over the stage without widening the column. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* motion-id: showcase-scene */
@@ -3258,6 +3264,9 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 .cs-title {
   margin-top: var(--space-4);
+  /* A long name takes two lines instead of running into the object. */
+  max-inline-size: 10em;
+  text-wrap: balance;
 }
 
 /* About: side projects, one line each. */
@@ -3824,6 +3833,15 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   .result-scroll > .visual {
     inline-size: 220%;
   }
+  /* A right-to-left screen opens on its right side and fades on the left. */
+  .result-scroll[data-rtl] {
+    direction: rtl;
+    mask-image: linear-gradient(
+      to left,
+      black calc(100% - var(--space-7)),
+      transparent
+    );
+  }
   .result-swipe {
     display: inline;
   }
@@ -4303,10 +4321,10 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
    into the page ground below the hero (the same bleed as Home's seams), so
    going from the scene to the case study keeps the light on. The wash runs
    up under the clear header, and the case's kicker takes the world's glow. */
-.cs[data-world="siftt"],
-.next-link[data-world="siftt"] {
-  --world: var(--world-siftt);
-  --glow: var(--glow-siftt);
+.cs[data-world="estate"],
+.next-link[data-world="estate"] {
+  --world: var(--world-estate);
+  --glow: var(--glow-estate);
 }
 
 .cs[data-world="scout"],
@@ -4439,7 +4457,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     );
   }
   /* Its plates sit left of where the other objects' rings do. */
-  .cs[data-world="siftt"] .cs-object {
+  .cs[data-world="estate"] .cs-object {
     object-position: 92% 50%;
   }
 }
@@ -4830,10 +4848,10 @@ html[data-nav-settle]
   .scene-video {
     object-position: 83.8% 50%;
   }
-  /* Each render's object sits elsewhere: Siftt's plates center ~58% across
+  /* Each render's object sits elsewhere: The valuation's plates center ~58% across
      (p â 68%; its ring is a wide ellipse, trimmed evenly at both edges),
      Scout's ~65% (p â 84.5%). */
-  .scene-media[data-world="siftt"] :is(.scene-still, .scene-video) {
+  .scene-media[data-world="estate"] :is(.scene-still, .scene-video) {
     object-position: 68% 50%;
   }
   .scene-media[data-world="scout"] :is(.scene-still, .scene-video) {
@@ -4844,6 +4862,13 @@ html[data-nav-settle]
 /* The demo's play control sits under the recording, beside "What the demo
    shows", so it never covers the product's own buttons. */
 .cs-demo-media {
+  /* As wide as the column, unless that makes the recording and its controls
+     taller than the screen: then as wide as the height allows, centred. */
+  max-inline-size: calc(
+    max(100svh - var(--header-h) - 2 * var(--space-7), 22rem) *
+      var(--demo-ratio, 16 / 9)
+  );
+  margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--space-4);
@@ -5099,7 +5124,7 @@ a:focus-visible:not(.btn, .nav-email) {
   .scene-media {
     --cx: 0.648;
   }
-  .scene-media[data-world="siftt"] {
+  .scene-media[data-world="estate"] {
     --cx: 0.58;
   }
   .scene-media[data-world="scout"] {

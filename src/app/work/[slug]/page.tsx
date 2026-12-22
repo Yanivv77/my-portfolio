@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 
 import { caseVisual } from "@/lib/case-visuals";
 import { DemoVideo } from "@/components/DemoVideo";
@@ -34,8 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!study) return {};
   // Search results cut titles past ~70 characters (with the "Yaniv Bialik —"
   // template) and descriptions past ~160, so both are fitted.
-  const long = `${study.title}: ${study.kicker}`;
-  const title = long.length <= 55 ? long : study.title;
+  const name = plainHyphens(study.title);
+  const long = `${name}: ${study.kicker}`;
+  const title = long.length <= 55 ? long : name;
   const description = fitDescription(stripTodos(study.hero.summary));
   return {
     title,
@@ -52,6 +54,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   };
 }
+
+/** Titles keep a name's hyphen unbroken (U+2011); search engines and link
+ * previews get the ordinary one. */
+const plainHyphens = (text: string) => text.replaceAll("\u2011", "-");
 
 /** Challenge kinds as readers name them (the data keeps short keys). */
 const HMW_KIND = {
@@ -186,7 +192,7 @@ export default async function CaseStudyPage({ params }: Props) {
         <JsonLd
           data={{
             "@type": "CreativeWork",
-            name: study.title,
+            name: plainHyphens(study.title),
             headline: study.kicker,
             description: stripTodos(study.hero.summary).trim(),
             url: absoluteUrl(`/work/${study.slug}`),
@@ -268,7 +274,16 @@ export default async function CaseStudyPage({ params }: Props) {
             aria-label="Demo"
             className="shell cs-demo"
           >
-            <div className="cs-demo-media">
+            <div
+              className="cs-demo-media"
+              style={
+                demo.status === "ready"
+                  ? ({
+                      "--demo-ratio": demo.poster.width / demo.poster.height,
+                    } as CSSProperties)
+                  : undefined
+              }
+            >
               {demo.status === "ready" ? (
                 <>
                   <DemoVideo
@@ -500,6 +515,9 @@ export default async function CaseStudyPage({ params }: Props) {
                         sideways, so its text reads in place (globals.css). */}
                     <div
                       className="result-scroll"
+                      data-rtl={
+                        "src" in r.visual && r.visual.rtl ? "" : undefined
+                      }
                       tabIndex={0}
                       role="region"
                       aria-label={`${r.caption}, scrolls sideways`}

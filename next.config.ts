@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   experimental: { viewTransition: true },
   // No "X-Powered-By: Next.js" on every response.
   poweredByHeader: false,
+  // The Siftt case study was replaced; its old links land on Selected work.
+  async redirects() {
+    return [{ source: "/work/siftt", destination: "/#work", permanent: false }];
+  },
   // Baseline response headers. Only the frame-ancestors part of a CSP is
   // set: the site can't be framed elsewhere, and nothing it loads is
   // restricted (a full script policy would need nonces for Next's inline

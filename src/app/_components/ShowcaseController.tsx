@@ -161,7 +161,7 @@ export function ShowcaseController() {
     };
 
     // One scene per gesture: a fast flick inside the track moves on by one
-    // scene, never past one (Siftt can't be skipped). Once the scroll goes
+    // scene, never past one (the middle one can't be skipped). Once the scroll goes
     // quiet it eases onto that scene's resting point; the pinned screen
     // doesn't move, so the settle is invisible except for the rail. Leaving
     // the track (past either end) is never held back.

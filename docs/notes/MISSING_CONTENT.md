@@ -2,7 +2,9 @@
 
 80 placeholders in the content files (plus the 7 trace slots below). Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
 
-**Where to edit:** `src/lib/case-studies/siftt.ts`, `scout.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
+**Update 2026-12-22:** the Siftt case study was replaced by Israeli Real-Estate Valuation (`src/lib/case-studies/valuation.ts`), so the Siftt case items below no longer apply (the job stays on About). Its demo is the video from its own README. Still missing: how people check an asking price today, the valuation's measured accuracy, and 2–3 learnings.
+
+**Where to edit:** `src/lib/case-studies/valuation.ts`, `scout.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
 
 Format: **page → section → what I need from you.**
 

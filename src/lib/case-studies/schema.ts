@@ -15,6 +15,8 @@ export const imageSchema = z.object({
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   alt: text,
+  /** A screen that reads right to left: phones open it on its right side. */
+  rtl: z.boolean().optional(),
 });
 
 /** A visual that may not exist yet: either a real image or a TODO slot. */
@@ -27,7 +29,8 @@ export const demoSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("ready"),
     mp4: localPath.endsWith(".mp4"),
-    webm: localPath.endsWith(".webm"),
+    /** Optional: every current browser plays the MP4. */
+    webm: localPath.endsWith(".webm").optional(),
     poster: imageSchema,
     durationSec: z.number().min(15).max(30),
     /** Text alternative: what the recording shows, step by step. */
@@ -61,6 +64,8 @@ export const caseStudySchema = z
   .object({
     slug: z.string().regex(/^[a-z0-9-]+$/),
     title: text,
+    /** The title where there's little room (the Home thumbnails). */
+    shortTitle: text.optional(),
     /** Short label for cards and the "next case study" link. */
     kicker: text,
     card: z.object({

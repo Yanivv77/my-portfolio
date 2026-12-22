@@ -49,8 +49,8 @@ export const palette = {
    * step of the page's own navy (deeper, as is, lighter) so the projects
    * differ without leaving the palette. Their glow is the one accent.
    */
-  "world-siftt": [0.175, 0.045, 262],
-  "glow-siftt": [0.72, 0.17, 45],
+  "world-estate": [0.175, 0.045, 262],
+  "glow-estate": [0.72, 0.17, 45],
   "world-scout": [0.21, 0.04, 248],
   "glow-scout": [0.72, 0.17, 45],
   "world-support": [0.19, 0.045, 255],
@@ -68,7 +68,7 @@ export const palette = {
   "aura-warm": [0.74, 0.12, 62, 0.26],
   "aura-ember": [0.66, 0.17, 42, 0.2],
   "aura-support": [0.62, 0.13, 250, 0.34],
-  "aura-siftt": [0.6, 0.12, 262, 0.3],
+  "aura-estate": [0.6, 0.12, 262, 0.3],
   "aura-scout": [0.64, 0.11, 242, 0.3],
   /**
    * The shader aura, the site's instrument (WebGL; the fields above are its

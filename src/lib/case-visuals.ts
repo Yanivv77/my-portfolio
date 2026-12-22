@@ -4,13 +4,13 @@
  * on its card and case page.
  *
  * Teasers follow "show the end result": a real screen of the work when one
- * exists (AI Customer Support, sample data), otherwise the case study's
+ * exists, otherwise the case study's
  * render until a key screen is supplied (docs/notes/MISSING_CONTENT.md). Renders are
  * generated (Gemini still, Kling loop): abstract objects, no people, text or
  * logos.
  */
 
-export type World = "siftt" | "scout" | "support";
+export type World = "estate" | "scout" | "support";
 
 type Picture = {
   src: string;
@@ -50,7 +50,7 @@ const still = (world: World, alt: string) => ({
   alt,
 });
 
-const SIFTT_ALT =
+const ESTATE_ALT =
   "Thin glass sheets edged in amber light hovering above a grid-etched sapphire slab";
 const SCOUT_ALT =
   "A titanium optical scanner in a gimbal, an amber ring of light deep inside its lens";
@@ -58,10 +58,10 @@ const SUPPORT_ALT =
   "A frosted glass message capsule with a gold seal, a second one behind it";
 
 const VISUALS: Record<string, CaseVisual> = {
-  siftt: {
-    world: "siftt",
-    scene: scene("siftt", SIFTT_ALT),
-    teaser: { ...still("siftt", SIFTT_ALT), kind: "render" },
+  "real-estate-valuation": {
+    world: "estate",
+    scene: scene("estate", ESTATE_ALT),
+    teaser: { ...still("estate", ESTATE_ALT), kind: "render" },
   },
   scout: {
     world: "scout",

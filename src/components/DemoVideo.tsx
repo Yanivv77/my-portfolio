@@ -25,7 +25,7 @@ export function DemoVideo({
   children,
 }: {
   mp4: string;
-  webm: string;
+  webm?: string;
   width: number;
   height: number;
   title: string;
@@ -95,7 +95,7 @@ export function DemoVideo({
           onPause={() => setPaused(true)}
           onPlaying={() => setStarted(true)}
         >
-          <source src={webm} type="video/webm" />
+          {webm ? <source src={webm} type="video/webm" /> : null}
           <source src={mp4} type="video/mp4" />
         </video>
       </div>

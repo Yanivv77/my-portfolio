@@ -62,7 +62,11 @@ export function Showcase() {
                 <div className="scene-artifact">
                   {/* Star dust drifting round the window (CSS). */}
                   <span className="scene-dust" />
-                  <div className="scene-window" data-screen="">
+                  <div
+                    className="scene-window"
+                    data-screen=""
+                    data-rtl={s.artifact.rtl ? "" : undefined}
+                  >
                     <Image
                       src={s.artifact.src}
                       alt=""
@@ -185,7 +189,7 @@ export function Showcase() {
                 </span>
                 <span className="scene-thumb-label">
                   <span className="sr-only">Show </span>
-                  {s.title}
+                  {s.shortTitle}
                 </span>
               </button>
             ))}

@@ -5,8 +5,8 @@ import { z } from "zod";
 import { assertNoTodos } from "@/lib/todo";
 import { caseStudySchema, type CaseStudy } from "./schema";
 import { scout } from "./scout";
-import { siftt } from "./siftt";
 import { support } from "./support";
+import { valuation } from "./valuation";
 
 /**
  * Ordered by relevance, then strength, then recency. Parsed at module load:
@@ -23,7 +23,7 @@ const parsed = z
       seen.add(s.slug);
     }
   })
-  .safeParse([support, siftt, scout]);
+  .safeParse([support, valuation, scout]);
 
 if (!parsed.success) {
   throw new Error(

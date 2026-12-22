@@ -10,6 +10,7 @@ import { caseVisual, type World } from "@/lib/case-visuals";
 export type Scene = {
   slug: string;
   title: string;
+  shortTitle: string;
   kicker: string;
   outcome: string;
   metric: { value: string; label: string };
@@ -18,7 +19,7 @@ export type Scene = {
   video: { mp4: string; webm: string };
   /** The product itself: the case study's first real result screen, shown
    * in front of the scene's object. Absent until the case has one. */
-  artifact?: { src: string; width: number; height: number };
+  artifact?: { src: string; width: number; height: number; rtl?: boolean };
 };
 
 export const scenes: Scene[] = caseStudies.flatMap((s) => {
@@ -29,6 +30,7 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
     {
       slug: s.slug,
       title: s.title,
+      shortTitle: s.shortTitle ?? s.title,
       kicker: s.kicker,
       outcome: s.card.outcome,
       metric: s.card.metric,
@@ -37,7 +39,12 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
       video: v.scene.video,
       artifact:
         shot && "src" in shot
-          ? { src: shot.src, width: shot.width, height: shot.height }
+          ? {
+              src: shot.src,
+              width: shot.width,
+              height: shot.height,
+              rtl: shot.rtl,
+            }
           : undefined,
     },
   ];
