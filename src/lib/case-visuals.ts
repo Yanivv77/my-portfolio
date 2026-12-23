@@ -130,17 +130,18 @@ const VISUALS: Record<string, CaseVisual> = {
   },
   "ai-customer-support": {
     world: "support",
-    // Sample-data mode: a customer's swollen battery and what the app decides.
+    // The live demo's front page, then the demo film at 13.2 s: an easy email
+    // answered, a risky one handed over. Invented customers.
     steps: [
       {
-        src: "/media/hero/sites/support-email-v2.webp",
+        src: "/media/hero/sites/support-open-v3.webp",
         width: 1920,
         height: 1080,
-        caption: "A customer emails a problem",
+        caption: "The AI answers while the shop is closed",
         focus: "left",
       },
       {
-        src: "/media/hero/sites/support-handoff-v2.webp",
+        src: "/media/hero/sites/support-handoff-v3.webp",
         width: 1920,
         height: 1080,
         caption: "The AI sees the risk and hands it to a person",

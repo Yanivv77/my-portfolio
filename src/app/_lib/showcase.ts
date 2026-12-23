@@ -16,12 +16,27 @@ export type Scene = {
   outcome: string;
   metric: { value: string; label: string };
   /** The running product, from the case study's "Live …" link. */
-  live?: string;
+  live?: { href: string; label: string };
   world: World;
   poster: string;
   thumbnail: string;
   steps: CaseVisual["steps"];
 };
+
+/** A demo on sample data says so on its button; a real product is a site. */
+function liveLink(
+  links: (typeof caseStudies)[number]["meta"]["links"],
+): Scene["live"] {
+  const link = links.find(
+    (l) => l.label.startsWith("Live") && !hasTodo(l.href),
+  );
+  return (
+    link && {
+      href: link.href,
+      label: link.label === "Live demo" ? link.label : "Live site",
+    }
+  );
+}
 
 export const scenes: Scene[] = caseStudies.flatMap((s) => {
   const v = caseVisual(s.slug);
@@ -34,9 +49,7 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
       kicker: s.kicker,
       outcome: s.card.outcome,
       metric: s.card.metric,
-      live: s.meta.links.find(
-        (l) => l.label.startsWith("Live") && !hasTodo(l.href),
-      )?.href,
+      live: liveLink(s.meta.links),
       world: v.world,
       poster: v.scene.src,
       thumbnail: v.thumbnail,

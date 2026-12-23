@@ -135,11 +135,11 @@ export function Showcase() {
                   </Link>
                   {s.live ? (
                     <a
-                      href={s.live}
+                      href={s.live.href}
                       className="scene-cta scene-live"
                       rel="noreferrer"
                     >
-                      Live site
+                      {s.live.label}
                       <span className="sr-only">: {s.title}</span>
                       <span className="scene-cta-line" aria-hidden="true">
                         ↗
