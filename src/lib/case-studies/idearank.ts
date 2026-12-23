@@ -1,5 +1,3 @@
-import { todo } from "@/lib/todo";
-
 /**
  * Source: the IdeaRank repo (README, AGENTS.md, code, tests and git history),
  * checked on 2026-12-23. The film opens the app's README. The three result
@@ -122,11 +120,7 @@ export const idearank = {
       hmw: "How might we keep the count exact when many people vote at once?",
     },
   ],
-  before: [
-    todo(
-      "IdeaRank → before → how a group you know collects and picks ideas today, in one or two sentences",
-    ),
-  ],
+  before: [],
   process: {
     stages: [
       {
@@ -298,12 +292,6 @@ export const idearank = {
       note: "60 clean-ups and 14 summaries for the whole app",
       resolves: ["cost"],
     },
-    {
-      label: "Real use",
-      value: todo(
-        "IdeaRank → impact → how many groups or people use it, if any do",
-      ),
-    },
   ],
   failureModes: [
     {
@@ -341,7 +329,5 @@ export const idearank = {
         "They get a 404, word for word the one for a group that doesn’t exist.",
     },
   ],
-  learnings: [
-    todo("IdeaRank → learnings → 2–3 things you learned building it"),
-  ],
+  learnings: [],
 };

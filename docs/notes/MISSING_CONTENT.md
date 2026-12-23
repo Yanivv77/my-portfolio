@@ -1,12 +1,12 @@
 # Missing content
 
-20 placeholders in the content files. Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
+17 placeholders in the content files. Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
 
 **Update 2026-12-22:** the Siftt case study was replaced by Israeli Real-Estate Valuation (`src/lib/case-studies/valuation.ts`), so the Siftt case items below no longer apply (the job stays on About). Still missing: how people check an asking price today, the valuation's measured accuracy, and 2–3 learnings.
 
 **Update 2026-12-23:** the valuation app was redesigned, so its media was replaced (`public/media/work/estate/*-v2.*`). The demo is now the 21-second film that opens the app's README (1920 × 1080, silent loop, Hebrew captions, MP4 and WebM). Its figures come from a real report on Ibn Gabirol 100. The three result screens are one live run: Dizengoff 50, Tel Aviv, 85 m², 3.5 rooms, no condition set, asking ₪5,200,000. Use those inputs to retake them.
 
-**Update 2026-12-23, IdeaRank:** the Scout case study was replaced by IdeaRank (`src/lib/case-studies/idearank.ts`), so the Scout items are gone from this file, and with them the agent trace, whose code no longer exists. The numbers of the other items are unchanged. What IdeaRank still needs is under "IdeaRank" below.
+**Update 2026-12-23, IdeaRank:** the Scout case study was replaced by IdeaRank (`src/lib/case-studies/idearank.ts`), so the Scout items are gone from this file, and with them the agent trace, whose code no longer exists. The numbers of the other items are unchanged. How its screens were made is under "IdeaRank" below.
 
 **Where to edit:** `src/lib/case-studies/valuation.ts`, `idearank.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
 
@@ -83,12 +83,7 @@ These aren't placeholders, but please confirm or correct them:
 
 ## IdeaRank (`/work/idearank`, Home card)
 
-| Section     | What I need                                                                                       |
-| ----------- | ------------------------------------------------------------------------------------------------- |
-| before      | How a group you know collects and picks ideas today, in one or two sentences                      |
-| impact      | How many groups or people use it, if any do                                                       |
-| learnings   | 2–3 things you learned building it                                                                |
-| result      | Optional: the clean-up and themes screens again with a real AI answer (needs a Groq key, see below) |
+Nothing is required. The before and learnings sections were left out on purpose (2026-12-23). Optional: take the clean-up and themes screens again with a real AI answer, which needs a Groq key.
 
 **How the screens were made (2026-12-23):** the real app on a throwaway local database, with a made-up swim club of 16 members. Votes for and against: Open before work 8 and 0, Warm up the water 12 and 1, Fix the lockers 11 and 1, A lane for slow swimmers 8 and 3, Hooks by the showers 4 and 1, Stay open later on Fridays 5 and 2. No Groq key was set, so the AI's two answers were stand-ins, and the captions say so.
 

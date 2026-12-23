@@ -174,7 +174,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const links = meta.links.filter((l) => showTodos || !hasTodo(l.href));
   // Prose sections whose every paragraph is still a placeholder.
   const blank = (items: string[]) =>
-    !showTodos && items.every((p) => stripTodos(p).trim() === "");
+    items.every((p) => !showTodos && stripTodos(p).trim() === "");
   const showBefore = !blank(study.before);
   const showLearnings = !blank(study.learnings);
   const showDemo = demo.status === "ready" || showTodos;

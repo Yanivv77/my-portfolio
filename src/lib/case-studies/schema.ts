@@ -136,7 +136,8 @@ export const caseStudySchema = z
     unsolved: z
       .array(z.object({ challenge: challengeId, why: text }))
       .default([]),
-    before: z.array(text).min(1),
+    /** Empty leaves the section off the page. */
+    before: z.array(text),
     /**
      * The build told plainly, 3–5 stages, plus the one real difficulty and how
      * it was resolved. Optional until a study is interviewed.
@@ -178,7 +179,8 @@ export const caseStudySchema = z
     failureModes: z
       .array(z.object({ failure: text, detection: text, handling: text }))
       .min(3),
-    learnings: z.array(text).min(1),
+    /** Empty leaves the section off the page. */
+    learnings: z.array(text),
   })
   .superRefine((study, ctx) => {
     // The story rule: every challenge maps to an outcome or an honest note,
