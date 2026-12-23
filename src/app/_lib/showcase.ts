@@ -1,5 +1,6 @@
 import { caseStudies } from "@/lib/case-studies";
 import { caseVisual, type World } from "@/lib/case-visuals";
+import { hasTodo } from "@/lib/todo";
 
 /**
  * The Home showcase: one scene per case study that has one. Copy comes from
@@ -14,6 +15,8 @@ export type Scene = {
   kicker: string;
   outcome: string;
   metric: { value: string; label: string };
+  /** The running product, from the case study's "Live …" link. */
+  live?: string;
   world: World;
   poster: string;
   thumbnail: string;
@@ -38,6 +41,9 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
       kicker: s.kicker,
       outcome: s.card.outcome,
       metric: s.card.metric,
+      live: s.meta.links.find(
+        (l) => l.label.startsWith("Live") && !hasTodo(l.href),
+      )?.href,
       world: v.world,
       poster: v.scene.src,
       thumbnail: v.thumbnail ?? v.scene.src,

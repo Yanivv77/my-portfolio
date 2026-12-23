@@ -142,23 +142,38 @@ export function Showcase() {
                 <p className="sr-only">
                   {pad(i + 1)} of {pad(scenes.length)}
                 </p>
-                <Link
-                  href={`/work/${s.slug}`}
-                  className="scene-link"
-                  data-case-card=""
-                >
-                  <h3 className="card-title scene-title">{s.title}</h3>
-                  <p className="scene-kicker">{s.kicker}</p>
-                  <p className="scene-outcome">
-                    <Rich text={s.outcome} />
-                  </p>
-                  <span className="scene-cta">
-                    Read the case study
-                    <span className="scene-cta-line" aria-hidden="true">
-                      →
+                <div className="scene-copy">
+                  <Link
+                    href={`/work/${s.slug}`}
+                    className="scene-link"
+                    data-case-card=""
+                  >
+                    <h3 className="card-title scene-title">{s.title}</h3>
+                    <p className="scene-kicker">{s.kicker}</p>
+                    <p className="scene-outcome">
+                      <Rich text={s.outcome} />
+                    </p>
+                    <span className="scene-cta">
+                      Read the case study
+                      <span className="scene-cta-line" aria-hidden="true">
+                        →
+                      </span>
                     </span>
-                  </span>
-                </Link>
+                  </Link>
+                  {s.live ? (
+                    <a
+                      href={s.live}
+                      className="scene-cta scene-live"
+                      rel="noreferrer"
+                    >
+                      Live site
+                      <span className="sr-only">: {s.title}</span>
+                      <span className="scene-cta-line" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
+                  ) : null}
+                </div>
                 <p className="scene-metric">
                   <span className="scene-metric-value">
                     <Rich text={s.metric.value} />
