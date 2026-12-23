@@ -2,7 +2,9 @@
 
 80 placeholders in the content files (plus the 7 trace slots below). Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
 
-**Update 2026-12-22:** the Siftt case study was replaced by Israeli Real-Estate Valuation (`src/lib/case-studies/valuation.ts`), so the Siftt case items below no longer apply (the job stays on About). Its demo is the video from its own README. Still missing: how people check an asking price today, the valuation's measured accuracy, and 2–3 learnings.
+**Update 2026-12-22:** the Siftt case study was replaced by Israeli Real-Estate Valuation (`src/lib/case-studies/valuation.ts`), so the Siftt case items below no longer apply (the job stays on About). Still missing: how people check an asking price today, the valuation's measured accuracy, and 2–3 learnings.
+
+**Update 2026-12-23:** the valuation app was redesigned, so its media was replaced (`public/media/work/estate/*-v2.*`). The demo is now the 21-second film that opens the app's README (1920 × 1080, silent loop, Hebrew captions, MP4 and WebM). Its figures come from a real report on Ibn Gabirol 100. The three result screens are one live run: Dizengoff 50, Tel Aviv, 85 m², 3.5 rooms, no condition set, asking ₪5,200,000. Use those inputs to retake them.
 
 **Where to edit:** `src/lib/case-studies/valuation.ts`, `scout.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
 

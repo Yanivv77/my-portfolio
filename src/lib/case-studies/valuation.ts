@@ -2,9 +2,10 @@ import { todo } from "@/lib/todo";
 
 /**
  * Source: the israeli-rental-property-pricing-prediction repo (README, code
- * and git history) and the live app, checked on 2026-12-22, after its move to
- * the open sales register. Screens are a real run on the README's own example
- * address; the demo is the README's own video.
+ * and git history) and the live app, checked on 2026-12-23, after its redesign.
+ * The three result screens are one real run: Dizengoff 50, Tel Aviv, 85 m²,
+ * 3.5 rooms, no condition set, asking ₪5,200,000. The demo is the film that
+ * opens the app's README: another real report (Ibn Gabirol 100), redrawn.
  */
 export const valuation = {
   slug: "real-estate-valuation",
@@ -43,22 +44,23 @@ export const valuation = {
   },
   demo: {
     status: "ready",
-    mp4: "/media/work/estate/demo.mp4",
+    mp4: "/media/work/estate/demo-v2.mp4",
+    webm: "/media/work/estate/demo-v2.webm",
     poster: {
-      src: "/media/work/estate/poster.png",
+      src: "/media/work/estate/poster-v2.png",
       width: 1920,
-      height: 1280,
-      alt: "The finished valuation in the demo: 117 sales in the block, 27 similar ones, and an estimated value of ₪5,880,038",
+      height: 1080,
+      alt: "The sum in large type on dark green: 80 × ₪68,056 × 1.08 = ₪5,880,038, labelled “estimated value” in Hebrew",
     },
-    durationSec: 19,
-    note: "Redrawn, simplified screens. The sales, the figures and Gemini’s text come from a real report.",
+    durationSec: 21,
+    note: "The screens are redrawn and simplified, and the map is a drawing, not the real block. The figures and Gemini’s text come from a real report.",
     transcript: [
-      "Type an address: Ibn Gabirol 100, Tel Aviv, an 80 m² renovated flat with 3 rooms and an asking price of ₪5,200,000.",
-      "Find the block’s sales from the last two years: 117 dots appear on a chart of price per m² over time.",
-      "Keep the ones close in size and rooms: 27 stay green, the rest turn grey.",
-      "Take the median price per m²: a line settles at ₪68,056.",
-      "Multiply by area and condition: ₪68,056 × 80 × 1.08 gives ₪5,880,038.",
-      "Gemini puts the numbers into words: a short Hebrew paragraph compares the asking price with the estimate.",
+      "The home page, then an address is typed: Ibn Gabirol 100, Tel Aviv. The other details are 80 m², 3 rooms, renovated, and an asking price of ₪5,200,000.",
+      "A map of the block lights up: 117 sales in the last two years.",
+      "The 27 sales similar in size and rooms stay green and the rest turn grey. Then they all become dots on a chart of price per m² over time.",
+      "A line settles at the median: ₪68,056 per m².",
+      "The sum fills the screen: 80 × ₪68,056 × 1.08 = ₪5,880,038, the estimated value.",
+      "The report: the asking price is 12% below the estimate, with high confidence. Gemini’s Hebrew explanation appears under the line “The code calculates. The AI only explains.”",
     ],
   },
   meta: {
@@ -230,7 +232,7 @@ export const valuation = {
         "The verdict, and the sum behind it: 18 sales in the block, 6 similar ones, their median, times the area",
       resolves: ["trust"],
       visual: {
-        src: "/media/work/estate/verdict.png",
+        src: "/media/work/estate/verdict-v2.png",
         width: 1920,
         height: 1080,
         rtl: true,
@@ -242,17 +244,17 @@ export const valuation = {
         "Gemini’s explanation, labelled as Gemini’s, above the figures it had to copy and the rent estimate",
       resolves: ["plain"],
       visual: {
-        src: "/media/work/estate/words.png",
+        src: "/media/work/estate/words-v2.png",
         width: 1920,
         height: 1080,
         rtl: true,
-        alt: "A four-line Hebrew explanation with a note that Gemini wrote it, then four figures (median ₪57,039 per m², mean ₪58,508, 6 comparable sales of 18, low confidence) and an estimated monthly rent of ₪8,919",
+        alt: "A five-line Hebrew explanation with a note that Gemini wrote it, then four figures (median ₪57,039 per m², mean ₪58,508, 6 comparable sales of 18, low confidence) and an estimated monthly rent of ₪8,919",
       },
     },
     {
       caption: "Home sales in the block over two years, against the median",
       visual: {
-        src: "/media/work/estate/sales.png",
+        src: "/media/work/estate/sales-v2.png",
         width: 1920,
         height: 1080,
         rtl: true,
