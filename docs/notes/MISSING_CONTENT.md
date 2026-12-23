@@ -1,6 +1,6 @@
 # Missing content
 
-18 placeholders in the content files. Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
+17 placeholders in the content files. Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
 
 **Update 2026-12-22:** the Siftt case study was replaced by Israeli Real-Estate Valuation (`src/lib/case-studies/valuation.ts`), so the Siftt case items below no longer apply (the job stays on About). Still missing: how people check an asking price today, the valuation's measured accuracy, and 2–3 learnings.
 
@@ -9,6 +9,8 @@
 **Update 2026-12-23, IdeaRank:** the Scout case study was replaced by IdeaRank (`src/lib/case-studies/idearank.ts`), so the Scout items are gone from this file, and with them the agent trace, whose code no longer exists. The numbers of the other items are unchanged. How its screens were made is under "IdeaRank" below.
 
 **Update 2026-12-23, FormCraftAI:** added as the fourth case study (`src/lib/case-studies/form-craft-ai.ts`) and removed from Other work. What it still needs, and how its screens were made, is under “FormCraftAI” below.
+
+**Update 2026-12-23, AI Customer Support:** the app was redesigned, so its media was replaced (`public/media/work/support/*-v2.*` and `knowledge-base.png`, `public/media/hero/sites/support-*-v2.webp`), and the case study and About link to the public demo. The demo film is 23 seconds (1920 × 1080, silent loop, MP4 only). The masters are in the app's repo, in `demo-video/portfolio/`.
 
 **Selected work images (2026-12-23):** each Home scene shows the real site in a browser window, one page then the next (`public/media/hero/sites/`, captions in `src/lib/case-visuals.ts`), and a detail of it on its round button (`*-mark.webp`). To retake them, 16:9 and at least 1700 px wide: the valuation is the live site’s form filled in for Dizengoff 50 (the inputs above plus floor 4), then its report; Support is sample-data mode in the light theme: “Try an email” with the swollen battery email, then the AI’s decision; IdeaRank is the board described under “IdeaRank”, whole, then its ranked list; FormCraftAI is the prompt and the draft described under “FormCraftAI”. Give a retaken image a new file name, or browsers keep the old one.
 
@@ -26,7 +28,7 @@ These aren't placeholders, but please confirm or correct them:
 4. **Siftt trade-off wording.** I wrote three trade-offs from the facts you gave, for mapping transparency, human sign-off and validation agents. They're flagged "confirm or correct" (items 13–15 below).
 5. **"How I work"** (About). These four principles are paraphrased from your own READMEs ("the model proposes, Python decides", "code does the numbers, AI does the words", Zod at every boundary, golden evals). Make sure they sound like you.
 6. **Scout's stack.** No longer applies: IdeaRank replaced Scout.
-7. **The AI Customer Support demo and screenshots** come from that project's own _sample-data mode_ (invented customers). The on-screen numbers (47 handled, 91%, 13 s) are sample data and are labelled that way. I did **not** use them as impact metrics.
+7. **The AI Customer Support demo and screenshots** use scripted emails and that project's own _sample-data mode_ (invented customers). The on-screen numbers (43 of 47 emails, 91%, 13 s) are sample data and are labelled that way. I did **not** use them as impact metrics.
 8. **co-helper is left out on purpose.** Its README describes a screen-capture "interview copilot" that streams answers to a second screen during interviews. On a portfolio aimed at interviewers, that's likely to hurt you. Tell me if you want it in anyway.
 9. **Section headlines** (the book's "bottom line up front"). I wrote nine, each from facts already on its page: e.g. IdeaRank's "People decide the order, AI helps with the words." and Siftt's "Every number shows its source, and a person signs off before it reaches the workbook." They're in the `headlines` field of each `src/lib/case-studies/*.ts`. Reword them freely, and add one for each section without one as you fill in the facts.
 
@@ -39,8 +41,6 @@ These aren't placeholders, but please confirm or correct them:
 | Siftt → before                        | How analysts did this without Siftt, in one or two sentences                                                                         |
 | Siftt → process                       | One thing that didn't work the first time, and the fix                                                                               |
 | Home → Siftt card                     | One key screen (synthetic deal), ≥ 2560 px wide, to replace the render on the card (`src/lib/case-visuals.ts`, `teaser`) |
-| AI Customer Support → result          | A knowledge-base editor screenshot, sample data, ≥ 2560 px wide                                                                      |
-| AI Customer Support → all screenshots | Re-captures ≥ 2560 px wide (retina check, `tests/10` is marked fixme until then)                                                     |
 
 **AI Customer Support** (template carried over): it needs the business goal for its third or fourth "How might we" and its one "what broke / the fix".
 

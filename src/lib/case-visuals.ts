@@ -133,14 +133,14 @@ const VISUALS: Record<string, CaseVisual> = {
     // Sample-data mode: a customer's swollen battery and what the app decides.
     steps: [
       {
-        src: "/media/hero/sites/support-email.webp",
+        src: "/media/hero/sites/support-email-v2.webp",
         width: 1920,
         height: 1080,
         caption: "A customer emails a problem",
         focus: "left",
       },
       {
-        src: "/media/hero/sites/support-handoff.webp",
+        src: "/media/hero/sites/support-handoff-v2.webp",
         width: 1920,
         height: 1080,
         caption: "The AI sees the risk and hands it to a person",

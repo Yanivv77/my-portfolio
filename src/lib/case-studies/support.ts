@@ -2,7 +2,8 @@ import { todo } from "@/lib/todo";
 
 /**
  * Source: the ai-customer-support README and eval code, plus the resume.
- * The demo is the project's own sample-data walkthrough (invented customers).
+ * The demo is the project's own film: scripted emails, then the dashboard on
+ * sample data (invented customers).
  */
 export const support = {
   slug: "ai-customer-support",
@@ -13,10 +14,10 @@ export const support = {
       "Answers only from the shop’s knowledge base and hands anything risky to a person; 23 golden emails gate every prompt change.",
     metric: { value: "≈ 1 min", label: "to reply to a customer email" },
     visual: {
-      src: "/media/work/support/poster.png",
-      width: 1280,
-      height: 720,
-      alt: "The support dashboard’s ticket view, in sample-data mode, with an email waiting for a person",
+      src: "/media/work/support/poster-v2.png",
+      width: 1920,
+      height: 1080,
+      alt: "The AI answered 43 of 47 emails, drawn as 43 blue cells and 4 orange ones, above an e-bike by the sea at dusk",
     },
   },
   hero: {
@@ -33,22 +34,22 @@ export const support = {
   },
   demo: {
     status: "ready",
-    mp4: "/media/work/support/demo.mp4",
-    webm: "/media/work/support/demo.webm",
+    mp4: "/media/work/support/demo-v2.mp4",
     poster: {
-      src: "/media/work/support/poster.png",
-      width: 1280,
-      height: 720,
-      alt: "The support dashboard in sample-data mode",
+      src: "/media/work/support/poster-v2.png",
+      width: 1920,
+      height: 1080,
+      alt: "The AI answered 43 of 47 emails, drawn as 43 blue cells and 4 orange ones, above an e-bike by the sea at dusk",
     },
-    durationSec: 25,
-    note: "Sample data: invented customers, not production figures.",
+    durationSec: 23,
+    note: "The emails are scripted, and the dashboard runs on sample data: invented customers, not production figures.",
     transcript: [
-      "The back-office dashboard in sample-data mode, with invented customers, at double speed. The figures on screen are sample data, not production results.",
-      "Overview: emails handled, the share answered without a person, median time to reply, emails per day split by AI and person, and the latest activity.",
-      "Tickets: a customer asks which rear child seat fits their bike. The AI sent a holding reply and marked the ticket as needing a person.",
-      "A person types a reply in the same thread and sends it; the ticket is resolved.",
-      "Activity: every email the AI looked at, its outcome (answered, handed over, skipped), and the knowledge-base entry behind each answer.",
+      "An e-bike by the sea at dusk. “The shop is closed. Support is open.”",
+      "At 21:47 Noa asks which size of the Carmel C1 to pick at 172 cm. The AI reads the email, checks the safety rules and looks up the frame sizes.",
+      "The reply arrives 9 seconds later: “Size M. It fits riders from 165 to 179 cm.” The bike’s headlight comes on.",
+      "At 23:12 Amir writes that his battery is swollen and very hot. The battery safety rule catches it. He is told to stop using and charging it, and the email is handed to a person.",
+      "“The AI answered 43 of 47 emails.” One cell lights up for each email: 43 blue, and 4 orange for the ones that went to a person.",
+      "The photo shrinks into the banner of the real dashboard, and its charts fill in. The figures are sample data.",
     ],
   },
   meta: {
@@ -72,6 +73,10 @@ export const support = {
       "The back-office app, the golden-email evals and the Docker deployment.",
     ],
     links: [
+      {
+        label: "Live demo",
+        href: "https://ebikes-support-demo.vercel.app",
+      },
       {
         label: "Source",
         href: "https://github.com/Yanivv77/ai-customer-support",
@@ -225,40 +230,40 @@ export const support = {
       caption:
         "The knowledge base the agents answer from, editable by the team",
       visual: {
-        todo: todo(
-          "AI Customer Support → result → screenshot of the knowledge-base editor (sample data, ≥ 2560 px wide)",
-        ),
-        aspect: "16/10",
+        src: "/media/work/support/knowledge-base.png",
+        width: 2880,
+        height: 1620,
+        alt: "The knowledge base editor: entries grouped by topic on the left, and the entry “Battery not holding charge” open for editing",
       },
     },
     {
       caption:
         "Activity: every decision, with the knowledge-base entry behind it (sample data)",
       visual: {
-        src: "/media/work/support/activity.png",
-        width: 1920,
-        height: 1080,
-        alt: "Activity log listing emails answered by the AI, skipped or handed over, each with the knowledge-base entry it used and how long it took",
+        src: "/media/work/support/activity-v2.png",
+        width: 2880,
+        height: 1620,
+        alt: "Activity log with one email opened: the reason for the answer and the reply the customer got, above a list of answered and skipped emails",
       },
     },
     {
       caption:
         "Overview of what the AI handled and what it passed to a person (sample data)",
       visual: {
-        src: "/media/work/support/overview.png",
-        width: 1920,
-        height: 1080,
-        alt: "Overview dashboard with handled-email counts, a per-day chart split by AI and person, and recent activity, all sample data",
+        src: "/media/work/support/overview-v2.png",
+        width: 2880,
+        height: 1620,
+        alt: "Overview: “The AI answered 43 of 47 emails” over a photo of an e-bike at dusk, four figures, emails per day split by AI and person, and what customers ask about. All sample data",
       },
     },
     {
       caption:
         "Tickets waiting for a person, next to the AI’s holding reply (sample data)",
       visual: {
-        src: "/media/work/support/poster.png",
-        width: 1280,
-        height: 720,
-        alt: "Ticket view: a customer asks about a child seat; the AI sent a holding reply and marked it as needing a person",
+        src: "/media/work/support/tickets-v2.png",
+        width: 2880,
+        height: 1620,
+        alt: "Ticket view: a customer asks about a child seat, the AI sent a holding reply and marked it as needing a person",
       },
     },
   ],

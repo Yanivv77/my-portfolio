@@ -176,6 +176,7 @@ const raw = {
       line: "AI agents read customer emails and auto-reply from a knowledge base, with a React back office. I built the email pipeline (Gmail in, English or Hebrew out, risky email escalated) and the back office to review AI decisions, reply to tickets and edit the knowledge base.",
       links: [
         { label: "Case study", href: "/work/ai-customer-support" },
+        { label: "Live demo", href: "https://ebikes-support-demo.vercel.app" },
         {
           label: "Code",
           href: "https://github.com/Yanivv77/ai-customer-support",
