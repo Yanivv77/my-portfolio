@@ -114,6 +114,10 @@ html:has(.showcase[data-world="idearank"], main[data-world="idearank"]) {
   --aura-cool: var(--aura-idearank);
 }
 
+html:has(.showcase[data-world="form"], main[data-world="form"]) {
+  --aura-cool: var(--aura-form);
+}
+
 .aura {
   position: fixed;
   /* Taller than the screen, so its scroll slide never shows an edge. */
@@ -946,6 +950,10 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   background-color: var(--world-idearank);
 }
 
+.scene-media[data-world="form"] {
+  background-color: var(--world-form);
+}
+
 .scene-media[data-world="support"] {
   background-color: var(--world-support);
 }
@@ -967,6 +975,11 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 .showcase[data-world="idearank"] {
   --world: var(--world-idearank);
   --glow: var(--glow-idearank);
+}
+
+.showcase[data-world="form"] {
+  --world: var(--world-form);
+  --glow: var(--glow-form);
 }
 
 .showcase[data-world="support"] {
@@ -1301,11 +1314,11 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
      starts past the end of the title and fills the stage's lower part, a
      little above the thumbnails' line (measured from 1024 to 2560 px wide). */
   .showcase-pin {
-    /* 19rem: the two pills side by side, which the window must clear where
-       the title's size gives less. */
+    /* The copy's column. 19rem: the two pills side by side, which the
+       window must clear where the title's size gives less. */
+    --copy-size: max(5.4 * var(--text-showcase), 19rem);
     --artifact-start: calc(
-      var(--shell-edge) + max(5.4 * var(--text-showcase), 19rem) +
-        var(--space-6)
+      var(--shell-edge) + var(--copy-size) + var(--space-6)
     );
     /* Raised a tenth of the screen above the thumbnails' line (the grid's
        bottom padding), so it floats in the stage instead of standing on
@@ -2068,6 +2081,15 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     grid-column: 1 / span 6;
     grid-row: 2;
     align-self: end;
+    row-gap: var(--space-4);
+    /* Kept to the copy's column, so no number of projects can push the
+       row under the window or its captions. */
+    max-inline-size: calc(var(--copy-size) + var(--space-5));
+  }
+  /* Five or more don't fit one row of that column with their names whole:
+     three to a row. */
+  .showcase-nav:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, var(--thumb-pitch)));
   }
 }
 
@@ -2096,6 +2118,10 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   .scene-video {
     inset-inline-end: max(0%, calc(34vw - 32svh));
     block-size: 64%;
+  }
+  /* Four names nearly touch in that column: two rows of two. */
+  .showcase-nav:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, var(--thumb-pitch)));
   }
 }
 
@@ -2140,6 +2166,10 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     margin-inline: auto;
     padding: var(--space-4) var(--gutter) 0;
   }
+  /* Five or more stand close: a gap keeps their names apart. */
+  .showcase-nav:has(> :nth-child(5)) {
+    column-gap: var(--space-3);
+  }
   .scene-panel {
     flex-direction: row;
     flex-wrap: wrap;
@@ -2148,6 +2178,45 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
   .scene-copy {
     margin-top: 0;
+  }
+}
+
+/* The narrowest phones: the row takes some of the margin, so the names stay
+   apart. */
+@media (max-width: 359px) {
+  .showcase-nav:not(:has(> :nth-child(5))) {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Phones with five projects or more: five names can't stand side by side, so
+   only the current one shows, on one line. The others are still there for
+   screen readers. */
+@media (max-width: 599px) {
+  .showcase-nav:has(> :nth-child(5)) {
+    /* Each disc over its stop on the rail. */
+    grid-template-columns: repeat(var(--scenes), var(--thumb));
+    justify-content: space-between;
+    column-gap: 0;
+  }
+  .showcase-nav:has(> :nth-child(5)) .scene-thumb-label {
+    max-inline-size: none;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--dur-ui) var(--ease-out);
+  }
+  .showcase-nav:has(> :nth-child(5))
+    .scene-thumb[aria-pressed="true"]
+    .scene-thumb-label {
+    opacity: 1;
+  }
+  /* At the ends the name lines up with the row instead of leaving the
+     screen. */
+  .showcase-nav:has(> :nth-child(5)) .scene-thumb:first-child {
+    justify-items: start;
+  }
+  .showcase-nav:has(> :nth-child(5)) .scene-thumb:last-child {
+    justify-items: end;
   }
 }
 
@@ -4513,6 +4582,12 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   --glow: var(--glow-idearank);
 }
 
+.cs[data-world="form"],
+.next-link[data-world="form"] {
+  --world: var(--world-form);
+  --glow: var(--glow-form);
+}
+
 .cs[data-world="support"],
 .next-link[data-world="support"] {
   --world: var(--world-support);
@@ -5076,11 +5151,12 @@ html[data-nav-settle]
   }
   /* Each render's object sits elsewhere: The valuation's plates center ~58% across
      (p â 68%; its ring is a wide ellipse, trimmed evenly at both edges),
-     IdeaRank's lifted tile ~65% (p â 84.5%). */
+     IdeaRank's lifted tile and FormCraftAI's sheet ~65% (p â 84.5%). */
   .scene-media[data-world="estate"] :is(.scene-still, .scene-video) {
     object-position: 68% 50%;
   }
-  .scene-media[data-world="idearank"] :is(.scene-still, .scene-video) {
+  .scene-media:is([data-world="idearank"], [data-world="form"])
+    :is(.scene-still, .scene-video) {
     object-position: 84.5% 50%;
   }
 }
@@ -5354,7 +5430,7 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
   .scene-media[data-world="estate"] {
     --cx: 0.58;
   }
-  .scene-media[data-world="idearank"] {
+  .scene-media:is([data-world="idearank"], [data-world="form"]) {
     --cx: 0.651;
   }
   .scene-media :is(.scene-still, .scene-video),

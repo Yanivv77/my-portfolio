@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { assertNoTodos } from "@/lib/todo";
+import { formCraftAi } from "./form-craft-ai";
 import { idearank } from "./idearank";
 import { caseStudySchema, type CaseStudy } from "./schema";
 import { support } from "./support";
@@ -23,7 +24,7 @@ const parsed = z
       seen.add(s.slug);
     }
   })
-  .safeParse([valuation, support, idearank]);
+  .safeParse([valuation, support, idearank, formCraftAi]);
 
 if (!parsed.success) {
   throw new Error(

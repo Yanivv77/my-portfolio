@@ -89,13 +89,6 @@ const raw = {
   },
   otherWork: [
     {
-      name: "Form Craft AI",
-      year: "2026",
-      line: "Builds forms from a plain-language prompt. Runs on Cloudflare Workers, with rate limits and a daily spending cap on the AI endpoint.",
-      href: "https://form-craft-ai.yanivv77.workers.dev",
-      hrefLabel: "Live",
-    },
-    {
       name: "Hebrew Shorts Generator",
       // GitHub: repo created 2026-05-22; line from its README description.
       year: "2026",

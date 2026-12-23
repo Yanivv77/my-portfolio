@@ -1,6 +1,6 @@
 # Missing content
 
-17 placeholders in the content files. Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
+18 placeholders in the content files. Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
 
 **Update 2026-12-22:** the Siftt case study was replaced by Israeli Real-Estate Valuation (`src/lib/case-studies/valuation.ts`), so the Siftt case items below no longer apply (the job stays on About). Still missing: how people check an asking price today, the valuation's measured accuracy, and 2–3 learnings.
 
@@ -8,9 +8,11 @@
 
 **Update 2026-12-23, IdeaRank:** the Scout case study was replaced by IdeaRank (`src/lib/case-studies/idearank.ts`), so the Scout items are gone from this file, and with them the agent trace, whose code no longer exists. The numbers of the other items are unchanged. How its screens were made is under "IdeaRank" below.
 
-**Selected work images (2026-12-23):** each Home scene shows the real site in a browser window, one page then the next (`public/media/hero/sites/`, captions in `src/lib/case-visuals.ts`), and a detail of it on its round button (`*-mark.webp`). To retake them, 16:9 and at least 1700 px wide: the valuation is the live site’s form filled in for Dizengoff 50 (the inputs above plus floor 4), then its report; Support is sample-data mode in the light theme: “Try an email” with the swollen battery email, then the AI’s decision; IdeaRank is the board described under “IdeaRank”, whole, then its ranked list. Give a retaken image a new file name, or browsers keep the old one.
+**Update 2026-12-23, FormCraftAI:** added as the fourth case study (`src/lib/case-studies/form-craft-ai.ts`) and removed from Other work. What it still needs, and how its screens were made, is under “FormCraftAI” below.
 
-**Where to edit:** `src/lib/case-studies/valuation.ts`, `idearank.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
+**Selected work images (2026-12-23):** each Home scene shows the real site in a browser window, one page then the next (`public/media/hero/sites/`, captions in `src/lib/case-visuals.ts`), and a detail of it on its round button (`*-mark.webp`). To retake them, 16:9 and at least 1700 px wide: the valuation is the live site’s form filled in for Dizengoff 50 (the inputs above plus floor 4), then its report; Support is sample-data mode in the light theme: “Try an email” with the swollen battery email, then the AI’s decision; IdeaRank is the board described under “IdeaRank”, whole, then its ranked list; FormCraftAI is the prompt and the draft described under “FormCraftAI”. Give a retaken image a new file name, or browsers keep the old one.
+
+**Where to edit:** `src/lib/case-studies/valuation.ts`, `idearank.ts`, `support.ts`, `form-craft-ai.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
 
 Format: **page → section → what I need from you.**
 
@@ -88,6 +90,21 @@ These aren't placeholders, but please confirm or correct them:
 Nothing is required. The before and learnings sections were left out on purpose (2026-12-23). Optional: take the clean-up and themes screens again with a real AI answer, which needs a Groq key.
 
 **How the screens were made (2026-12-23):** the real app on a throwaway local database, with a made-up swim club of 16 members. Votes for and against: Open before work 8 and 0, Warm up the water 12 and 1, Fix the lockers 11 and 1, A lane for slow swimmers 8 and 3, Hooks by the showers 4 and 1, Stay open later on Fridays 5 and 2. No Groq key was set, so the AI's two answers were stand-ins, and the captions say so.
+
+## FormCraftAI (`/work/form-craft-ai`, Home card)
+
+| Section   | What I need                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| before    | How you, or someone you know, made a form like this before, in one or two sentences                     |
+| learnings | 2–3 things you learned from rebuilding your 2024 app                                                    |
+
+**Left out, because the project doesn't record them:** the first language test (3 of 9 English drafts in Spanish or Portuguese before the fix, 11 of 11 in English after it), and that the Gemini key has a low rate limit. If you confirm them, add the first to `process.difficulty` and the second to `failureModes`.
+
+**How the screens were made (2026-12-23):** the live app, signed in with a Clerk test address (`…+clerk_test@example.com`, code 424242; a person has to tick “Verify you are human”). The prompt is the README's Design Week one, and the same text in Hebrew. The forms use the Emerald theme. The six people are the ones in the film, all at example.com. The test forms were deleted afterwards. The film is the README's, without sound, at 30 fps.
+
+**How “≈ 3 s” was measured:** from the click on “Create form” until the editor's address opened. Three English drafts took 3.1, 5.6 and 2.7 s and one Hebrew draft 3.4 s.
+
+**Artwork:** `hero/form-sheets.jpg` is an own 3D scene made in Blender (Cycles), with the same light, ring and camera as IdeaRank's tiles.
 
 ## AI Customer Support (`/work/ai-customer-support`)
 

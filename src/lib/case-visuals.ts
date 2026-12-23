@@ -6,11 +6,10 @@
  * Teasers follow "show the end result": a real screen of the work when one
  * exists, otherwise the case study's
  * render until a key screen is supplied (docs/notes/MISSING_CONTENT.md). Renders are
- * generated: a Gemini still, or, for the valuation and IdeaRank, a 3D scene
- * made in Blender. No people, text or logos.
+ * generated: a Gemini still, or a 3D scene made in Blender (the valuation, IdeaRank and FormCraftAI). No people, text or logos.
  */
 
-export type World = "estate" | "idearank" | "support";
+export type World = "estate" | "form" | "idearank" | "support";
 
 type Picture = {
   src: string;
@@ -48,6 +47,7 @@ export type CaseVisual = {
 /** Each world's artwork, by file name. */
 const ART: Record<World, string> = {
   estate: "estate-block",
+  form: "form-sheets",
   idearank: "idearank-tiles",
   support: "support-future",
 };
@@ -71,6 +71,8 @@ const ESTATE_ALT =
   "A miniature Tel Aviv block at dusk: a few buildings lit in amber, one glowing orange under a ring of light";
 const IDEARANK_ALT =
   "Dark slate-blue tiles scattered on the ground, one lifted out and glowing orange inside a ring of light";
+const FORM_ALT =
+  "Dark slate-blue sheets of blank paper around a stack, one sheet lifted out and glowing orange inside a ring of light";
 const SUPPORT_ALT =
   "A frosted glass message capsule with a gold seal, a second one behind it";
 
@@ -152,6 +154,29 @@ const VISUALS: Record<string, CaseVisual> = {
     // screens stay in the case study's demo and results. The scene poster
     // (1920 px) is plenty for a card.
     teaser: { ...scene("support", SUPPORT_ALT), kind: "render" },
+  },
+  "form-craft-ai": {
+    world: "form",
+    // The live app: the README's Design Week prompt, and the form it drafted.
+    steps: [
+      {
+        src: "/media/hero/sites/form-prompt.webp",
+        width: 1920,
+        height: 1080,
+        caption: "Describe the form you need",
+        focus: "right",
+      },
+      {
+        src: "/media/hero/sites/form-editor.webp",
+        width: 1920,
+        height: 1080,
+        caption: "Get a form you can edit",
+        focus: "right",
+      },
+    ],
+    thumbnail: "/media/hero/form-mark.webp",
+    scene: scene("form", FORM_ALT),
+    teaser: { ...scene("form", FORM_ALT), kind: "render" },
   },
 };
 
