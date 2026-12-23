@@ -7,13 +7,13 @@ import { scenes } from "../_lib/showcase";
 import { ShowcaseController } from "./ShowcaseController";
 
 /**
- * Selected work: one cinematic scene per case study (a photoreal generated
- * still and its seamless loop, in the case study's own color world). The
- * case study's title, what it is, its outcome, its number and the link sit
+ * Selected work: one scene per case study: a browser window with
+ * the project's name on it, showing the real site in use in two steps, in the
+ * case study's own color world. The case study's title, what it is, its outcome, its number and the link sit
  * on the left; the scene plays on the right; thumbnails switch scenes.
  * Everything is server-rendered: the first scene is complete without JS.
  * The controller switches scenes (by scroll, thumbnail, or on its own every
- * 8 seconds) and plays the loops.
+ * 8 seconds).
  */
 export function Showcase() {
   const first = scenes[0]!;
@@ -53,73 +53,46 @@ export function Showcase() {
                 // it), so it must never be fetched early.
                 loading="lazy"
               />
-              {/* motion-id: scene-artifact. Every scene leads with a
-                  floating window: the product's real screen where there is
-                  one, otherwise the scene's own loop playing inside the
-                  same window. Decorative here (the case study shows it with
-                  its caption). */}
-              {s.artifact ? (
-                <div className="scene-artifact">
-                  {/* Star dust drifting round the window (CSS). */}
-                  <span className="scene-dust" />
-                  <div
-                    className="scene-window"
-                    data-screen=""
-                    data-rtl={s.artifact.rtl ? "" : undefined}
-                  >
-                    <Image
-                      src={s.artifact.src}
-                      alt=""
-                      width={s.artifact.width}
-                      height={s.artifact.height}
-                      // Phones zoom onto part of the screen (globals.css).
-                      sizes="(min-width: 960px) 50vw, (min-width: 600px) 82vw, 160vw"
-                      quality={75}
-                      loading={i === 0 ? "eager" : "lazy"}
-                    />
+              {/* motion-id: scene-artifact, scene-steps. Every scene leads
+                  with the real site in use: one page, then the next.
+                  Decorative here (the case study shows whole screens, with
+                  captions). */}
+              <div className="scene-artifact">
+                {/* Star dust drifting round the window (CSS). */}
+                <span className="scene-dust" />
+                <div className="scene-site">
+                  <div className="scene-bar">
+                    <span className="scene-dots" />
+                    <Image src={s.thumbnail} alt="" width={40} height={40} />
+                    <span className="scene-name">{s.title}</span>
+                  </div>
+                  <div className="scene-page">
+                    <div className="scene-reel">
+                      {s.steps.map((step) => (
+                        <Image
+                          key={step.src}
+                          src={step.src}
+                          alt=""
+                          width={step.width}
+                          height={step.height}
+                          data-focus={step.focus}
+                          sizes="(min-width: 960px) 56vw, 130vw"
+                          quality={75}
+                          loading={i === 0 ? "eager" : "lazy"}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
-              ) : (
-                <div className="scene-artifact">
-                  <span className="scene-dust" />
-                  <div className="scene-window">
-                    <Image
-                      src={s.poster}
-                      alt=""
-                      width={1924}
-                      height={1076}
-                      sizes="(min-width: 960px) 50vw, 92vw"
-                      quality={75}
-                      loading={i === 0 ? "eager" : "lazy"}
-                    />
-                    <video
-                      className="scene-window-video"
-                      muted
-                      loop
-                      playsInline
-                      preload="none"
-                      data-mp4={s.video.mp4}
-                      data-webm={s.video.webm}
-                      tabIndex={-1}
-                    />
-                    {s.readout ? (
-                      <div className="scene-readout">
-                        <p>
-                          <span className="scene-readout-label">
-                            {s.readout.label}
-                          </span>
-                          <span className="scene-readout-value">
-                            {s.readout.value}
-                          </span>
-                          <span className="scene-readout-note">
-                            {s.readout.note}
-                          </span>
-                        </p>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
-              )}
+                <ol className="scene-steps">
+                  {s.steps.map((step, k) => (
+                    <li key={step.src}>
+                      <span className="scene-step-n">{k + 1}</span>
+                      {step.caption}
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           ))}
         </div>

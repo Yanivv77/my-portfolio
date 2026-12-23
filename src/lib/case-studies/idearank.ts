@@ -16,12 +16,6 @@ export const idearank = {
       value: "60 of 60",
       label: "votes sent at once in a test, all counted",
     },
-    // The same board as the first result screen.
-    readout: {
-      label: "Ranked first",
-      value: "8 to 0",
-      note: "beats 12 to 1",
-    },
     visual: {
       src: "/media/hero/idearank-tiles.jpg",
       width: 1920,

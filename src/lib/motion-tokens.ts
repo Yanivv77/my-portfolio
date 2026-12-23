@@ -61,6 +61,8 @@ export const showcase = {
   sceneS: 0.9,
   /** Copy lines rise in after the media, staggered. */
   copyStaggerS: 0.06,
+  /** A site's first page holds this long, then slides up to the second. */
+  pageHoldS: 3.2,
   /** How far the copy rises when a scene enters. */
   rise: "14px",
   /** Each project holds this long before the next one comes in on its own
@@ -174,6 +176,7 @@ export const motionCssVars = {
   "--dur-scene": `${showcase.sceneS}s`,
   "--stagger-copy": `${showcase.copyStaggerS}s`,
   "--scene-rise": showcase.rise,
+  "--dur-page-hold": `${showcase.pageHoldS}s`,
   /** Reduced motion: keyframes jump to their end state. */
   "--dur-instant": "0.01ms",
   "--ease-out": bezier(easing.out),

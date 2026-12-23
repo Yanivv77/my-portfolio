@@ -1,13 +1,13 @@
 /**
  * The visuals each case study is shown with, in one place: the Home
- * showcase scene (generated render + loop, its color world) and the teaser
- * on its card and case page.
+ * showcase scene (the real site in use, its color world) and the
+ * teaser on its card and case page.
  *
  * Teasers follow "show the end result": a real screen of the work when one
  * exists, otherwise the case study's
  * render until a key screen is supplied (docs/notes/MISSING_CONTENT.md). Renders are
- * generated: a Gemini still and a video loop, or, for the valuation and
- * IdeaRank, a 3D scene made in Blender. No people, text or logos.
+ * generated: a Gemini still, or, for the valuation and IdeaRank, a 3D scene
+ * made in Blender. No people, text or logos.
  */
 
 export type World = "estate" | "idearank" | "support";
@@ -19,12 +19,25 @@ type Picture = {
   alt: string;
 };
 
+/** One page of the real site, in the showcase's browser window (16:9). */
+export type Step = {
+  src: string;
+  width: number;
+  height: number;
+  /** What the visitor sees happen, in plain words. */
+  caption: string;
+  /** The side to keep where a phone crops the page's width. */
+  focus: "left" | "center" | "right";
+};
+
 export type CaseVisual = {
   world: World;
-  /** Home showcase scene. */
-  scene: Picture & { video: { mp4: string; webm: string } };
-  /** Alternate artwork when the poster is too detailed for the round button. */
-  thumbnail?: string;
+  /** Home showcase scene: the site in use, one page then the next. */
+  steps: [Step, Step];
+  /** A detail of the same app, for the round button. */
+  thumbnail: string;
+  /** The rendered object the case page opens on. */
+  scene: Picture;
   /** The object on its own, no background: opens the case page whole and
    * sharp where the scene's crop would cut it. */
   cutout?: Omit<Picture, "alt">;
@@ -39,19 +52,11 @@ const ART: Record<World, string> = {
   support: "support-future",
 };
 
-/**
- * The scene: its loop's poster (the clip's own first frame, so nothing jumps
- * when it plays) and the loop itself.
- */
 const scene = (world: World, alt: string) => ({
   src: `/media/hero/${ART[world]}.jpg`,
   width: 1920,
   height: 1080,
   alt,
-  video: {
-    mp4: `/media/hero/${ART[world]}.mp4`,
-    webm: `/media/hero/${ART[world]}.webm`,
-  },
 });
 
 /** The full-resolution still (2752 px): sharp on retina cards and covers. */
@@ -72,8 +77,25 @@ const SUPPORT_ALT =
 const VISUALS: Record<string, CaseVisual> = {
   "real-estate-valuation": {
     world: "estate",
+    // The live site: the form filled in, and its report for Dizengoff 50.
+    steps: [
+      {
+        src: "/media/hero/sites/estate-form.webp",
+        width: 1920,
+        height: 1080,
+        caption: "Enter an address",
+        focus: "center",
+      },
+      {
+        src: "/media/hero/sites/estate-report.webp",
+        width: 1900,
+        height: 1068,
+        caption: "See what the home is worth",
+        focus: "right",
+      },
+    ],
+    thumbnail: "/media/hero/estate-mark.webp",
     scene: scene("estate", ESTATE_ALT),
-    thumbnail: "/media/hero/estate-tower.webp",
     cutout: {
       src: "/media/cases/estate-cutout.webp",
       width: 1800,
@@ -83,12 +105,47 @@ const VISUALS: Record<string, CaseVisual> = {
   },
   idearank: {
     world: "idearank",
+    // One group's board, made-up data.
+    steps: [
+      {
+        src: "/media/hero/sites/idearank-board.webp",
+        width: 1920,
+        height: 1080,
+        caption: "Everyone posts ideas and votes",
+        focus: "center",
+      },
+      {
+        src: "/media/hero/sites/idearank-ranked.webp",
+        width: 1716,
+        height: 965,
+        caption: "The best-rated idea goes first",
+        focus: "left",
+      },
+    ],
+    thumbnail: "/media/hero/idearank-mark.webp",
     scene: scene("idearank", IDEARANK_ALT),
-    thumbnail: "/media/hero/idearank-tile.webp",
     teaser: { ...scene("idearank", IDEARANK_ALT), kind: "render" },
   },
   "ai-customer-support": {
     world: "support",
+    // Sample-data mode: a customer's swollen battery and what the app decides.
+    steps: [
+      {
+        src: "/media/hero/sites/support-email.webp",
+        width: 1920,
+        height: 1080,
+        caption: "A customer emails a problem",
+        focus: "left",
+      },
+      {
+        src: "/media/hero/sites/support-handoff.webp",
+        width: 1920,
+        height: 1080,
+        caption: "The AI sees the risk and hands it to a person",
+        focus: "left",
+      },
+    ],
+    thumbnail: "/media/hero/support-mark.webp",
     scene: scene("support", SUPPORT_ALT),
     // The render, like the other two cards, so the three read as one set
     // (the light app screen glared beside two dark renders). The real

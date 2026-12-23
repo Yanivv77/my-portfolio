@@ -8,6 +8,8 @@
 
 **Update 2026-12-23, IdeaRank:** the Scout case study was replaced by IdeaRank (`src/lib/case-studies/idearank.ts`), so the Scout items are gone from this file, and with them the agent trace, whose code no longer exists. The numbers of the other items are unchanged. How its screens were made is under "IdeaRank" below.
 
+**Selected work images (2026-12-23):** each Home scene shows the real site in a browser window, one page then the next (`public/media/hero/sites/`, captions in `src/lib/case-visuals.ts`), and a detail of it on its round button (`*-mark.webp`). To retake them, 16:9 and at least 1700 px wide: the valuation is the live site’s form filled in for Dizengoff 50 (the inputs above plus floor 4), then its report; Support is sample-data mode in the light theme: “Try an email” with the swollen battery email, then the AI’s decision; IdeaRank is the board described under “IdeaRank”, whole, then its ranked list. Give a retaken image a new file name, or browsers keep the old one.
+
 **Where to edit:** `src/lib/case-studies/valuation.ts`, `idearank.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
 
 Format: **page → section → what I need from you.**

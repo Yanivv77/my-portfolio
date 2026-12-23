@@ -1,5 +1,5 @@
 import { caseStudies } from "@/lib/case-studies";
-import { caseVisual, type World } from "@/lib/case-visuals";
+import { caseVisual, type CaseVisual, type World } from "@/lib/case-visuals";
 import { hasTodo } from "@/lib/todo";
 
 /**
@@ -20,19 +20,12 @@ export type Scene = {
   world: World;
   poster: string;
   thumbnail: string;
-  video: { mp4: string; webm: string };
-  /** The product itself: the case study's first real result screen, shown
-   * in front of the scene's object. Absent until the case has one, and when
-   * the case leads with its render (`readout`). */
-  artifact?: { src: string; width: number; height: number; rtl?: boolean };
-  /** A real result, written on the render's loop. */
-  readout?: { label: string; value: string; note: string };
+  steps: CaseVisual["steps"];
 };
 
 export const scenes: Scene[] = caseStudies.flatMap((s) => {
   const v = caseVisual(s.slug);
   if (!v) return [];
-  const shot = s.result.map((r) => r.visual).find((x) => "src" in x);
   return [
     {
       slug: s.slug,
@@ -46,18 +39,8 @@ export const scenes: Scene[] = caseStudies.flatMap((s) => {
       )?.href,
       world: v.world,
       poster: v.scene.src,
-      thumbnail: v.thumbnail ?? v.scene.src,
-      video: v.scene.video,
-      readout: s.card.readout,
-      artifact:
-        !s.card.readout && shot && "src" in shot
-          ? {
-              src: shot.src,
-              width: shot.width,
-              height: shot.height,
-              rtl: shot.rtl,
-            }
-          : undefined,
+      thumbnail: v.thumbnail,
+      steps: v.steps,
     },
   ];
 });

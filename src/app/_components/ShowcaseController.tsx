@@ -2,7 +2,7 @@
 
 /**
  * Client island for Selected work (the browser APIs it needs: scroll
- * position, IntersectionObserver, visibility, video). It never renders
+ * position, IntersectionObserver, visibility). It never renders
  * content: the server HTML already holds every scene, with the first one on.
  *
  * - Scroll drives the scenes. The section is a tall track with a sticky
@@ -17,10 +17,10 @@
  *   while the pointer is over the copy or the thumbnails, while keyboard
  *   focus is inside, and while the tab is hidden; any manual switch restarts
  *   the countdown. One rAF loop, running only while the section is in view.
- * - The active scene's ambient loop (in its floating window) plays only
- *   while on screen, after the page has loaded.
- * - Under reduced motion or Save-Data nothing moves on its own: no autoplay,
- *   no loops.
+ * - Each window shows its site's first page, then the second (CSS). The
+ *   first scene waits for the section to be on screen (`data-seen`).
+ * - The window leans toward the mouse.
+ * - Under reduced motion or Save-Data nothing moves on its own: no autoplay.
  */
 
 import { useEffect, useRef } from "react";
@@ -56,66 +56,14 @@ export function ShowcaseController() {
     // thumbnails (the active ring).
     const rail = root.querySelector<HTMLElement>(".showcase-rail");
     const thumbNav = root.querySelector<HTMLElement>(".showcase-nav");
+    const stage = root.querySelector<HTMLElement>(".showcase-media");
     let index = 0;
-    let inView = false;
-    let loaded = document.readyState === "complete";
     let frame = 0;
-    let settle: ReturnType<typeof setTimeout> | undefined;
-    /** Quiet time after a scene switch before its loop starts. */
-    const SETTLE_MS = 400;
 
     // Whether the section pins depends only on the viewport (a media query),
     // so read it once and again on resize, never per scroll frame.
     let isPinned = getComputedStyle(pin).position === "sticky";
     const pinned = () => isPinned;
-
-    const videoOf = (slug: string) =>
-      root.querySelector<HTMLVideoElement>(
-        `.scene-media[data-scene="${slug}"] .scene-window-video`,
-      );
-
-    const syncVideo = () => {
-      for (const slug of slugs) {
-        const v = videoOf(slug);
-        if (!v) continue;
-        // A loop the layout hides (a scene led by its product screen on wide
-        // screens) is never loaded or played.
-        if (v.checkVisibility?.() === false) {
-          if (!v.paused) v.pause();
-          continue;
-        }
-        const play =
-          slug === slugs[index] &&
-          motion &&
-          loaded &&
-          inView &&
-          !document.hidden;
-        if (!play) {
-          if (!v.paused) v.pause();
-          continue;
-        }
-        if (!v.dataset.ready) {
-          v.dataset.ready = "1";
-          for (const [type, src] of [
-            ["video/webm", v.dataset.webm],
-            ["video/mp4", v.dataset.mp4],
-          ] as const) {
-            if (!src) continue;
-            const source = document.createElement("source");
-            source.type = type;
-            source.src = src;
-            v.append(source);
-          }
-          v.addEventListener(
-            "playing",
-            () => v.closest(".scene-media")?.setAttribute("data-playing", ""),
-            { once: true },
-          );
-          v.load();
-        }
-        v.play().catch(() => {});
-      }
-    };
 
     const show = (next: number) => {
       if (next === index) return;
@@ -131,19 +79,14 @@ export function ShowcaseController() {
           el.setAttribute("aria-pressed", String(on));
           continue;
         }
+        // The outgoing window stays on its page until it has faded out.
+        if (el.classList.contains("scene-media"))
+          el.toggleAttribute("data-out", !on && el.hasAttribute("data-on"));
         el.toggleAttribute("data-on", on);
         // Copy rises in only on a switch, never on first paint.
         el.toggleAttribute("data-enter", on);
         if (el.classList.contains("scene-panel")) el.inert = !on;
       }
-      // The outgoing loop stops now; the incoming one starts only once the
-      // scroll settles, so loading and decoding never compete with scrolling.
-      for (const s of slugs) {
-        const v = videoOf(s);
-        if (v && !v.paused) v.pause();
-      }
-      clearTimeout(settle);
-      settle = setTimeout(syncVideo, SETTLE_MS);
     };
 
     /** 0 at the top of the track, 1 when its last scene is reached. */
@@ -269,8 +212,10 @@ export function ShowcaseController() {
       tick = requestAnimationFrame(step);
       const dt = last ? now - last : 0;
       last = now;
+      const held = holdsScreen();
+      if (held) root.dataset.seen = "";
       if (overCopy() || focused || document.hidden || jumping) return;
-      if (!holdsScreen()) return;
+      if (!held) return;
       elapsed += dt;
       thumbNav?.style.setProperty(
         "--scene-p",
@@ -299,10 +244,24 @@ export function ShowcaseController() {
       if (e.pointerType !== "mouse") return;
       px = e.clientX;
       py = e.clientY;
+      if (motion && !lean) lean = requestAnimationFrame(leanStage);
     };
     const onOut = () => {
       px = -1;
       py = -1;
+      if (motion && !lean) lean = requestAnimationFrame(leanStage);
+    };
+    // motion-id: scene-artifact. The window leans toward the pointer (-1 to 1
+    // each way from the middle of the screen; CSS eases it), and back to rest
+    // when it leaves.
+    let lean = 0;
+    const leanStage = () => {
+      lean = 0;
+      const away = px < 0;
+      const x = away ? 0 : (px / window.innerWidth) * 2 - 1;
+      const y = away ? 0 : (py / window.innerHeight) * 2 - 1;
+      stage?.style.setProperty("--mx", x.toFixed(3));
+      stage?.style.setProperty("--my", y.toFixed(3));
     };
     const overCopy = () => {
       if (px < 0) return false;
@@ -327,6 +286,12 @@ export function ShowcaseController() {
       if (!root.contains(e.relatedTarget as Node | null)) focused = false;
     };
 
+    const onFaded = (e: TransitionEvent) => {
+      const el = e.target as Element;
+      if (e.propertyName === "opacity" && el.matches(".scene-media[data-out]"))
+        el.removeAttribute("data-out");
+    };
+
     const onClick = (e: Event) => {
       const target = e.target as Element;
       const btn = target.closest<HTMLElement>(".scene-thumb");
@@ -340,20 +305,13 @@ export function ShowcaseController() {
 
     const io = new IntersectionObserver(
       ([entry]) => {
-        inView = !!entry?.isIntersecting;
-        runCountdown(inView);
-        syncVideo();
+        runCountdown(!!entry?.isIntersecting);
       },
       { threshold: 0 },
     );
 
-    const onVisibility = () => syncVideo();
-    const onLoad = () => {
-      loaded = true;
-      syncVideo();
-    };
-
     root.addEventListener("click", onClick);
+    root.addEventListener("transitionend", onFaded);
     root.addEventListener("pointermove", onMove, { passive: true });
     root.addEventListener("pointerleave", onOut);
     root.addEventListener("focusin", onFocusIn);
@@ -364,29 +322,26 @@ export function ShowcaseController() {
       onScroll();
     };
     window.addEventListener("resize", onResize);
-    document.addEventListener("visibilitychange", onVisibility);
-    if (!loaded) window.addEventListener("load", onLoad, { once: true });
     io.observe(pin);
     resetCountdown();
     root.dataset.ready = "";
+    if (motion) root.dataset.play = "";
     onScroll();
-    syncVideo();
 
     return () => {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(tick);
-      clearTimeout(settle);
+      cancelAnimationFrame(lean);
       clearTimeout(quiet);
       io.disconnect();
       root.removeEventListener("click", onClick);
+      root.removeEventListener("transitionend", onFaded);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onOut);
       root.removeEventListener("focusin", onFocusIn);
       root.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("load", onLoad);
     };
   }, []);
 

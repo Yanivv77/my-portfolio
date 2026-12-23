@@ -1022,103 +1022,209 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   opacity: 1;
 }
 
-/* A scene without a product screen plays its loop inside the same floating
-   window: the poster holds the window's size, the loop fades in over it
-   once it plays. */
-.scene-window {
+/* motion-id: scene-artifact */
+/* A browser window with the project's name on its bar and the real site on
+   its page. It turns slightly toward the copy, and leans with the mouse. */
+.scene-site {
+  --bar: var(--space-6);
   position: relative;
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  border-radius: var(--radius);
 }
 
-.scene-window img {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-}
-
-.scene-window-video {
+/* The shadow and edge stand behind the page as their own layer: on the
+   composited page itself they make its small print soft. */
+.scene-site::before {
+  content: "";
   position: absolute;
   inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-  /* A window shorter than 16:9 crops the still from the bottom; so must the
-     loop, or its ring rises into the readout. */
-  object-position: 50% 0;
-  opacity: 0;
-  transition: opacity var(--dur-reveal) var(--ease-out);
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 var(--hairline) color-mix(in oklab, var(--fg) 30%, transparent),
+    var(--shadow-artifact),
+    var(--shadow-artifact);
 }
 
-.scene-media[data-playing] .scene-window-video {
-  opacity: 1;
-}
-
-/* A real result, written in the render's empty corner. Sized by the window
-   (cqi), so it keeps its place beside the object at every width. */
-.scene-readout {
-  position: absolute;
-  inset: 0;
-  container-type: size;
+.scene-bar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: var(--bar);
+  padding-inline: var(--space-3);
+  border-start-start-radius: var(--radius);
+  border-start-end-radius: var(--radius);
+  background: color-mix(in oklab, var(--bg) 84%, var(--fg));
   color: var(--fg);
-}
-
-.scene-readout > p {
-  position: absolute;
-  inset-block-start: 5.5cqb;
-  inset-inline-start: 4.5cqi;
-  display: grid;
-  row-gap: 0.8cqi;
-}
-
-.scene-readout-label,
-.scene-readout-note {
-  font-size: max(var(--text-xs), 1.9cqi);
-  line-height: 1.3;
-}
-
-.scene-readout-note {
-  color: var(--fg-muted);
-}
-
-.scene-readout-value {
-  color: var(--accent);
-  /* Small enough to stay clear of the ring through the whole camera sway. */
-  font-size: 4.4cqi;
-  font-weight: var(--weight-voice);
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
   line-height: 1;
 }
 
-/* Small windows: the label and the value; the note, at its smallest readable
-   size, would run into the ring. */
-@container (max-width: 46rem) {
-  .scene-readout-note {
-    display: none;
+.scene-bar img {
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  border-radius: var(--space-1);
+}
+
+.scene-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.scene-dots {
+  inline-size: calc(2.5 * var(--space-4));
+  block-size: var(--space-2);
+  margin-inline-end: var(--space-1);
+  background: radial-gradient(
+      circle closest-side,
+      color-mix(in oklab, var(--fg) 45%, transparent) 90%,
+      transparent
+    )
+    0 0 / calc(100% / 3) 100%;
+}
+
+.scene-page {
+  position: relative;
+  overflow: hidden;
+  border-end-start-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+
+/* motion-id: scene-steps */
+/* Both pages, one above the other. At rest the second shows: the result. */
+.scene-reel {
+  block-size: 200%;
+  transform: translateY(-50%);
+  will-change: transform;
+}
+
+.scene-reel img {
+  display: block;
+  inline-size: 100%;
+  block-size: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.scene-reel img[data-focus="left"] {
+  object-position: left top;
+}
+
+.scene-reel img[data-focus="right"] {
+  object-position: right top;
+}
+
+/* What each page shows, in plain words, under the window. */
+.scene-steps {
+  --step-off: 0.6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--fg);
+  text-shadow: 0 1px 16px var(--shadow);
+}
+
+.scene-steps li {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: var(--hairline) solid var(--line-strong);
+}
+
+/* The line of light over a caption fills while its page is on. */
+.scene-steps li::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--hairline)) 0 auto;
+  block-size: var(--hairline);
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.scene-step-n {
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-site {
+    transition:
+      transform var(--dur-reveal) var(--ease-out),
+      scale var(--dur-reveal) var(--ease-out);
+    animation: artifact-bob var(--dur-float) var(--ease-breathe) infinite
+      alternate;
+  }
+  /* The first page holds, then slides up to the second, once per visit. */
+  .showcase[data-play] .scene-media:is([data-on], [data-out]) {
+    .scene-reel {
+      animation: page-slide var(--dur-scene) var(--ease-drawer)
+        var(--dur-page-hold) backwards;
+    }
+    .scene-steps li:first-child {
+      animation: step-leave var(--dur-scene) var(--ease-out)
+        var(--dur-page-hold) both;
+    }
+    .scene-steps li:last-child {
+      animation: step-enter var(--dur-scene) var(--ease-out)
+        var(--dur-page-hold) backwards;
+    }
+    .scene-steps li:first-child::before {
+      animation: step-fill var(--dur-page-hold) linear backwards;
+    }
+    .scene-steps li:last-child::before {
+      animation: step-fill var(--dur-scene) var(--ease-drawer)
+        var(--dur-page-hold) backwards;
+    }
+  }
+  /* The first project waits until the section is on screen. */
+  .showcase[data-play]:not([data-seen])
+    :is(.scene-reel, .scene-steps li, .scene-steps li::before) {
+    animation-play-state: paused !important;
   }
 }
 
-/* Phones: a whole app screen is unreadable at this width, so the window
-   zooms onto the part that matters, past the app's own sidebar. */
-@media (max-width: 599px) {
-  .scene-window[data-screen] {
-    aspect-ratio: 16 / 10;
+@keyframes page-slide {
+  from {
+    transform: none;
   }
-  .scene-window[data-screen] img {
-    inline-size: 215%;
-    max-inline-size: none;
-    margin-inline-start: -26%;
+}
+
+@keyframes step-leave {
+  from {
+    opacity: 1;
   }
-  /* A right-to-left app: its figures start on the right. */
-  .scene-window[data-screen][data-rtl] img {
-    margin-inline-start: -88%;
+  to {
+    opacity: var(--step-off);
+  }
+}
+
+@keyframes step-enter {
+  from {
+    opacity: var(--step-off);
+  }
+}
+
+@keyframes step-fill {
+  from {
+    transform: scaleX(0);
   }
 }
 
 /* motion-id: scene-artifact */
-/* The product leads: its real screen floats alone in the scene's world,
-   in place of the rendered object. Tilted a little toward the
-   copy, edged in the world's glow, and drifting slowly while it rests.
-   Phones: the same screen, flat and centered in the framed plate. */
+/* The product leads: its real site, in a window floating in the scene's
+   world, in place of the rendered object. */
 .scene-artifact {
   display: none;
 }
@@ -1128,10 +1234,13 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     position: absolute;
     inset: 0;
     display: grid;
-    place-items: center;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    row-gap: var(--space-3);
     /* More room above than below: the window floats upward. */
-    padding: var(--space-6) var(--space-3) var(--space-4);
+    padding: var(--space-5) var(--gutter) var(--space-2);
     perspective: var(--artifact-depth);
+    container-type: size;
     background: radial-gradient(
       closest-side,
       color-mix(in oklab, var(--fg) 11%, transparent),
@@ -1139,40 +1248,44 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
       transparent
     );
   }
-  /* The same lit, slightly turned window as on wide screens. */
-  .scene-window {
-    inline-size: auto;
-    block-size: auto;
-    max-inline-size: 100%;
-    max-block-size: 100%;
-    border-radius: var(--radius);
-    transform: rotateY(-7deg) rotateX(3deg) rotateZ(-0.5deg);
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--fg) 60%, transparent),
-      0 0 var(--space-3) color-mix(in oklab, var(--fg) 15%, transparent),
-      0 0 var(--space-6) color-mix(in oklab, var(--fg) 9%, transparent),
-      var(--shadow-artifact);
-  }
-  .scene-window {
-    inline-size: 100%;
-  }
   .scene-media:has(.scene-artifact) :is(.scene-still, .scene-video) {
     display: none;
   }
 }
 
-/* Tablets: the window keeps a margin of stage round it instead of running
-   edge to edge. */
-@media (min-width: 600px) and (max-width: 959px) {
-  .scene-window {
-    max-inline-size: 82%;
+/* Phones: the window takes the screen's width and the page is cropped at the
+   sides, so its words stay readable; one caption at a time. */
+@media (max-width: 599px) {
+  .scene-site {
+    inline-size: 100%;
+  }
+  .scene-page {
+    flex: 1;
+    min-block-size: 0;
+  }
+  .scene-steps {
+    --step-off: 0;
+    grid-template-columns: 1fr;
+    inline-size: 100%;
+  }
+  .scene-steps li {
+    grid-area: 1 / 1;
+  }
+  .scene-steps li:first-child {
+    opacity: 0;
   }
 }
 
-@media (max-width: 959px) and (prefers-reduced-motion: no-preference) {
-  .scene-window {
-    animation: artifact-bob var(--dur-float) var(--ease-breathe) infinite
-      alternate;
+/* Tablets: the whole page, as large as the stage's height allows. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .scene-artifact > :is(.scene-site, .scene-steps) {
+    inline-size: min(100cqi, (100cqb - 7rem) * 16 / 9);
+  }
+  .scene-site {
+    align-self: end;
+  }
+  .scene-page {
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -1205,7 +1318,8 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
       56vw,
       var(--artifact-max),
       100% - var(--artifact-start) - var(--shell-edge) - var(--rail-clear),
-      (55svh - clamp(var(--space-6), 7vh, var(--space-7))) * 16 / 9
+      (55svh - clamp(var(--space-6), 7vh, var(--space-7)) - var(--space-6)) *
+        16 / 9
     );
   }
 
@@ -1217,27 +1331,32 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     inline-size: var(--artifact-size);
     perspective: var(--artifact-depth);
   }
+  .scene-site {
+    transform: rotateX(calc(3deg - var(--my, 0) * 3deg))
+      rotateY(calc(-7deg + var(--mx, 0) * 5deg));
+  }
+  .scene-page {
+    aspect-ratio: 16 / 9;
+  }
+  .scene-steps {
+    position: absolute;
+    inset: calc(100% + var(--space-5)) 0 auto;
+  }
 
   /* Under 700px tall the section doesn't pin and the copy fills most of
-     the height: the window stays to the lower 45%. */
+     the height: the window stays to the lower 45% and starts past the
+     longest line of copy. */
   @media (max-height: 699px) {
     .showcase-pin {
+      --artifact-start: calc(
+        var(--shell-edge) + 8.4 * var(--text-showcase) + var(--space-6)
+      );
       --artifact-size: min(
         48vw,
         var(--artifact-max),
         100% - var(--artifact-start) - var(--shell-edge) - var(--rail-clear),
-        (45svh - clamp(var(--space-6), 7vh, var(--space-7))) * 16 / 9
-      );
-    }
-  }
-
-  /* Short screens: the title sits close above the screen, so the screen
-     starts just past the end of the longest title ("AI Customer Support" is
-     about 8.7 of its font size) and its float can never reach the words. */
-  @media (max-height: 800px) {
-    .showcase-pin {
-      --artifact-start: calc(
-        var(--shell-edge) + 8.4 * var(--text-showcase) + var(--space-6)
+        (45svh - clamp(var(--space-6), 7vh, var(--space-7)) - var(--space-6)) *
+          16 / 9
       );
     }
   }
@@ -1260,21 +1379,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     pointer-events: none;
   }
 
-  .scene-window {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    border-radius: var(--radius);
-    transform: rotateY(-9deg) rotateX(4deg) rotateZ(-0.6deg);
-    box-shadow:
-      0 0 0 var(--hairline) color-mix(in oklab, var(--fg) 60%, transparent),
-      /* The bloom: the light behind just touches the screen's edges, so
-         they stay crisp. */
-        0 0 var(--space-4) color-mix(in oklab, var(--fg) 16%, transparent),
-      0 0 var(--space-7) color-mix(in oklab, var(--fg) 10%, transparent),
-      var(--shadow-artifact);
-  }
-
   /* Where the product has a screen, the screen is the scene: the render and
      its loop step aside, leaving the world's color and light (the
      controller doesn't load or play a hidden loop). */
@@ -1284,11 +1388,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 }
 
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
-  .scene-window {
-    animation: artifact-float var(--dur-float) var(--ease-breathe) infinite
-      alternate;
-  }
-
   /* On a switch the screen rises into place after the object. */
   .scene-media[data-on] .scene-artifact {
     animation: artifact-enter var(--dur-scene) var(--ease-out) both;
@@ -1302,8 +1401,9 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
    Transforms and opacity only; still under reduced motion. */
 .scene-dust {
   position: absolute;
-  /* Above, right of and below the window, never left: the copy is there. */
-  inset: -12% -25% -30% 0;
+  /* Above and right of the window, never left or below: the copy and the
+     captions are there. */
+  inset: -12% -25% 0 0;
   z-index: -1;
   pointer-events: none;
 }
@@ -1312,7 +1412,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
    starts low enough that its drift never reaches the words. */
 @media (max-width: 959px) {
   .scene-dust {
-    inset: var(--space-6) 0 0;
+    inset: var(--space-6) 0 var(--space-7);
   }
 }
 
@@ -1488,13 +1588,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 /* A clearly visible float: it rises about 48px while turning from facing
    the copy to almost square-on, then settles back. */
-@keyframes artifact-float {
-  to {
-    transform: rotateY(-2deg) rotateX(-1deg) rotateZ(0.4deg)
-      translateY(calc(-1 * var(--space-7)));
-  }
-}
-
 @keyframes artifact-enter {
   from {
     opacity: 0;
@@ -4905,6 +4998,11 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     :is(.scene-still, .scene-video) {
     scale: 1.04;
   }
+  /* motion-id: scene-artifact */
+  /* Pointing at the project brings its window a little closer. */
+  .showcase:has(.scene-link:hover) .scene-media[data-on] .scene-site {
+    scale: 1.02;
+  }
   /* motion-id: showcase-progress */
   /* A thumbnail you point at draws its own ring of light. */
   .scene-thumb:not([aria-pressed="true"]) .scene-ring {
@@ -5290,30 +5388,32 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
   }
 }
 
+/* Pinned phones: the window takes the height left after the copy and the
+   thumbnails, so the site is as large as the screen allows. */
+@media (max-width: 599px) and (min-height: 560px) {
+  .showcase-media {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+    max-block-size: 100vw;
+    container-type: normal;
+  }
+}
+
 /* Short tablet-width screens: a smaller window, so copy, window and
    thumbnails still fit the pinned screen together. */
 @media (min-width: 600px) and (max-width: 959px) and (max-height: 820px) {
   .showcase-media {
     aspect-ratio: 2.6;
   }
-  .scene-window {
-    max-inline-size: 56%;
-  }
 }
 
 /* Short pinned phones and tablet-width windows (browser toolbars showing):
    tighter spacing and a shallower stage, so the copy, the window and the
    thumbnails with the rail all fit the pinned screen together. */
-@media (max-width: 599px) and (min-height: 560px) and (max-height: 860px) {
-  .showcase-media {
-    aspect-ratio: 16 / 9;
-  }
-}
-
 @media (max-width: 599px) and (min-height: 560px) and (max-height: 860px),
   (max-width: 959px) and (min-height: 700px) and (max-height: 860px) {
   .scene-artifact {
-    padding-block: var(--space-4) var(--space-2);
+    padding-block-start: var(--space-6);
   }
   .showcase-panels {
     padding-top: var(--space-4);
@@ -5338,14 +5438,6 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
   .showcase {
     --thumb: var(--space-7);
   }
-  .showcase-media {
-    aspect-ratio: 2.1;
-    /* The window floats up out of its stage: clear of the copy above. */
-    margin-block-start: var(--space-3);
-  }
-  .scene-artifact {
-    padding-block: var(--space-3);
-  }
   .scene-panel {
     gap: var(--space-3);
   }
@@ -5354,16 +5446,16 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
   }
 }
 
-/* Phones under 720px of page (most iPhones with Safari's bars showing): the
-   figure gives way, so the section still pins and scrolling still walks the
-   projects. Under 640px the outcome goes too. Both are in the case study. */
-@media (max-width: 599px) and (min-height: 560px) and (max-height: 719px) {
+/* Phones up to 860px of page: the figure gives way to the site, which says
+   more. Under 720px (most iPhones with Safari's bars showing) the outcome
+   goes too. Both are in the case study. */
+@media (max-width: 599px) and (min-height: 560px) and (max-height: 860px) {
   .scene-panel .scene-metric {
     display: none;
   }
 }
 
-@media (max-width: 599px) and (min-height: 560px) and (max-height: 639px) {
+@media (max-width: 599px) and (min-height: 560px) and (max-height: 719px) {
   .scene-panel .scene-outcome {
     display: none;
   }
