@@ -110,8 +110,8 @@ html:has(.showcase[data-world="estate"], main[data-world="estate"]) {
   --aura-cool: var(--aura-estate);
 }
 
-html:has(.showcase[data-world="scout"], main[data-world="scout"]) {
-  --aura-cool: var(--aura-scout);
+html:has(.showcase[data-world="idearank"], main[data-world="idearank"]) {
+  --aura-cool: var(--aura-idearank);
 }
 
 .aura {
@@ -942,8 +942,8 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   background-color: var(--world-estate);
 }
 
-.scene-media[data-world="scout"] {
-  background-color: var(--world-scout);
+.scene-media[data-world="idearank"] {
+  background-color: var(--world-idearank);
 }
 
 .scene-media[data-world="support"] {
@@ -964,9 +964,9 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   block-size: 100svh;
 }
 
-.showcase[data-world="scout"] {
-  --world: var(--world-scout);
-  --glow: var(--glow-scout);
+.showcase[data-world="idearank"] {
+  --world: var(--world-idearank);
+  --glow: var(--glow-idearank);
 }
 
 .showcase[data-world="support"] {
@@ -1042,6 +1042,9 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+  /* A window shorter than 16:9 crops the still from the bottom; so must the
+     loop, or its ring rises into the readout. */
+  object-position: 50% 0;
   opacity: 0;
   transition: opacity var(--dur-reveal) var(--ease-out);
 }
@@ -1061,7 +1064,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 .scene-readout > p {
   position: absolute;
-  inset-block-start: 8cqb;
+  inset-block-start: 5.5cqb;
   inset-inline-start: 4.5cqi;
   display: grid;
   row-gap: 0.8cqi;
@@ -1079,14 +1082,16 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 .scene-readout-value {
   color: var(--accent);
-  font-size: 5.2cqi;
+  /* Small enough to stay clear of the ring through the whole camera sway. */
+  font-size: 4.4cqi;
   font-weight: var(--weight-voice);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-/* Phones: the label and the value; the note would run into the object. */
-@media (max-width: 599px) {
+/* Small windows: the label and the value; the note, at its smallest readable
+   size, would run into the ring. */
+@container (max-width: 46rem) {
   .scene-readout-note {
     display: none;
   }
@@ -4409,10 +4414,10 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   --glow: var(--glow-estate);
 }
 
-.cs[data-world="scout"],
-.next-link[data-world="scout"] {
-  --world: var(--world-scout);
-  --glow: var(--glow-scout);
+.cs[data-world="idearank"],
+.next-link[data-world="idearank"] {
+  --world: var(--world-idearank);
+  --glow: var(--glow-idearank);
 }
 
 .cs[data-world="support"],
@@ -4973,11 +4978,11 @@ html[data-nav-settle]
   }
   /* Each render's object sits elsewhere: The valuation's plates center ~58% across
      (p â 68%; its ring is a wide ellipse, trimmed evenly at both edges),
-     Scout's ~65% (p â 84.5%). */
+     IdeaRank's lifted tile ~65% (p â 84.5%). */
   .scene-media[data-world="estate"] :is(.scene-still, .scene-video) {
     object-position: 68% 50%;
   }
-  .scene-media[data-world="scout"] :is(.scene-still, .scene-video) {
+  .scene-media[data-world="idearank"] :is(.scene-still, .scene-video) {
     object-position: 84.5% 50%;
   }
 }
@@ -5251,7 +5256,7 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
   .scene-media[data-world="estate"] {
     --cx: 0.58;
   }
-  .scene-media[data-world="scout"] {
+  .scene-media[data-world="idearank"] {
     --cx: 0.651;
   }
   .scene-media :is(.scene-still, .scene-video),

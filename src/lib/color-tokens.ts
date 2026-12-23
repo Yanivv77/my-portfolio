@@ -51,8 +51,8 @@ export const palette = {
    */
   "world-estate": [0.175, 0.045, 262],
   "glow-estate": [0.72, 0.17, 45],
-  "world-scout": [0.21, 0.04, 248],
-  "glow-scout": [0.72, 0.17, 45],
+  "world-idearank": [0.21, 0.04, 248],
+  "glow-idearank": [0.72, 0.17, 45],
   "world-support": [0.19, 0.045, 255],
   "glow-support": [0.72, 0.17, 45],
   /** The UI's ring of light (portrait, thumbnails, rail, focus): the accent. */
@@ -69,7 +69,7 @@ export const palette = {
   "aura-ember": [0.66, 0.17, 42, 0.2],
   "aura-support": [0.62, 0.13, 250, 0.34],
   "aura-estate": [0.6, 0.12, 262, 0.3],
-  "aura-scout": [0.64, 0.11, 242, 0.3],
+  "aura-idearank": [0.64, 0.11, 242, 0.3],
   /**
    * The shader aura, the site's instrument (WebGL; the fields above are its
    * fallback). Its ground is the page ink (bg), so the hero, the sticky bars

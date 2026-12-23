@@ -3,8 +3,8 @@ import "server-only";
 import { z } from "zod";
 
 import { assertNoTodos } from "@/lib/todo";
+import { idearank } from "./idearank";
 import { caseStudySchema, type CaseStudy } from "./schema";
-import { scout } from "./scout";
 import { support } from "./support";
 import { valuation } from "./valuation";
 
@@ -23,7 +23,7 @@ const parsed = z
       seen.add(s.slug);
     }
   })
-  .safeParse([valuation, support, scout]);
+  .safeParse([valuation, support, idearank]);
 
 if (!parsed.success) {
   throw new Error(

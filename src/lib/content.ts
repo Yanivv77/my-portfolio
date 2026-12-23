@@ -116,7 +116,7 @@ const raw = {
     // The portrait (public/media/me/portrait.jpg) is rendered by the shared
     // <Portrait /> on Home and About.
     intro: [
-      "I’m a full-stack developer who builds AI for production: document extraction, LLM pipelines and browser agents. I’ve shipped SaaS for 3+ years, across the frontend, the backend and the AI.",
+      "I’m a full-stack developer who builds AI for production: document extraction, LLM pipelines and support agents that know when to hand off. I’ve shipped SaaS for 3+ years, across the frontend, the backend and the AI.",
       "Most of that time has been in real-estate tech. At Siftt.Ai I took an AI underwriting platform for commercial real estate from its first investor demo to a product clients use.",
     ],
     principles: [

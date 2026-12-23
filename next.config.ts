@@ -11,9 +11,17 @@ const nextConfig: NextConfig = {
   experimental: { viewTransition: true },
   // No "X-Powered-By: Next.js" on every response.
   poweredByHeader: false,
-  // The Siftt case study was replaced; its old links land on Selected work.
+  // Replaced case studies: Siftt's old links land on Selected work, Scout's
+  // on the case study that took its place.
   async redirects() {
-    return [{ source: "/work/siftt", destination: "/#work", permanent: false }];
+    return [
+      { source: "/work/siftt", destination: "/#work", permanent: false },
+      {
+        source: "/work/scout",
+        destination: "/work/idearank",
+        permanent: false,
+      },
+    ];
   },
   // Baseline response headers. Only the frame-ancestors part of a CSP is
   // set: the site can't be framed elsewhere, and nothing it loads is

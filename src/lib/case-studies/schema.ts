@@ -32,7 +32,7 @@ export const demoSchema = z.discriminatedUnion("status", [
     /** Optional: every current browser plays the MP4. */
     webm: localPath.endsWith(".webm").optional(),
     poster: imageSchema,
-    durationSec: z.number().min(15).max(30),
+    durationSec: z.number().min(10).max(30),
     /** Text alternative: what the recording shows, step by step. */
     transcript: z.array(text).min(2),
     /** Shown under the recording, e.g. that its figures are sample data. */

@@ -179,7 +179,7 @@ function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
 
 const WORLDS: Record<string, keyof typeof palette> = {
   estate: "glow-estate",
-  scout: "glow-scout",
+  idearank: "glow-idearank",
   support: "glow-support",
 };
 

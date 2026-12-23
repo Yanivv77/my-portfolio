@@ -6,11 +6,11 @@
  * Teasers follow "show the end result": a real screen of the work when one
  * exists, otherwise the case study's
  * render until a key screen is supplied (docs/notes/MISSING_CONTENT.md). Renders are
- * generated: a Gemini still and a video loop, or, for the valuation, a 3D scene
- * made in Blender. No people, text or logos.
+ * generated: a Gemini still and a video loop, or, for the valuation and
+ * IdeaRank, a 3D scene made in Blender. No people, text or logos.
  */
 
-export type World = "estate" | "scout" | "support";
+export type World = "estate" | "idearank" | "support";
 
 type Picture = {
   src: string;
@@ -35,7 +35,7 @@ export type CaseVisual = {
 /** Each world's artwork, by file name. */
 const ART: Record<World, string> = {
   estate: "estate-block",
-  scout: "scout-future",
+  idearank: "idearank-tiles",
   support: "support-future",
 };
 
@@ -64,8 +64,8 @@ const still = (world: World, alt: string) => ({
 
 const ESTATE_ALT =
   "A miniature Tel Aviv block at dusk: a few buildings lit in amber, one glowing orange under a ring of light";
-const SCOUT_ALT =
-  "A titanium optical scanner in a gimbal, an amber ring of light deep inside its lens";
+const IDEARANK_ALT =
+  "Dark slate-blue tiles scattered on the ground, one lifted out and glowing orange inside a ring of light";
 const SUPPORT_ALT =
   "A frosted glass message capsule with a gold seal, a second one behind it";
 
@@ -81,10 +81,11 @@ const VISUALS: Record<string, CaseVisual> = {
     },
     teaser: { ...still("estate", ESTATE_ALT), kind: "render" },
   },
-  scout: {
-    world: "scout",
-    scene: scene("scout", SCOUT_ALT),
-    teaser: { ...still("scout", SCOUT_ALT), kind: "render" },
+  idearank: {
+    world: "idearank",
+    scene: scene("idearank", IDEARANK_ALT),
+    thumbnail: "/media/hero/idearank-tile.webp",
+    teaser: { ...scene("idearank", IDEARANK_ALT), kind: "render" },
   },
   "ai-customer-support": {
     world: "support",

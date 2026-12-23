@@ -1,12 +1,14 @@
 # Missing content
 
-80 placeholders in the content files (plus the 7 trace slots below). Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
+20 placeholders in the content files. Each one renders on the page as a highlighted `[[TODO: …]]`. Builds allow placeholders by default, including on Vercel. To require complete content, set `REQUIRE_COMPLETE_CONTENT=1` when building; the error lists remaining placeholders and their paths. `ALLOW_TODOS=1` overrides that check for previews.
 
 **Update 2026-12-22:** the Siftt case study was replaced by Israeli Real-Estate Valuation (`src/lib/case-studies/valuation.ts`), so the Siftt case items below no longer apply (the job stays on About). Still missing: how people check an asking price today, the valuation's measured accuracy, and 2–3 learnings.
 
 **Update 2026-12-23:** the valuation app was redesigned, so its media was replaced (`public/media/work/estate/*-v2.*`). The demo is now the 21-second film that opens the app's README (1920 × 1080, silent loop, Hebrew captions, MP4 and WebM). Its figures come from a real report on Ibn Gabirol 100. The three result screens are one live run: Dizengoff 50, Tel Aviv, 85 m², 3.5 rooms, no condition set, asking ₪5,200,000. Use those inputs to retake them.
 
-**Where to edit:** `src/lib/case-studies/valuation.ts`, `scout.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
+**Update 2026-12-23, IdeaRank:** the Scout case study was replaced by IdeaRank (`src/lib/case-studies/idearank.ts`), so the Scout items are gone from this file, and with them the agent trace, whose code no longer exists. The numbers of the other items are unchanged. What IdeaRank still needs is under "IdeaRank" below.
+
+**Where to edit:** `src/lib/case-studies/valuation.ts`, `idearank.ts`, `support.ts` and `src/lib/content.ts`. Replace the `todo("…")` call with the real text.
 
 Format: **page → section → what I need from you.**
 
@@ -19,10 +21,10 @@ These aren't placeholders, but please confirm or correct them:
 3. **Role label "AI engineer"** (you asked me to pick). I didn't write "Senior": the resume shows 3+ years, and the label should hold up in an interview. Change `subject.role` if you prefer something else.
 4. **Siftt trade-off wording.** I wrote three trade-offs from the facts you gave, for mapping transparency, human sign-off and validation agents. They're flagged "confirm or correct" (items 13–15 below).
 5. **"How I work"** (About). These four principles are paraphrased from your own READMEs ("the model proposes, Python decides", "code does the numbers, AI does the words", Zod at every boundary, golden evals). Make sure they sound like you.
-6. **Scout's stack.** The brief says Scout is built on _browser-use and agent-reach_. The Scout README says **Vercel eve + Browser Use cloud browser + Gemini**, and `agent-reach` doesn't appear anywhere in the repo. I went with the README. Add agent-reach back if it's used.
+6. **Scout's stack.** No longer applies: IdeaRank replaced Scout.
 7. **The AI Customer Support demo and screenshots** come from that project's own _sample-data mode_ (invented customers). The on-screen numbers (47 handled, 91%, 13 s) are sample data and are labelled that way. I did **not** use them as impact metrics.
 8. **co-helper is left out on purpose.** Its README describes a screen-capture "interview copilot" that streams answers to a second screen during interviews. On a portfolio aimed at interviewers, that's likely to hurt you. Tell me if you want it in anyway.
-9. **Section headlines** (the book's "bottom line up front"). I wrote nine, each from facts already on its page: e.g. Scout's "Ask a language model for open roles and it will invent some." and Siftt's "Every number shows its source, and a person signs off before it reaches the workbook." They're in the `headlines` field of each `src/lib/case-studies/*.ts`. Reword them freely, and add one for each section without one as you fill in the facts.
+9. **Section headlines** (the book's "bottom line up front"). I wrote nine, each from facts already on its page: e.g. IdeaRank's "People decide the order, AI helps with the words." and Siftt's "Every number shows its source, and a person signs off before it reaches the workbook." They're in the `headlines` field of each `src/lib/case-studies/*.ts`. Reword them freely, and add one for each section without one as you fill in the facts.
 
 ## Added in the content pass (2026-12-01)
 
@@ -32,43 +34,11 @@ These aren't placeholders, but please confirm or correct them:
 | Siftt → challenges                    | The old pain in plain words (challenge 1), and the business goal (challenge 3)                                                       |
 | Siftt → before                        | How analysts did this without Siftt, in one or two sentences                                                                         |
 | Siftt → process                       | One thing that didn't work the first time, and the fix                                                                               |
-| Scout → result                        | A close-up of two match cards (reasons and gaps)                                                                                     |
-| Home → Siftt and Scout cards          | One key screen each (Siftt: synthetic deal), ≥ 2560 px wide, to replace the render on the card (`src/lib/case-visuals.ts`, `teaser`) |
+| Home → Siftt card                     | One key screen (synthetic deal), ≥ 2560 px wide, to replace the render on the card (`src/lib/case-visuals.ts`, `teaser`) |
 | AI Customer Support → result          | A knowledge-base editor screenshot, sample data, ≥ 2560 px wide                                                                      |
 | AI Customer Support → all screenshots | Re-captures ≥ 2560 px wide (retina check, `tests/10` is marked fixme until then)                                                     |
 
-**Scout and AI Customer Support** (template carried over): each needs the business goal for its third or fourth "How might we" and its one "what broke / the fix". Scout's subtitle also needs one number (e.g. time per company).
-
-## Agent trace (`content/traces/scout.json`), not on the page right now
-
-**Update 2026-12-01:** the Home hero is now the case-study showcase, so the trace panel no longer renders. Its code (`AgentTrace.tsx`, `AgentTraceReplay.tsx`, `src/lib/traces.ts`) is kept so a recorded run can go on the Scout case study later. The notes below still apply if you record one.
-
-The panel replays one real Scout run. Until this file exists, the panel shows 7 placeholder slots: the run label, 4 events and 2 ranked roles, each with a reason. These aren't counted in the 80 above. Record one real run and save it in this shape (validated with Zod in `src/lib/traces.ts`):
-
-```json
-{
-  "run": { "label": "acme.com/careers" },
-  "events": [
-    { "t": 0, "kind": "step", "text": "Find the careers board" },
-    { "t": 1800, "kind": "visit", "text": "acme.com/careers" },
-    { "t": 4200, "kind": "tool", "text": "search(\"TypeScript\")" }
-  ],
-  "result": [
-    {
-      "rank": 1,
-      "title": "Senior AI Engineer",
-      "reason": "Matches TS + agents"
-    }
-  ]
-}
-```
-
-- `events`: 2–12 entries.
-- `t`: milliseconds since the run started, or `null` if you don't know it.
-- `kind`: one of `step`, `visit` or `tool`.
-- `result`: 1–3 entries.
-
-The example values only show the format. Use your real run.
+**AI Customer Support** (template carried over): it needs the business goal for its third or fourth "How might we" and its one "what broke / the fix".
 
 ## Siftt (`/work/siftt`, Home card)
 
@@ -111,28 +81,16 @@ The example values only show the format. Use your real run.
 | 31  | failure-modes                                          | What you changed                                                                                                                                                                   |
 | 32  | learnings                                              | 2–3 things you'd tell someone building document AI for finance                                                                                                                     |
 
-## Scout (`/work/scout`, Home card)
+## IdeaRank (`/work/idearank`, Home card)
 
-| #   | Section                                   | What I need                                                                                                                    |
-| --- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 33  | card → metric                             | One headline number (`value`) and what it measures (`label`), e.g. median seconds per company, or success rate across N boards |
-| 34  | card                                      | Poster of the results view (ranked roles + live browser panel). Screenshots of the `?demo=results` state would work            |
-| 35  | hero                                      | The measured result                                                                                                            |
-| 36  | demo                                      | 15–30 s muted recording of a live run: company URL → agent browsing the board → ranked results                                 |
-| 37  | meta                                      | Your role (solo project?)                                                                                                      |
-| 38  | meta                                      | Team (solo?)                                                                                                                   |
-| 39  | meta                                      | When, and how long it took                                                                                                     |
-| 40  | meta                                      | GitHub repo URL (the local `job-browser` folder isn't a git repo)                                                              |
-| 41  | meta                                      | Live URL, if public                                                                                                            |
-| 42  | before                                    | How you (or job seekers) did this before: manual board searches? Aggregators? How long per company?                            |
-| 43  | architecture → decision "A cloud browser" | Cost per run                                                                                                                   |
-| 44  | result                                    | Screenshot of the results state                                                                                                |
-| 45  | result                                    | Screenshot of the `needs_login` handoff state                                                                                  |
-| 46  | impact                                    | Median run time from URL to ranked list                                                                                        |
-| 47  | impact                                    | Browser Use + Gemini cost per company                                                                                          |
-| 48  | impact                                    | Share of companies where it found and searched the board, across N tried                                                       |
-| 49  | impact                                    | Measured count of fabricated roles across your test runs                                                                       |
-| 50  | learnings                                 | 2–3 things you learned building a live browser agent                                                                           |
+| Section     | What I need                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| before      | How a group you know collects and picks ideas today, in one or two sentences                      |
+| impact      | How many groups or people use it, if any do                                                       |
+| learnings   | 2–3 things you learned building it                                                                |
+| result      | Optional: the clean-up and themes screens again with a real AI answer (needs a Groq key, see below) |
+
+**How the screens were made (2026-12-23):** the real app on a throwaway local database, with a made-up swim club of 16 members. Votes for and against: Open before work 8 and 0, Warm up the water 12 and 1, Fix the lockers 11 and 1, A lane for slow swimmers 8 and 3, Hooks by the showers 4 and 1, Stay open later on Fridays 5 and 2. No Groq key was set, so the AI's two answers were stand-ins, and the captions say so.
 
 ## AI Customer Support (`/work/ai-customer-support`)
 
