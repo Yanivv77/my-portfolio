@@ -747,10 +747,11 @@ html:not([data-scrolled]) .site-header {
   background-color: transparent;
 }
 
-/* While Selected work is pinned and being walked, the header stays tucked
-   away so it never covers the scene, its copy or the rail; it returns past
-   the section, or when keyboard focus moves into it. */
-html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
+/* While Selected work is pinned and walked downward, the header stays tucked
+   away, leaving the scene the whole screen; it returns as soon as the reader
+   scrolls up, past the section, or when keyboard focus moves into it. */
+html:has(.showcase[data-inside]:not([data-up]))
+  .site-header:not(:focus-within) {
   transform: translateY(-100%);
 }
 
@@ -1135,7 +1136,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 /* What each page shows, in plain words, under the window. */
 .scene-steps {
-  --step-off: 0.6;
+  --step-off: 0.75;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-5);
@@ -1921,7 +1922,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 }
 
 .scene-metric-label {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--fg-muted);
 }
 
@@ -1975,12 +1976,20 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 .scene-thumb-label {
   font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
   line-height: 1.25;
   /* Centered under its disc and kept inside its column: a long name takes
      two lines, so the row stays even. */
   max-inline-size: 100%;
   text-align: center;
   text-wrap: balance;
+}
+
+/* Wide enough that the longest name still fits its column a size up. */
+@media (min-width: 1440px) {
+  .scene-thumb-label {
+    font-size: var(--text-sm);
+  }
 }
 
 .scene-thumb:hover,
@@ -2894,8 +2903,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
    study titles so the featured work stays loudest. */
 .other-row {
   display: grid;
-  /* Fixed link column so every description starts on the same line. */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem) var(--space-8);
   gap: var(--space-1) var(--space-6);
   align-items: baseline;
   position: relative;
@@ -2967,7 +2974,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 .other-year {
   margin-left: 0.4em;
   font-family: var(--font-code);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--fg-dim);
@@ -3750,7 +3757,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 }
 
 .cs-meta dt {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--fg-dim);
   margin-bottom: var(--space-1);
 }
@@ -4135,7 +4142,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 .impact-item dt {
   order: 2;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--fg-muted);
 }
 
@@ -4538,13 +4545,18 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   letter-spacing: var(--track-mono);
 }
 
-/* Other work, wide screens: the description sits beside its name (a 7/4
-   split) instead of across an empty middle, both starting at the row's top. */
+/* Other work, wide screens: the rows share the list's columns, sized by the
+   longest name and the widest link. Every description starts right after the
+   names, on one line, and runs up to its link, so a row has no empty middle. */
 @media (min-width: 761px) {
+  .other-list {
+    display: grid;
+    grid-template-columns: fit-content(55%) minmax(0, 1fr) auto;
+    column-gap: var(--space-7);
+  }
   .other-row {
-    /* Fixed link column ("Live" and "Code" differ in width) so every
-       description starts on the same line. */
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr) var(--space-8);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: start;
   }
   .other-line {
@@ -5918,8 +5930,8 @@ html.lenis body {
 
 .resume-when {
   font-family: var(--font-code);
-  font-size: var(--text-xs);
-  color: var(--fg-dim);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

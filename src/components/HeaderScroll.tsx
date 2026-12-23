@@ -4,7 +4,8 @@
  * Header state on scroll, as an attribute on <html> (CSS does the rest):
  * data-scrolled once the page is 8px down, which turns the bar solid with
  * its hairline. The bar itself stays put on every page (sticky); only the
- * pinned Selected work section asks it to step aside (CSS).
+ * pinned Selected work section asks it to step aside, on the way down
+ * (ShowcaseController, CSS).
  * Client-only because scroll position only exists in the browser. Renders
  * nothing; one passive listener, work batched to animation frames.
  */

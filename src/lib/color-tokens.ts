@@ -26,8 +26,8 @@ export const palette = {
   "bg-glass": [0.19, 0.04, 256, 1],
   fg: [0.965, 0.006, 250],
   // Secondary and tertiary text, each a step under the one above.
-  "fg-muted": [0.85, 0.012, 255],
-  "fg-dim": [0.76, 0.014, 255],
+  "fg-muted": [0.88, 0.012, 255],
+  "fg-dim": [0.83, 0.014, 255],
   line: [0.965, 0.006, 250, 0.11],
   "line-strong": [0.965, 0.006, 250, 0.26],
   accent: [0.72, 0.17, 45],

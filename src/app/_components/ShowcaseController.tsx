@@ -20,12 +20,19 @@
  * - Each window shows its site's first page, then the second (CSS). The
  *   first scene waits for the section to be on screen (`data-seen`).
  * - The window leans toward the mouse.
+ * - The site header steps aside while the section is pinned, and returns as
+ *   soon as the reader scrolls up (`data-inside`, `data-up`; globals.css).
+ *   The section's own scrolling (settling, autoplay, thumbnails) never
+ *   brings it in or sends it away.
  * - Under reduced motion or Save-Data nothing moves on its own: no autoplay.
  */
 
 import { useEffect, useRef } from "react";
 
 import { showcase } from "@/lib/motion-tokens";
+
+/** What a reader scrolls with: wheel, touch, keys, the scrollbar. */
+const readerInputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
 
 // motion-id: showcase-scene, showcase-progress, showcase-rail
 export function ShowcaseController() {
@@ -120,24 +127,52 @@ export function ShowcaseController() {
     const SEEN_MS = 900;
     let shownAt = 0;
     let lastY = window.scrollY;
+    /** Where the section is scrolling itself, until it gets there or the
+     * reader takes over. */
+    let ownTop: number | null = null;
+    /** Where the reader's current scroll direction started. */
+    let turnY = lastY;
+    const TURN_PX = 8;
+    const onReaderInput = () => {
+      ownTop = null;
+    };
+    const trackDirection = (y: number) => {
+      const up = root.hasAttribute("data-up");
+      // Still going the same way, or not the reader: the turn moves along.
+      if (ownTop !== null || (up ? y < turnY : y > turnY)) turnY = y;
+      else if (Math.abs(y - turnY) >= TURN_PX) {
+        turnY = y;
+        root.toggleAttribute("data-up", !up);
+      }
+      if (ownTop !== null && Math.abs(y - ownTop) <= 2) ownTop = null;
+    };
 
     const settleScene = () => {
       if (!pinned()) return;
+      // A jump that is slow to start, or was cut short, still goes where it
+      // was sent, unless the reader has scrolled since.
+      if (target !== null && ownTop !== null) return goTo(target);
       const whole = progress();
       jumping = false;
       target = null;
       rest = index;
       if (whole <= 0 || whole >= 1) return;
       const top = restTop(index);
-      if (Math.abs(top - window.scrollY) > 2)
+      if (Math.abs(top - window.scrollY) > 2) {
+        ownTop = top;
         window.scrollTo({ top, behavior: motion ? "smooth" : "auto" });
+      }
     };
 
     const onScroll = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (!pinned()) return;
+        trackDirection(window.scrollY);
+        if (!pinned()) {
+          root.removeAttribute("data-inside");
+          return;
+        }
         const r = root.getBoundingClientRect();
         const run = r.height - window.innerHeight;
         const whole = run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 0;
@@ -164,7 +199,7 @@ export function ShowcaseController() {
         rail?.style.setProperty("--showcase-p", String(whole));
         root.toggleAttribute("data-last", index === n - 1);
         // While the section is pinned on screen (from its first frame to its
-        // last), the header steps aside (globals.css).
+        // last), the header steps aside on the way down (globals.css).
         root.toggleAttribute(
           "data-inside",
           r.top <= 1 && r.bottom >= window.innerHeight - 1,
@@ -179,10 +214,12 @@ export function ShowcaseController() {
       jumping = true;
       target = i;
       rest = i;
-      window.scrollTo({
-        top: restTop(i),
-        behavior: motion ? "smooth" : "auto",
-      });
+      const top = restTop(i);
+      ownTop = Math.abs(top - window.scrollY) > 2 ? top : null;
+      if (ownTop !== null)
+        window.scrollTo({ top, behavior: motion ? "smooth" : "auto" });
+      clearTimeout(quiet);
+      quiet = setTimeout(settleScene, QUIET_MS);
     };
 
     // motion-id: showcase-progress. The countdown: one rAF loop that runs
@@ -317,6 +354,11 @@ export function ShowcaseController() {
     root.addEventListener("focusin", onFocusIn);
     root.addEventListener("focusout", onFocusOut);
     window.addEventListener("scroll", onScroll, { passive: true });
+    for (const type of readerInputs)
+      window.addEventListener(type, onReaderInput, {
+        capture: true,
+        passive: true,
+      });
     const onResize = () => {
       isPinned = getComputedStyle(pin).position === "sticky";
       onScroll();
@@ -341,6 +383,8 @@ export function ShowcaseController() {
       root.removeEventListener("focusin", onFocusIn);
       root.removeEventListener("focusout", onFocusOut);
       window.removeEventListener("scroll", onScroll);
+      for (const type of readerInputs)
+        window.removeEventListener(type, onReaderInput, { capture: true });
       window.removeEventListener("resize", onResize);
     };
   }, []);
