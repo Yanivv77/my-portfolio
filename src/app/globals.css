@@ -4493,33 +4493,33 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   pointer-events: none;
 }
 
-/* Phones and tablets: the stage opens the page, edge to edge under the
-   header, the whole object in it, and fades into the copy. */
+/* Phones and tablets: the object opens the page, small and centered under the
+   header, its edges fading into the page, so the title right below it stays
+   the first thing read. */
 @media (max-width: 959px) {
   .cs-object {
-    inline-size: calc(100% + 2 * var(--gutter));
-    max-inline-size: none;
+    inline-size: min(76%, 22rem);
     block-size: auto;
     aspect-ratio: 4 / 3;
     margin-block: calc(-1 * var(--section-gap)) var(--space-2);
-    margin-inline: calc(-1 * var(--gutter));
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      black 14%,
-      black 72%,
-      transparent
-    );
+    margin-inline: auto;
+    mask-image:
+      linear-gradient(
+        to bottom,
+        transparent,
+        black 14%,
+        black 72%,
+        transparent
+      ),
+      linear-gradient(to right, transparent, black 18%, black 82%, transparent);
+    mask-composite: intersect;
   }
-  /* Its plates sit left of where the other objects' rings do. */
-  .cs[data-world="estate"] .cs-object {
-    object-position: 92% 50%;
-  }
-}
-
-@media (min-width: 600px) and (max-width: 959px) {
-  .cs-object {
-    aspect-ratio: 2;
+  /* A cutout has no background to fade: whole and sharp, clear of the header. */
+  .cs-object[data-cutout] {
+    inline-size: min(88%, 24rem);
+    aspect-ratio: auto;
+    margin-block-start: calc(var(--space-4) - var(--section-gap));
+    mask-image: none;
   }
 }
 
@@ -4553,12 +4553,16 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
       linear-gradient(to bottom, transparent, black 10%, black 80%, transparent);
     mask-composite: intersect;
   }
-  /* The block's ring and plinth reach further left than the other objects:
-     they fade out before the copy. */
-  .cs[data-world="estate"] .cs-object {
-    mask-image:
-      linear-gradient(to right, transparent 20%, black 46%),
-      linear-gradient(to bottom, transparent, black 10%, black 80%, transparent);
+  /* A cutout has no background to fade: it stands whole and sharp beside the
+     copy, clear of it and of the screen's edge. */
+  .cs-object[data-cutout] {
+    inset-block: 0;
+    inset-inline-end: var(--gutter);
+    inline-size: 44vw;
+    max-inline-size: 52%;
+    block-size: auto;
+    aspect-ratio: auto;
+    mask-image: none;
   }
 }
 

@@ -25,6 +25,9 @@ export type CaseVisual = {
   scene: Picture & { video: { mp4: string; webm: string } };
   /** Alternate artwork when the poster is too detailed for the round button. */
   thumbnail?: string;
+  /** The object on its own, no background: opens the case page whole and
+   * sharp where the scene's crop would cut it. */
+  cutout?: Omit<Picture, "alt">;
   /** Card and case-page teaser: the work itself, or the render for now. */
   teaser: Picture & { kind: "screen" | "render" };
 };
@@ -71,6 +74,11 @@ const VISUALS: Record<string, CaseVisual> = {
     world: "estate",
     scene: scene("estate", ESTATE_ALT),
     thumbnail: "/media/hero/estate-tower.webp",
+    cutout: {
+      src: "/media/cases/estate-cutout.webp",
+      width: 1800,
+      height: 1081,
+    },
     teaser: { ...still("estate", ESTATE_ALT), kind: "render" },
   },
   scout: {

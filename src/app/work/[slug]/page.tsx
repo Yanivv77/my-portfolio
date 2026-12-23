@@ -160,6 +160,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const { demo, meta, architecture, headlines } = study;
   const visual = caseVisual(study.slug);
   const teaser = visual?.teaser;
+  const object = visual?.cutout ?? visual?.scene;
   const nextVisual = caseVisual(next.slug);
   // Visitors never see a placeholder: a result still waiting for its
   // screenshot, or a metric still waiting for its number, isn't drawn, and a
@@ -201,18 +202,18 @@ export default async function CaseStudyPage({ params }: Props) {
           }}
         />
         <header data-section="hero" className="shell cs-hero">
-          {/* The case's render as the hero's stage: the same one as its
-            Selected work scene, which morphs into it on the way here.
-            Decorative. */}
-          {visual ? (
+          {/* The case's object as the hero's stage: its Selected work render,
+            or the same object cut out of it. Decorative. */}
+          {object ? (
             <Image
               className="cs-object"
-              src={visual.scene.src}
-              width={visual.scene.width}
-              height={visual.scene.height}
+              data-cutout={visual?.cutout ? "" : undefined}
+              src={object.src}
+              width={object.width}
+              height={object.height}
               alt=""
               aria-hidden="true"
-              sizes="(min-width: 960px) 75vw, 100vw"
+              sizes="(min-width: 960px) 75vw, (min-width: 464px) 30rem, 100vw"
               loading="eager"
               quality={75}
             />
