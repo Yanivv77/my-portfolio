@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import "./globals.css";
 
 import { AuraCanvas } from "@/components/AuraCanvas";
+import { BootRecovery } from "@/components/BootRecovery";
 import { MotionRuntime } from "@/components/MotionRuntime";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -62,6 +63,9 @@ export default function RootLayout({
       className={`${sans.variable} ${mono.variable}`}
       style={rootVars}
     >
+      <head>
+        <BootRecovery />
+      </head>
       <body>
         {/* The aura: slow light behind every page. A WebGL shader over CSS
             fields (which stay when WebGL2 is unavailable). */}

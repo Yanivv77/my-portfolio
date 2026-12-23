@@ -2005,8 +2005,14 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
     order: 0;
     padding: var(--space-6) var(--gutter) 0;
   }
+  /* Centered on the screen: equal columns, so the middle disc stands on the
+     middle of the screen, over the middle stop of the rail. */
   .showcase-nav {
     order: 2;
+    grid-template-columns: repeat(var(--scenes), minmax(0, 1fr));
+    inline-size: 100%;
+    max-inline-size: calc(var(--scenes) * var(--thumb-pitch) * 1.25);
+    margin-inline: auto;
     padding: var(--space-4) var(--gutter) 0;
   }
   .scene-panel {
@@ -2022,7 +2028,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 
 /* Short screens: no pin, the scene wouldn't fit; the thumbnails switch
    scenes instead. */
-@media (max-height: 699px) {
+@media (max-height: 559px), (min-width: 600px) and (max-height: 699px) {
   .showcase {
     block-size: auto;
   }
@@ -2165,7 +2171,7 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
 }
 
 /* No pin on short screens: nothing to scroll through. */
-@media (max-height: 699px) {
+@media (max-height: 559px), (min-width: 600px) and (max-height: 699px) {
   .showcase-rail {
     display: none;
   }
@@ -2963,21 +2969,6 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   border-top: var(--hairline) solid var(--line);
 }
 
-/* Amber ember light pooling around the ring, the ring's warmth. Nothing
-   behind the words: the address stays on the plain ground. */
-.contact::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(
-    ellipse 34% 60% at 78% 50%,
-    color-mix(in oklab, var(--accent) 26%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
 .contact-inner {
   display: grid;
   gap: var(--space-6);
@@ -3122,6 +3113,28 @@ html:has(.showcase[data-inside]) .site-header:not(:focus-within) {
   inline-size: min(100%, var(--portrait-lg));
   aspect-ratio: 1;
   border-radius: var(--radius-pill);
+}
+
+/* Amber ember light pooling around the ring, the ring's warmth. It belongs
+   to the ring, so it is centered on it at every width; on phones it stays
+   close, clear of the address above. */
+.contact-orb::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--accent) 30%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+@media (max-width: 959px) {
+  .contact-orb::before {
+    inset: -50%;
+  }
 }
 
 .contact-orb-ring {
@@ -5158,7 +5171,8 @@ a:focus-visible:not(.btn, .nav-email) {
    content (browser toolbars, small phones, tablets). The plate takes only
    the height left after the copy, thumbnails and rail, never taller than
    it is wide (the crops above are tuned for a square). */
-@media (max-width: 959px) and (min-height: 700px) {
+@media (max-width: 599px) and (min-height: 560px),
+  (max-width: 959px) and (min-height: 700px) {
   .showcase-pin {
     padding-bottom: var(--space-4);
   }
@@ -5228,13 +5242,14 @@ a:focus-visible:not(.btn, .nav-email) {
 /* Short pinned phones and tablet-width windows (browser toolbars showing):
    tighter spacing and a shallower stage, so the copy, the window and the
    thumbnails with the rail all fit the pinned screen together. */
-@media (max-width: 599px) and (min-height: 700px) and (max-height: 860px) {
+@media (max-width: 599px) and (min-height: 560px) and (max-height: 860px) {
   .showcase-media {
     aspect-ratio: 16 / 9;
   }
 }
 
-@media (max-width: 959px) and (min-height: 700px) and (max-height: 860px) {
+@media (max-width: 599px) and (min-height: 560px) and (max-height: 860px),
+  (max-width: 959px) and (min-height: 700px) and (max-height: 860px) {
   .scene-artifact {
     padding-block: var(--space-4) var(--space-2);
   }
@@ -5257,12 +5272,14 @@ a:focus-visible:not(.btn, .nav-email) {
 
 /* The shortest pinned phones: a shallower stage and smaller discs, so the
    rail under the thumbnails stays on the screen. */
-@media (max-width: 599px) and (min-height: 700px) and (max-height: 760px) {
+@media (max-width: 599px) and (min-height: 560px) and (max-height: 760px) {
   .showcase {
     --thumb: var(--space-7);
   }
   .showcase-media {
     aspect-ratio: 2.1;
+    /* The window floats up out of its stage: clear of the copy above. */
+    margin-block-start: var(--space-3);
   }
   .scene-artifact {
     padding-block: var(--space-3);
@@ -5272,6 +5289,21 @@ a:focus-visible:not(.btn, .nav-email) {
   }
   .showcase-nav {
     padding-top: var(--space-2);
+  }
+}
+
+/* Phones under 720px of page (most iPhones with Safari's bars showing): the
+   figure gives way, so the section still pins and scrolling still walks the
+   projects. Under 640px the outcome goes too. Both are in the case study. */
+@media (max-width: 599px) and (min-height: 560px) and (max-height: 719px) {
+  .scene-panel .scene-metric {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) and (min-height: 560px) and (max-height: 639px) {
+  .scene-panel .scene-outcome {
+    display: none;
   }
 }
 
