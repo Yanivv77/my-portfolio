@@ -3471,6 +3471,31 @@ html:has(.showcase[data-inside]:not([data-up]))
   }
 }
 
+/* Phones: the closing is short. Tighter air around the words and a ring two
+   thirds the size, so the question, the address, the ring and the footer
+   take about half a screen. */
+@media (max-width: 599px) {
+  .contact {
+    padding-block: var(--space-6);
+  }
+  .contact-inner {
+    gap: var(--space-5);
+  }
+  .contact-copy {
+    gap: var(--space-3);
+  }
+  .contact-reach {
+    margin-top: 0;
+  }
+  .contact-media.contact-orb.contact-open {
+    inline-size: calc(var(--portrait-md) * 0.68);
+  }
+  /* The still beads shrink with it, clear of the address above. */
+  .contact-logos li {
+    inline-size: var(--space-6);
+  }
+}
+
 /* The frame: the same edge, radius and shadow as the case cards. */
 .contact-media {
   position: relative;
