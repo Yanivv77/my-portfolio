@@ -104,7 +104,7 @@ phones show only the current project's name under them (`.showcase-nav` in
 | File in `public/media/`        | Size                                                                    |
 | ------------------------------ | ----------------------------------------------------------------------- |
 | `hero/sites/<name>.webp`, two  | 16:9, at least 1700 px wide: the site in use, one step each             |
-| `hero/<world>-mark.webp`       | 256 × 256: a detail of the app for the round button                     |
+| `hero/<world>-mark-v2.webp`    | 256 × 256: a 3D icon, one orange object with ivory and blue on navy     |
 | `hero/<artwork>.jpg`           | 1920 × 1080: dark slate-blue, one orange object in a ring, ~65% across  |
 | `work/<slug>/demo.mp4`         | 10 to 30 s, silent, about 3 MB or less                                  |
 | `work/<slug>/poster.png`       | One frame of the demo, at the demo's size                               |

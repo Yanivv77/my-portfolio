@@ -33,7 +33,8 @@ export type CaseVisual = {
   world: World;
   /** Home showcase scene: the site in use, one page then the next. */
   steps: [Step, Step];
-  /** A detail of the same app, for the round button. */
+  /** The project's icon, for the round button and the window's bar: one of a
+   * set, an orange object with ivory and blue on a navy ground. */
   thumbnail: string;
   /** The rendered object the case page opens on. */
   scene: Picture;
@@ -96,7 +97,7 @@ const VISUALS: Record<string, CaseVisual> = {
         focus: "right",
       },
     ],
-    thumbnail: "/media/hero/estate-mark.webp",
+    thumbnail: "/media/hero/estate-mark-v2.webp",
     scene: scene("estate", ESTATE_ALT),
     cutout: {
       src: "/media/cases/estate-cutout.webp",
@@ -124,7 +125,7 @@ const VISUALS: Record<string, CaseVisual> = {
         focus: "left",
       },
     ],
-    thumbnail: "/media/hero/idearank-mark.webp",
+    thumbnail: "/media/hero/idearank-mark-v2.webp",
     scene: scene("idearank", IDEARANK_ALT),
     teaser: { ...scene("idearank", IDEARANK_ALT), kind: "render" },
   },
@@ -148,7 +149,7 @@ const VISUALS: Record<string, CaseVisual> = {
         focus: "left",
       },
     ],
-    thumbnail: "/media/hero/support-mark.webp",
+    thumbnail: "/media/hero/support-mark-v2.webp",
     scene: scene("support", SUPPORT_ALT),
     // The render, like the other two cards, so the three read as one set
     // (the light app screen glared beside two dark renders). The real
@@ -175,7 +176,7 @@ const VISUALS: Record<string, CaseVisual> = {
         focus: "right",
       },
     ],
-    thumbnail: "/media/hero/form-mark.webp",
+    thumbnail: "/media/hero/form-mark-v2.webp",
     scene: scene("form", FORM_ALT),
     teaser: { ...scene("form", FORM_ALT), kind: "render" },
   },
