@@ -20,6 +20,7 @@
 /* ---------- base ---------- */
 
 html {
+  font-size: var(--root-size);
   color-scheme: dark;
   background: var(--bg);
   /* Browser surfaces in the palette: a hairline-quiet scrollbar on the
@@ -1381,6 +1382,20 @@ html:has(.showcase[data-inside]:not([data-up], [data-start]))
      controller doesn't load or play a hidden loop). */
   .scene-media:has(.scene-artifact) :is(.scene-still, .scene-video) {
     display: none;
+  }
+}
+
+/* Large monitors: the window's height limits its size before the room does,
+   so it centres in the room between the copy and the rail. */
+@media (min-width: 1600px) {
+  .scene-artifact {
+    inset-inline-start: calc(
+      (
+          100% + var(--artifact-start) - var(--shell-edge) - var(--rail-clear) -
+            var(--artifact-size)
+        ) /
+        2
+    );
   }
 }
 

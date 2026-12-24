@@ -185,7 +185,7 @@ export function Showcase() {
                     alt=""
                     width={128}
                     height={128}
-                    sizes="4rem"
+                    sizes="(min-width: 1600px) 6rem, 4rem"
                   />
                   {/* motion-id: showcase-progress */}
                   <svg

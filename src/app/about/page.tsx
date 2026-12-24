@@ -117,7 +117,7 @@ export default function AboutPage() {
           </div>
           <Portrait
             className="resume-portrait"
-            sizes="(max-width: 759px) 5rem, (max-width: 899px) 12rem, 15rem"
+            sizes="(max-width: 759px) 5rem, (max-width: 899px) 12rem, (max-width: 1599px) 15rem, 21rem"
             preload
           />
         </header>

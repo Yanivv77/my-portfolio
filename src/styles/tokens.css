@@ -111,7 +111,15 @@
   --seam: clamp(4rem, 14vh, 9rem);
 
   /* ---------- layout ---------- */
-  --shell: 84rem;
+  /* The root size every rem follows. It is the reader's own size up to
+     1600px wide, then grows with the window (125% at 2560px), so type,
+     portrait and spacing keep their proportions on large monitors. The svh
+     term holds it back on wide but short windows, where Selected work has
+     to fit one screen. */
+  --root-size: max(100%, min(160%, 100% + (100vw - 1600px) / 240, 2svh));
+  /* The content column: 84rem, then 78% of the window on large monitors,
+     up to a width the eye can still cross on ultrawide ones. */
+  --shell: max(84rem, min(78vw, 108rem));
   --gutter: clamp(1rem, 4vw, 3.5rem);
   /* 12 columns on desktop, 4 on phones, fixed gutters. */
   --grid-cols: 4;

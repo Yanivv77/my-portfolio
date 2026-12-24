@@ -81,7 +81,7 @@ export function Hero() {
 
         <Portrait
           className="hero-portrait"
-          sizes="(min-width: 960px) 22rem, (min-width: 760px) 14rem, 9rem"
+          sizes="(min-width: 1600px) 30rem, (min-width: 960px) 22rem, (min-width: 760px) 14rem, 9rem"
           preload
         />
       </div>
