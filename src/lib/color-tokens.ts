@@ -60,7 +60,10 @@ export const palette = {
   /** The UI's ring of light (portrait, thumbnails, rail, focus): the accent. */
   ring: [0.72, 0.17, 45],
   "ring-glow": [0.72, 0.17, 45, 0.16],
-  /** The background shader's and contact orbit's warm light (WebGL only). */
+  /**
+   * The hot part of the ring's light: the arc at the top of the CSS rings,
+   * the background shader and the contact orbit.
+   */
   "ring-light": [0.86, 0.09, 70],
   /**
    * The aura: wide, slow fields of light behind every page. Warm is the ring

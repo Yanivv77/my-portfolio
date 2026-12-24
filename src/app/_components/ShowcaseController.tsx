@@ -234,6 +234,9 @@ export function ShowcaseController() {
           "data-inside",
           r.top <= 1 && r.bottom >= window.innerHeight - 1,
         );
+        // Resting on its first frame, where "See my work" lands: on wide
+        // screens the header stays until the reader goes on.
+        root.toggleAttribute("data-start", Math.abs(r.top) < TURN_PX);
       });
     };
 

@@ -44,9 +44,18 @@ summary {
   scroll-margin-block: var(--scroll-offset);
 }
 
-/* The home "View case studies" anchor clears the header too. */
+/* Selected work fills the screen exactly while pinned (and the header tucks
+   away), so links to it land on the pin itself: any offset pushed the
+   project names off the foot of the screen. Where it doesn't pin (short
+   windows), it clears the header like everything else. */
 #work {
-  scroll-margin-top: var(--scroll-offset);
+  scroll-margin-top: 0;
+}
+
+@media (max-height: 559px), (min-width: 600px) and (max-height: 699px) {
+  #work {
+    scroll-margin-top: var(--scroll-offset);
+  }
 }
 
 /* Decorative layers that bleed past the content (a case's object, the
@@ -715,9 +724,18 @@ html:not([data-scrolled]) .site-header {
 /* While Selected work is pinned and walked downward, the header stays tucked
    away, leaving the scene the whole screen; it returns as soon as the reader
    scrolls up, past the section, or when keyboard focus moves into it. */
-html:has(.showcase[data-inside]:not([data-up]))
+html:has(.showcase[data-inside]:not([data-up], [data-start]))
   .site-header:not(:focus-within) {
   transform: translateY(-100%);
+}
+
+/* On arrival the wide layout has room for the header above its label, so it
+   stays (Contact in reach) until the reader goes on. Phones need the room. */
+@media (max-width: 959px) {
+  html:has(.showcase[data-inside]:not([data-up]))
+    .site-header:not(:focus-within) {
+    transform: translateY(-100%);
+  }
 }
 
 .site-header-inner {
@@ -1687,6 +1705,34 @@ html:has(.showcase[data-inside]:not([data-up]))
   pointer-events: none;
 }
 
+/* A line of light, like the rings in the case studies' renders: a soft halo
+   on both sides, and hottest at the top, where the room's light falls on it. */
+.portrait-ring,
+.ring-handoff,
+.state-ring {
+  box-shadow:
+    0 0 var(--space-5) var(--ring-glow),
+    inset 0 0 var(--space-5) var(--ring-glow);
+}
+
+:is(.portrait-ring, .ring-handoff, .state-ring)::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ring-w));
+  border-radius: inherit;
+  background: conic-gradient(
+    from -100deg,
+    transparent,
+    var(--ring-light) 100deg,
+    transparent 200deg
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ring-w) - var(--hairline)),
+    black calc(100% - var(--ring-w))
+  );
+}
+
 /* motion-id: portrait-ring */
 /* The ring light breathes, slowly. Nothing else in the hero moves. */
 @media (prefers-reduced-motion: no-preference) {
@@ -1728,13 +1774,49 @@ html:has(.showcase[data-inside]:not([data-up]))
   }
 }
 
-/* Phones and tablets: the portrait leads the hero at a size where the
-   person reads, on the copy's left edge, then the copy. */
-@media (max-width: 959px) {
+/* Tablets: the same two columns as wide screens, a smaller portrait. */
+@media (min-width: 760px) and (max-width: 959px) {
+  .hero-copy {
+    grid-column: 1 / span 8;
+  }
   .hero-portrait {
-    order: -1;
+    grid-column: 9 / -1;
+    justify-self: end;
+    inline-size: min(100%, var(--portrait-hero-md));
+  }
+}
+
+/* Phones: the portrait leads, with the facts beside it like a caption (they
+   share the grid cell; the facts' first row is as tall as the portrait and
+   starts past it), then the headline across the full measure. */
+@media (max-width: 759px) {
+  .hero-grid > * {
+    grid-row: 1;
+  }
+  .hero-portrait {
+    align-self: start;
     justify-self: start;
     inline-size: var(--portrait-hero-sm);
+  }
+  .hero-facts {
+    align-content: center;
+    min-block-size: var(--portrait-hero-sm);
+    margin-inline-start: calc(var(--portrait-hero-sm) + var(--space-4));
+  }
+  /* A caption, so reading type: the mono's wide letters broke the years over
+     two lines on most phones. */
+  .hero-facts .hero-fact dd {
+    font-family: var(--font-text);
+    text-wrap: balance;
+  }
+  .hero-facts .hero-fact:first-child dd {
+    font-weight: var(--weight-strong);
+    color: var(--fg);
+  }
+  /* The dot marks the role's first line, however the role wraps. */
+  .hero-fact:first-child::before {
+    align-self: start;
+    margin-block-start: calc((1lh - var(--space-2)) / 2);
   }
 }
 
@@ -2174,6 +2256,9 @@ html:has(.showcase[data-inside]:not([data-up]))
   .showcase-nav:not(:has(> :nth-child(5))) {
     padding-inline: var(--space-2);
   }
+  .showcase-pin:not(:has(.scene-thumb:nth-child(5))) .showcase-rail {
+    --row-pad: var(--space-2);
+  }
 }
 
 /* Phones with five projects or more: five names can't stand side by side, so
@@ -2324,10 +2409,17 @@ html:has(.showcase[data-inside]:not([data-up]))
    thumbnails, so only the line and its stops remain. */
 @media (max-width: 959px) {
   .showcase-rail {
+    /* From the first thumbnail's middle to the last one's: each stop stands
+       under its own project, and none reaches past the margin. */
+    --row: calc(
+      min(100%, var(--scenes) * var(--thumb-pitch) * 1.25) - 2 * var(--row-pad)
+    );
+    --row-pad: var(--gutter);
     position: relative;
     inset: auto;
     order: 3;
-    margin: var(--space-4) var(--gutter) 0;
+    inline-size: calc(var(--row) * (var(--scenes) - 1) / var(--scenes));
+    margin: var(--space-5) auto 0;
   }
   .showcase-rail::before {
     content: none;
@@ -2348,6 +2440,13 @@ html:has(.showcase[data-inside]:not([data-up]))
   }
   .showcase-rail-num {
     display: none;
+  }
+}
+
+/* Phones with five or more: the discs run edge to edge (see .showcase-nav). */
+@media (max-width: 599px) {
+  .showcase-pin:has(.scene-thumb:nth-child(5)) .showcase-rail {
+    inline-size: calc(100% - 2 * var(--gutter) - var(--thumb));
   }
 }
 
@@ -2378,6 +2477,7 @@ html:has(.showcase[data-inside]:not([data-up]))
 
 .hero-fact:first-child::before {
   content: "";
+  flex: none;
   inline-size: var(--space-2);
   block-size: var(--space-2);
   border-radius: var(--radius-pill);
@@ -2899,6 +2999,31 @@ html:has(.showcase[data-inside]:not([data-up]))
 }
 
 /* motion-id: other-row-hover */
+/* Pointed at, the rule takes the ring's light from the left. */
+.other-row::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  block-size: var(--hairline);
+  background: linear-gradient(to right, var(--accent), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+
+.other-row:is(:hover, :focus-within)::before {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .other-row::before {
+    transition-duration: var(--dur-instant);
+  }
+}
+
+/* motion-id: other-row-hover */
 .other-name {
   font-family: var(--font-display);
   font-size: var(--text-xl);
@@ -3018,8 +3143,8 @@ html:has(.showcase[data-inside]:not([data-up]))
   gap: var(--space-1) var(--space-5);
   align-items: center;
   padding-block: clamp(var(--space-5), 3vh, var(--space-6));
-  /* The last Other work row's rule is this row's top edge. */
-  border-bottom: var(--hairline) solid var(--line);
+  /* The last Other work row's rule is this row's top edge, and the contact
+     section's its bottom one. */
   color: var(--fg);
   text-decoration: none;
 }
@@ -3468,6 +3593,30 @@ html:has(.showcase[data-inside]:not([data-up]))
 @media (max-width: 959px) {
   .contact-media.contact-orb.contact-open {
     inline-size: var(--portrait-md);
+  }
+}
+
+/* Wide screens: the page closes at the scale it opened. The question in the
+   hero's size, the address a step up under it, and the open ring a little
+   larger than the portrait's, so the two halves balance. */
+@media (min-width: 960px) {
+  .contact-title {
+    max-width: 16ch;
+    font-size: var(--text-hero);
+    line-height: var(--leading-voice);
+  }
+  .contact-mail {
+    font-size: var(--text-xl);
+  }
+  .contact-media.contact-orb.contact-open {
+    inline-size: min(100%, var(--ring-contact));
+    /* Half a bead: the logos riding the ring end at the content's edge. */
+    margin-inline-end: var(--space-4);
+    opacity: 1;
+  }
+  /* The ring is larger, so its pool of light reaches as far with less. */
+  .contact-orb::before {
+    inset: -50%;
   }
 }
 
@@ -4356,6 +4505,18 @@ html:has(.showcase[data-inside]:not([data-up]))
   color: var(--fg-dim);
 }
 
+/* Wide screens: the copy and the ring share one middle line, and the code
+   keeps clear of the ring's edge. */
+@media (min-width: 960px) {
+  .state-empty {
+    display: grid;
+    align-content: center;
+  }
+  .state-ring-code {
+    font-size: calc(var(--text-poster) * 0.72);
+  }
+}
+
 /* Tablets: smaller and in the flow, leading the copy the way the small
    portrait leads the Home hero (never over the text). */
 @media (max-width: 959px) {
@@ -4461,9 +4622,9 @@ html:has(.showcase[data-inside]:not([data-up]))
   color: var(--fg-dim);
 }
 
-/* Narrow phones: one fact per line, no slashes (the two facts don't fit
-   one line). From 540px they share one line, the stack under it. */
-@media (max-width: 539px) {
+/* Phones: one fact per line beside the portrait, no slashes. Wider, they
+   share one line, the stack under it. */
+@media (max-width: 759px) {
   .hero-fact {
     flex-basis: 100%;
   }
@@ -5477,9 +5638,16 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
   }
 }
 
+/* Tablets have height to spare: the copy starts at the top and the
+   thumbnails end at the foot, as on wide screens, with the window in the
+   middle, so no gap opens above the section. */
 @media (min-width: 600px) and (max-width: 959px) {
   .showcase-media {
     aspect-ratio: 16 / 9;
+    margin-block: auto;
+  }
+  .showcase-pin {
+    padding-bottom: var(--space-7);
   }
 }
 
@@ -5517,10 +5685,10 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
     gap: var(--space-4);
   }
   .showcase-nav {
-    padding-top: var(--space-3);
+    padding-top: var(--space-1);
   }
   .showcase-rail {
-    margin-top: var(--space-3);
+    margin-top: calc(var(--space-4) + var(--space-1));
   }
   .showcase-pin {
     padding-bottom: var(--space-3);
@@ -5537,7 +5705,10 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
     gap: var(--space-3);
   }
   .showcase-nav {
-    padding-top: var(--space-2);
+    padding-top: var(--space-1);
+  }
+  .showcase-rail {
+    margin-top: var(--space-4);
   }
 }
 
@@ -5690,6 +5861,19 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
       animation-timeline: scroll(root);
       animation-range: 0px calc(var(--hend) * var(--px));
     }
+    /* The ring shrinks as it lands, and its line with it, to a fraction of a
+       pixel that drew as broken dashes. A heavier line fades in as it gets
+       small, so it stays a whole ring all the way down. */
+    html[data-handoff] .ring-handoff::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--ring-w));
+      border: var(--space-2) solid var(--ring);
+      border-radius: inherit;
+      animation: ring-handoff-line linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px calc(var(--hend) * var(--px));
+    }
     html[data-handoff] .hero-portrait .portrait-ring {
       visibility: hidden;
       animation-play-state: paused;
@@ -5705,6 +5889,17 @@ html:active-view-transition .ring-handoff {
 
 html:active-view-transition .hero-portrait .portrait-ring {
   visibility: visible;
+}
+
+@keyframes ring-handoff-line {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  85%,
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes ring-handoff {
@@ -6014,11 +6209,37 @@ html.lenis body {
   color: var(--fg-muted);
 }
 
+/* Skills read as a spec sheet: one ruled row per group. */
+.resume-skills {
+  gap: var(--space-3);
+}
+
+.resume-skills > div + div {
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--line);
+}
+
 @media (min-width: 760px) {
   .resume-skills > div {
     grid-template-columns: calc(var(--space-8) * 2) minmax(0, 1fr);
     column-gap: var(--space-5);
     align-items: baseline;
+  }
+  /* The principles in two ruled columns, so four short ideas are seen at
+     once instead of scrolled past. */
+  .resume-principles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--grid-gap);
+  }
+  .resume-principles > div {
+    align-content: start;
+    padding-top: var(--space-3);
+    border-top: var(--hairline) solid var(--line);
+  }
+  /* The section's own rule already tops the first row. */
+  .resume-principles > div:nth-child(-n + 2) {
+    padding-top: 0;
+    border-top: 0;
   }
 }
 

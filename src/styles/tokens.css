@@ -58,10 +58,13 @@
   --portrait-sm: 5rem;
   /* Home hero on phones and tablets: large enough that the person reads. */
   --portrait-hero-sm: 8.5rem;
+  --portrait-hero-md: 14rem;
   /* About: beside the story on wide screens, above it on phones. */
   --portrait-lg: 22rem;
   --portrait-md: 12rem;
   --ring-w: 1.5px;
+  /* The open ring that closes Home and About, wide screens. */
+  --ring-contact: 26rem;
   /* Selected work: the product screen in front of its scene. */
   --artifact-max: 60rem;
   --artifact-depth: 1600px;
