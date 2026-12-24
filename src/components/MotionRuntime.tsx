@@ -41,6 +41,9 @@ const REVEAL_BLOCKS = [
   'main [data-section]:not([data-section="hero"]):not([data-section="demo"])',
 ].join(", ");
 
+/** Blocks with endless animations inside. */
+const LOOPING_BLOCKS = ".showcase-pin, .contact-orb";
+
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -110,9 +113,46 @@ export function MotionRuntime() {
       const instance = new Lenis({
         lerp: lenisTokens.lerp,
         wheelMultiplier: lenisTokens.wheelMultiplier,
-        autoRaf: true,
         anchors: true,
       });
+      // Lenis's own loop (autoRaf) wakes the page on every screen refresh, for
+      // as long as it is open. Driven here instead, only while it scrolls: a
+      // wheel gesture or an anchor click starts it, reaching the target ends it.
+      let raf = 0;
+      /** One frame on this screen: the shortest seen since the last wake, so
+       * it follows the window to a slower or faster screen. */
+      const MAX_FRAME_MS = 1000 / 30;
+      let frameMs = MAX_FRAME_MS;
+      const learn = (ms: number) => {
+        if (ms > 0) frameMs = Math.min(frameMs, ms);
+      };
+      // The first gesture has no scroll before it to learn from. A few frames,
+      // because the page is still loading and some of them run long.
+      let samples = 12;
+      let before = 0;
+      const sample = (now: number) => {
+        if (before) learn(now - before);
+        before = now;
+        sampling = samples-- ? requestAnimationFrame(sample) : 0;
+      };
+      let sampling = requestAnimationFrame(sample);
+      const tick = (now: number) => {
+        learn(now - instance.time);
+        instance.raf(now);
+        raf =
+          instance.isScrolling === "smooth" ? requestAnimationFrame(tick) : 0;
+      };
+      const wake = () => {
+        raf ||= requestAnimationFrame((now) => {
+          // The time asleep isn't scroll time: start one frame in.
+          instance.time = now - frameMs;
+          frameMs = MAX_FRAME_MS;
+          instance.raf(now);
+          raf = requestAnimationFrame(tick);
+        });
+      };
+      instance.on("virtual-scroll", wake);
+      document.addEventListener("click", wake);
       // Lenis smooth-scrolls same-page anchors but doesn't cancel the
       // browser's own instant jump, so both act on one click. Cancel the jump
       // (Lenis still scrolls: its listener sits on window, after this one),
@@ -145,6 +185,9 @@ export function MotionRuntime() {
       s.lenis = true;
       destroy = () => {
         document.removeEventListener("click", onAnchorClick);
+        document.removeEventListener("click", wake);
+        cancelAnimationFrame(raf);
+        cancelAnimationFrame(sampling);
         instance.destroy();
         lenisRef.current = null;
       };
@@ -155,6 +198,20 @@ export function MotionRuntime() {
       s.lenis = false;
     };
   }, []);
+
+  // Endless animations stop while their block is off screen (globals.css,
+  // [data-offscreen]): the browser recomputes them on every frame otherwise.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          e.target.toggleAttribute("data-offscreen", !e.isIntersecting);
+      },
+      { rootMargin: "100px" },
+    );
+    for (const el of document.querySelectorAll(LOOPING_BLOCKS)) io.observe(el);
+    return () => io.disconnect();
+  }, [pathname]);
 
   // motion-id: scroll-reveal — re-armed on each navigation.
   useEffect(() => {

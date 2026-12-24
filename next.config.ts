@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
         ],
       },
+      // Recordings and full-size screens: kept for 30 days instead of checked
+      // on every visit. A replaced file gets a new name (README).
+      {
+        source: "/media/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
+      },
     ];
   },
 };

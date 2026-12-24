@@ -18,11 +18,15 @@ import { useEffect, useRef } from "react";
 
 import type { ContactRingScene } from "./contact-ring-scene";
 
-function webglAvailable(): boolean {
+function webgl(canvas: HTMLCanvasElement) {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    return canvas.getContext("webgl2", {
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power",
+    });
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -34,30 +38,44 @@ export function ContactRing() {
     const orb = el?.parentElement;
     if (!el || !orb) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!webglAvailable()) return;
 
     let scene: ContactRingScene | null = null;
     let loading = false;
+    let ready = false;
     let visible = false;
     let gone = false;
 
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = !!entry?.isIntersecting;
-        if (visible && !scene && !loading) {
+        if (visible && !loading) {
           loading = true;
+          const canvas = document.createElement("canvas");
+          const gl = webgl(canvas);
+          if (!gl) return;
           void import("./contact-ring-scene").then(
-            ({ createContactRingScene }) => {
+            async ({ createContactRingScene }) => {
               if (gone) return;
-              scene = createContactRingScene(el, {
+              scene = createContactRingScene(el, canvas, gl, {
                 coarse: matchMedia("(pointer: coarse)").matches,
               });
+              try {
+                await scene.ready;
+              } catch {
+                // The CSS ring stays.
+                if (!gone) scene.dispose();
+                scene = null;
+                return;
+              }
+              if (gone) return;
+              ready = true;
               orb.dataset.gl = "";
               if (visible) scene.start();
             },
           );
           return;
         }
+        if (!ready) return;
         if (visible) scene?.start();
         else scene?.stop();
       },

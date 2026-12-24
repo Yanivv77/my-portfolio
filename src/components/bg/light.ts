@@ -17,6 +17,7 @@ import type { Concept } from "./runtime";
 
 let srcX = -1;
 let ringLit = -1;
+let litRing: HTMLElement | null = null;
 
 const FRAG = `
 uniform float uSrcX;
@@ -108,7 +109,8 @@ void main() {
   if (uRingC.z < 0.5) focusU = uCol.x + 0.62 * (uCol.y - uCol.x);
   float aim = exp(-pow((u - focusU) / (1.5 * P), 2.0));
   beam *= mix(0.3, 1.0, aim);
-  float txt = textMask(p, 0.22, 90.0);
+  float dText = textDist(p);
+  float txt = textMask(dText, 0.22, 90.0);
   float clearOfText = (txt - 0.22) / 0.78;
   float pageK = uPage < 0.5 ? 1.0 : 0.55;
   // The light ends at its subject.
@@ -135,7 +137,7 @@ void main() {
   float inBeam = smoothstep(0.25, 0.7, aim);
   float onStage = smoothstep(uStage, uStage - 60.0 * s, p.y + uScroll.x);
   float lightAt = min(vol * 2.6, 0.16) * inBeam * onStage * smoothstep(0.4, 0.85, inside);
-  float dustLum = motes * lightAt * dustIn * textMask(p, 0.0, 40.0) * past;
+  float dustLum = motes * lightAt * dustIn * textMask(dText, 0.0, 40.0) * past;
   // And a sparse dust over the whole background, amber with some white,
   // randomly spread: each layer on its own turned grid (so nothing lines
   // up), few cells kept, wide jitter. Slow and smooth, like silk: a gentle
@@ -145,8 +147,8 @@ void main() {
   vec2 pg = p + vec2(0.0, uScroll.x * 0.12);
   float tm = t * 0.35;
   float ambientIn = smoothstep(1.6, 3.2, uIntro);
-  float maskD = textMask(p, 0.0, 36.0);
-  float maskL = textMask(p, 0.0, 70.0);
+  float maskD = textMask(dText, 0.0, 36.0);
+  float maskL = textMask(dText, 0.0, 70.0);
   float scatter = dust(turn(pa, 0.37), s, tm, 70.0, 0.3, 1.2, 11.3)
     + dust(turn(pa, -0.61), s, tm * 0.8, 140.0, 0.24, 1.9, 19.7) * 1.3;
   float ambientLum = scatter * 0.13 * ambientIn * maskD;
@@ -195,9 +197,15 @@ const concept: Concept = {
           smooth(0.8, 2.2, f.intro) *
           (1 - smooth(0, 0.6 * f.h, f.scroll))
         : 0;
-    if (Math.abs(lit - ringLit) > 0.01) {
+    // Written on the one element that shows it: on <html> every step would
+    // restyle the whole page. A new page brings a new ring.
+    const ring = document.querySelector<HTMLElement>(
+      ".hero-portrait .portrait-ring",
+    );
+    if (ring !== litRing || Math.abs(lit - ringLit) > 0.01) {
       ringLit = lit;
-      document.documentElement.style.setProperty("--ring-lit", lit.toFixed(3));
+      litRing = ring;
+      ring?.style.setProperty("--ring-lit", lit.toFixed(3));
     }
   },
   update: (f) => {

@@ -64,15 +64,10 @@ export const palette = {
   "ring-light": [0.86, 0.09, 70],
   /**
    * The aura: wide, slow fields of light behind every page. Warm is the ring
-   * light spilling from the portrait; ember is the accent, low; the cool
-   * field takes the color of the world in view.
+   * light spilling from the portrait; ember is the accent, low.
    */
   "aura-warm": [0.74, 0.12, 62, 0.26],
   "aura-ember": [0.66, 0.17, 42, 0.2],
-  "aura-support": [0.62, 0.13, 250, 0.34],
-  "aura-estate": [0.6, 0.12, 262, 0.3],
-  "aura-idearank": [0.64, 0.11, 242, 0.3],
-  "aura-form": [0.63, 0.11, 235, 0.3],
   /**
    * The shader aura, the site's instrument (WebGL; the fields above are its
    * fallback). Its ground is the page ink (bg), so the hero, the sticky bars

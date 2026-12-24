@@ -94,15 +94,19 @@ float copyGuard(vec2 p, float floor_) {
   if (uHead.z <= uHead.x) return 1.0;
   return mix(floor_, 1.0, smoothstep(0.0, 48.0 * uCol.w, sdBox(p, uHead + vec4(-16.0, -12.0, 16.0, 12.0) * uCol.w)));
 }
-// floor_ over any visible text block (with a soft margin), 1 clear of text.
-float textMask(vec2 p, float floor_, float margin) {
-  float m = 1.0;
+// Distance to the nearest visible text block. Walks every block, so take it
+// once per pixel and pass it to each textMask.
+float textDist(vec2 p) {
+  float d = 1e6;
   for (int i = 0; i < 24; i++) {
     if (float(i) >= uTextN) break;
-    float d = sdBox(p, uText[i]);
-    m = min(m, smoothstep(0.0, margin * uCol.w, d));
+    d = min(d, sdBox(p, uText[i]));
   }
-  return mix(floor_, 1.0, m);
+  return d;
+}
+// floor_ over any visible text block (with a soft margin), 1 clear of text.
+float textMask(float d, float floor_, float margin) {
+  return mix(floor_, 1.0, smoothstep(0.0, margin * uCol.w, d));
 }
 // The column pitch (column + gutter) and the lattice origin on a gutter centre.
 float colPitch() {
@@ -150,28 +154,37 @@ vec4 finish(vec3 col) { return vec4(encode(max(col, 0.0)) + grain(), 1.0); }
 
 const SIM_VERT = VERT;
 
-function compile(gl: WebGL2RenderingContext, type: number, src: string) {
-  const sh = gl.createShader(type)!;
-  gl.shaderSource(sh, src);
-  gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    console.error(gl.getShaderInfoLog(sh), src);
-    return null;
-  }
-  return sh;
-}
-
-function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
-  const v = compile(gl, gl.VERTEX_SHADER, vs);
-  const f = compile(gl, gl.FRAGMENT_SHADER, fs);
+/**
+ * A linked program, or null if it failed. The driver compiles in the
+ * background: asking for any result before it is done would freeze the page
+ * until then, so this polls for "done" first (where the browser can say).
+ */
+async function program(gl: WebGL2RenderingContext, vs: string, fs: string) {
   const p = gl.createProgram();
-  if (!v || !f || !p) return null;
-  gl.attachShader(p, v);
-  gl.attachShader(p, f);
+  const shaders = [
+    [gl.VERTEX_SHADER, vs] as const,
+    [gl.FRAGMENT_SHADER, fs] as const,
+  ].map(([type, src]) => {
+    const sh = gl.createShader(type)!;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    gl.attachShader(p, sh);
+    return sh;
+  });
   gl.bindAttribLocation(p, 0, "aPos");
   gl.linkProgram(p);
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  while (
+    parallel &&
+    !gl.isContextLost() &&
+    !gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)
+  )
+    await new Promise((done) => setTimeout(done, 10));
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(p));
+    console.error(
+      gl.getProgramInfoLog(p),
+      ...shaders.map((sh) => gl.getShaderInfoLog(sh)),
+    );
     return null;
   }
   return p;
@@ -190,12 +203,12 @@ declare global {
   }
 }
 
-export function runConcept(
+export async function runConcept(
   name: string,
   concept: Concept,
   canvas: HTMLCanvasElement,
   host: HTMLElement,
-): (() => void) | null {
+): Promise<(() => void) | null> {
   const q = new URLSearchParams(location.search);
   const seed = Number(q.get("seed") ?? 1);
   const skipIntro = q.get("skipIntro") === "1";
@@ -222,11 +235,11 @@ export function runConcept(
   const floatOk = !!gl.getExtension("EXT_color_buffer_float");
   gl.getExtension("OES_texture_float_linear");
 
-  const main = program(gl, VERT, HEAD + concept.frag);
+  const [main, sim] = await Promise.all([
+    program(gl, VERT, HEAD + concept.frag),
+    concept.sim ? program(gl, SIM_VERT, HEAD + concept.sim.frag) : null,
+  ]);
   if (!main) return null;
-  const sim = concept.sim
-    ? program(gl, SIM_VERT, HEAD + concept.sim.frag)
-    : null;
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(
@@ -487,11 +500,23 @@ export function runConcept(
   const introStart = skipIntro ? start - 600_000 : start;
   let last = 0;
   let raf = 0;
+  let nap: ReturnType<typeof setTimeout> | undefined;
+  /** Idle, the light draws at 30 fps. */
+  const IDLE_MS = 1000 / 30;
   let frames = 0;
   let shown = false;
   let measured = 0;
   let warmed = false;
   window.__bg = { frames: 0, gpuMs: [], concept: name };
+
+  const colors = {
+    uBase: lin("aura-ground"),
+    uLight: lin("aura-light"),
+    uCyan: lin("aura-cyan"),
+    uPool: lin("aura-pool"),
+    uAccent: lin("accent"),
+    uRingCol: lin("ring-light"),
+  };
 
   const common = (p: WebGLProgram, t: number, intro: number) => {
     const u = uOf(p);
@@ -512,12 +537,8 @@ export function runConcept(
     const [rx, ry, rr] = geo.ring;
     gl.uniform3f(u("uRingC"), rx! * s, ry! * s, rr! * s);
     gl.uniform2f(u("uGrid"), geo.cols, geo.gap * s);
-    gl.uniform3fv(u("uBase"), lin("aura-ground"));
-    gl.uniform3fv(u("uLight"), lin("aura-light"));
-    gl.uniform3fv(u("uCyan"), lin("aura-cyan"));
-    gl.uniform3fv(u("uPool"), lin("aura-pool"));
-    gl.uniform3fv(u("uAccent"), lin("accent"));
-    gl.uniform3fv(u("uRingCol"), lin("ring-light"));
+    for (const [name, rgb] of Object.entries(colors))
+      gl.uniform3fv(u(name), rgb);
     gl.uniform3fv(u("uWorld"), geo.world);
     gl.uniform1f(u("uWorldK"), geo.worldK);
     gl.uniform1f(u("uPage"), geo.page);
@@ -531,7 +552,7 @@ export function runConcept(
     raf = 0;
     if (document.hidden) return;
     // Idle mode: once the intro is over and nothing is being touched, only
-    // slow haze drifts, so draw at 30 fps; far below the first screen the
+    // slow haze drifts, so draw at 30 fps (IDLE_MS); far below the first screen the
     // light is a faint, settled ambience, so stop until something changes
     // (scroll, pointer, resize and visibility all wake it).
     const settled =
@@ -541,7 +562,7 @@ export function runConcept(
         last = 0;
         return;
       }
-      if (now - last < 1000 / 30 - 2) {
+      if (now - last < IDLE_MS - 2) {
         raf = requestAnimationFrame(frame);
         return;
       }
@@ -642,9 +663,17 @@ export function runConcept(
       shown = true;
       host.setAttribute("data-shader", "");
     }
-    if (moving) raf = requestAnimationFrame(frame);
+    // Between idle frames, sleep until just before the next one is due: asking
+    // for every screen refresh would wake the whole page each time. Counted
+    // from this frame's start, so the time spent drawing isn't added on top.
+    if (moving && settled)
+      nap = setTimeout(kick, now + IDLE_MS - 5 - performance.now());
+    else if (moving) raf = requestAnimationFrame(frame);
   };
+  let stopped = false;
   const kick = () => {
+    if (stopped) return;
+    clearTimeout(nap);
     if (!raf) raf = requestAnimationFrame(frame);
   };
 
@@ -691,6 +720,8 @@ export function runConcept(
     }, 4000);
 
   return () => {
+    stopped = true;
+    clearTimeout(nap);
     cancelAnimationFrame(raf);
     ro.disconnect();
     mo.disconnect();

@@ -41,6 +41,8 @@ import { aiLogos } from "@/lib/ai-logos";
 import { hex } from "@/lib/color-tokens";
 
 export type ContactRingScene = {
+  /** Compiled, with its first frame drawn. */
+  ready: Promise<void>;
   start: () => void;
   stop: () => void;
   dispose: () => void;
@@ -57,13 +59,13 @@ const OUTPUT = /* glsl */ `
 
 export function createContactRingScene(
   host: HTMLElement,
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
   { coarse }: { coarse: boolean },
 ): ContactRingScene {
-  const renderer = new WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    powerPreference: "low-power",
-  });
+  const renderer = new WebGLRenderer({ canvas, context });
+  // Reading a shader's log waits for the driver; only useful while developing.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, coarse ? 1.5 : 2));
   host.appendChild(renderer.domElement);
@@ -415,13 +417,20 @@ export function createContactRingScene(
     renderer.render(scene, camera);
   };
 
-  // One still frame right away, so the ring is there before it moves.
-  frame();
+  // The shaders compile in the background (drawing at once would freeze the
+  // scroll until they're done); the CSS ring stands in until then.
+  let disposed = false;
+  const ready = renderer.compileAsync(scene, camera).then(() => {
+    // One still frame right away, so the ring is there before it moves.
+    if (!disposed) frame();
+  });
 
   return {
+    ready,
     start: () => renderer.setAnimationLoop(frame),
     stop: () => renderer.setAnimationLoop(null),
     dispose: () => {
+      disposed = true;
       renderer.setAnimationLoop(null);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("scroll", onScroll);

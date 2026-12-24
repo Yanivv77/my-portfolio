@@ -16,6 +16,7 @@ import {
 } from "@/lib/case-studies";
 import { hasTodo, showTodos, stripTodos } from "@/lib/todo";
 import { absoluteUrl, author, JsonLd } from "@/lib/json-ld";
+import { hashedSrc } from "@/lib/media";
 import { ogBase, siteConfig } from "@/lib/site";
 import { AgentReplay } from "./_components/AgentReplay";
 import { Diagram } from "./_components/Diagram";
@@ -208,7 +209,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <Image
               className="cs-object"
               data-cutout={visual?.cutout ? "" : undefined}
-              src={object.src}
+              src={hashedSrc(object.src)}
               width={object.width}
               height={object.height}
               alt=""
@@ -298,7 +299,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     {/* The poster is this page's LCP element: preload it from <head>
                   so it's requested alongside the CSS, sized per viewport. */}
                     <Image
-                      src={demo.poster.src}
+                      src={hashedSrc(demo.poster.src)}
                       width={demo.poster.width}
                       height={demo.poster.height}
                       alt=""
@@ -328,7 +329,7 @@ export default async function CaseStudyPage({ params }: Props) {
                   {teaser ? (
                     <Image
                       className="cs-cover-img"
-                      src={teaser.src}
+                      src={hashedSrc(teaser.src)}
                       width={teaser.width}
                       height={teaser.height}
                       alt={teaser.alt}
@@ -634,7 +635,7 @@ export default async function CaseStudyPage({ params }: Props) {
             {nextVisual ? (
               <Image
                 className="next-media"
-                src={nextVisual.scene.src}
+                src={hashedSrc(nextVisual.scene.src)}
                 width={nextVisual.scene.width}
                 height={nextVisual.scene.height}
                 alt=""

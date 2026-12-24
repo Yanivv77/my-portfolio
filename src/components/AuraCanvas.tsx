@@ -23,9 +23,11 @@ export function AuraCanvas() {
     if (!canvas || !host) return;
     let stop: (() => void) | null = null;
     let dead = false;
-    void import("./bg/light").then(({ default: light }) => {
+    void import("./bg/light").then(async ({ default: light }) => {
       if (dead) return;
-      stop = runConcept("light", light, canvas, host);
+      const started = await runConcept("light", light, canvas, host);
+      if (dead) return started?.();
+      stop = started;
       if (!stop) host.setAttribute("data-noshader", "");
     });
     return () => {

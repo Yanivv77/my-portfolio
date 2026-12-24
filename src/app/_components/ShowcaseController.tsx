@@ -16,7 +16,7 @@
  *   first); the active thumbnail's ring fills as the countdown. It holds
  *   while the pointer is over the copy or the thumbnails, while keyboard
  *   focus is inside, and while the tab is hidden; any manual switch restarts
- *   the countdown. One rAF loop, running only while the section is in view.
+ *   the countdown. One rAF loop, running only while it counts.
  * - Each window shows its site's first page, then the second (CSS). The
  *   first scene waits for the section to be on screen (`data-seen`).
  * - The window leans toward the mouse.
@@ -33,6 +33,28 @@ import { showcase } from "@/lib/motion-tokens";
 
 /** What a reader scrolls with: wheel, touch, keys, the scrollbar. */
 const readerInputs = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+
+/** The endless animations inside a scene (its window's float, its dust). */
+const loops = (scene: Element) =>
+  scene
+    .getAnimations({ subtree: true })
+    .filter(
+      (a): a is CSSAnimation =>
+        a instanceof CSSAnimation &&
+        a.effect?.getTiming().iterations === Infinity,
+    );
+const loopKey = (a: CSSAnimation) =>
+  `${a.animationName} ${(a.effect as KeyframeEffect).pseudoElement}`;
+
+/** A scene out of sight holds its loops still (globals.css). Coming in, it
+ * takes them up where the leaving scene's are, so both windows float as one. */
+function matchLoops(leaving: Element, coming: Element) {
+  const at = new Map(loops(leaving).map((a) => [loopKey(a), a.currentTime]));
+  for (const a of loops(coming)) {
+    const time = at.get(loopKey(a));
+    if (time != null) a.currentTime = time;
+  }
+}
 
 // motion-id: showcase-scene, showcase-progress, showcase-rail
 export function ShowcaseController() {
@@ -63,6 +85,9 @@ export function ShowcaseController() {
     // thumbnails (the active ring).
     const rail = root.querySelector<HTMLElement>(".showcase-rail");
     const thumbNav = root.querySelector<HTMLElement>(".showcase-nav");
+    const rings = thumbs.map((el) =>
+      el.querySelector<SVGElement>(".scene-ring"),
+    );
     const stage = root.querySelector<HTMLElement>(".showcase-media");
     let index = 0;
     let frame = 0;
@@ -78,6 +103,7 @@ export function ShowcaseController() {
       shownAt = performance.now();
       resetCountdown();
       const slug = slugs[index]!;
+      const leaving = root.querySelector(".scene-media[data-on]");
       const world = worlds.get(slug);
       if (world) root.dataset.world = world;
       for (const el of root.querySelectorAll<HTMLElement>("[data-scene]")) {
@@ -94,6 +120,8 @@ export function ShowcaseController() {
         el.toggleAttribute("data-enter", on);
         if (el.classList.contains("scene-panel")) el.inert = !on;
       }
+      const coming = root.querySelector(".scene-media[data-on]");
+      if (leaving && coming) matchLoops(leaving, coming);
     };
 
     /** 0 at the top of the track, 1 when its last scene is reached. */
@@ -156,6 +184,7 @@ export function ShowcaseController() {
       jumping = false;
       target = null;
       rest = index;
+      nextStep();
       if (whole <= 0 || whole >= 1) return;
       const top = restTop(index);
       if (Math.abs(top - window.scrollY) > 2) {
@@ -168,6 +197,7 @@ export function ShowcaseController() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
+        nextStep();
         trackDirection(window.scrollY);
         if (!pinned()) {
           root.removeAttribute("data-inside");
@@ -223,8 +253,16 @@ export function ShowcaseController() {
     };
 
     // motion-id: showcase-progress. The countdown: one rAF loop that runs
-    // only while the section is on screen and advances only while it holds
-    // the screen and nobody is reading or choosing.
+    // only while the section holds the screen and nobody is reading or
+    // choosing. The rest of the time it sleeps: whatever can start it again
+    // (scroll, pointer, focus, resize, tab) wakes it, and a slow check
+    // catches the rest (e.g. a layout change above the section).
+    const ASLEEP_MS = 250;
+    /** Between steps, so a fast screen gets about 60 a second, not 144: the
+     * ring moves under half a pixel each time. (60 Hz: every frame.) */
+    const NAP_MS = 1000 / 60 - 9;
+    let inView = false;
+    let asleep: ReturnType<typeof setTimeout> | undefined;
     const AUTO_MS = showcase.autoS * 1000;
     let elapsed = 0;
     let last = 0;
@@ -235,7 +273,7 @@ export function ShowcaseController() {
     let py = -1;
     const resetCountdown = () => {
       elapsed = 0;
-      if (motion) thumbNav?.style.setProperty("--scene-p", "0");
+      if (motion) rings[index]?.style.setProperty("--scene-p", "0");
     };
     /** The section holds the screen: pinned and filling it, or (unpinned,
      * short screens) mostly in view. */
@@ -246,15 +284,19 @@ export function ShowcaseController() {
       return seen >= Math.min(r.height, window.innerHeight) * 0.6;
     };
     const step = (now: number) => {
-      tick = requestAnimationFrame(step);
-      const dt = last ? now - last : 0;
-      last = now;
+      tick = 0;
       const held = holdsScreen();
       if (held) root.dataset.seen = "";
-      if (overCopy() || focused || document.hidden || jumping) return;
-      if (!held) return;
+      if (!held || jumping || focused || document.hidden || overCopy()) {
+        last = 0;
+        asleep = setTimeout(nextStep, ASLEEP_MS);
+        return;
+      }
+      asleep = setTimeout(nextStep, NAP_MS);
+      const dt = last ? now - last : 0;
+      last = now;
       elapsed += dt;
-      thumbNav?.style.setProperty(
+      rings[index]?.style.setProperty(
         "--scene-p",
         String(Math.min(1, elapsed / AUTO_MS)),
       );
@@ -263,15 +305,19 @@ export function ShowcaseController() {
         goTo((index + 1) % n);
       }
     };
+    /** The next look: now (scroll, pointer, focus…) or after a nap. */
+    const nextStep = () => {
+      clearTimeout(asleep);
+      if (inView && !tick) tick = requestAnimationFrame(step);
+    };
     const runCountdown = (on: boolean) => {
       if (!motion || n < 2) return;
-      if (on && !tick) {
-        last = 0;
-        tick = requestAnimationFrame(step);
-      } else if (!on && tick) {
-        cancelAnimationFrame(tick);
-        tick = 0;
-      }
+      inView = on;
+      if (on) return nextStep();
+      clearTimeout(asleep);
+      cancelAnimationFrame(tick);
+      tick = 0;
+      last = 0;
     };
 
     // Reading the copy or choosing a thumbnail holds the countdown: the
@@ -281,11 +327,13 @@ export function ShowcaseController() {
       if (e.pointerType !== "mouse") return;
       px = e.clientX;
       py = e.clientY;
+      nextStep();
       if (motion && !lean) lean = requestAnimationFrame(leanStage);
     };
     const onOut = () => {
       px = -1;
       py = -1;
+      nextStep();
       if (motion && !lean) lean = requestAnimationFrame(leanStage);
     };
     // motion-id: scene-artifact. The window leans toward the pointer (-1 to 1
@@ -318,9 +366,17 @@ export function ShowcaseController() {
     // a button focused doesn't).
     const onFocusIn = (e: FocusEvent) => {
       focused = (e.target as Element).matches(":focus-visible");
+      nextStep();
     };
     const onFocusOut = (e: FocusEvent) => {
       if (!root.contains(e.relatedTarget as Node | null)) focused = false;
+      nextStep();
+    };
+
+    // Time spent in another tab doesn't count.
+    const onVisibility = () => {
+      last = 0;
+      nextStep();
     };
 
     const onFaded = (e: TransitionEvent) => {
@@ -364,6 +420,7 @@ export function ShowcaseController() {
       onScroll();
     };
     window.addEventListener("resize", onResize);
+    document.addEventListener("visibilitychange", onVisibility);
     io.observe(pin);
     resetCountdown();
     root.dataset.ready = "";
@@ -375,6 +432,7 @@ export function ShowcaseController() {
       cancelAnimationFrame(tick);
       cancelAnimationFrame(lean);
       clearTimeout(quiet);
+      clearTimeout(asleep);
       io.disconnect();
       root.removeEventListener("click", onClick);
       root.removeEventListener("transitionend", onFaded);
@@ -386,6 +444,7 @@ export function ShowcaseController() {
       for (const type of readerInputs)
         window.removeEventListener(type, onReaderInput, { capture: true });
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 

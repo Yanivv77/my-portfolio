@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Rich } from "@/components/Rich";
+import { hashedSrc } from "@/lib/media";
 import { scenes } from "../_lib/showcase";
 import { ShowcaseController } from "./ShowcaseController";
 
@@ -43,7 +44,7 @@ export function Showcase() {
             >
               <Image
                 className="scene-still"
-                src={s.poster}
+                src={hashedSrc(s.poster)}
                 alt=""
                 width={1924}
                 height={1076}
@@ -63,7 +64,12 @@ export function Showcase() {
                 <div className="scene-site">
                   <div className="scene-bar">
                     <span className="scene-dots" />
-                    <Image src={s.thumbnail} alt="" width={40} height={40} />
+                    <Image
+                      src={hashedSrc(s.thumbnail)}
+                      alt=""
+                      width={40}
+                      height={40}
+                    />
                     <span className="scene-name">{s.title}</span>
                   </div>
                   <div className="scene-page">
@@ -71,7 +77,7 @@ export function Showcase() {
                       {s.steps.map((step) => (
                         <Image
                           key={step.src}
-                          src={step.src}
+                          src={hashedSrc(step.src)}
                           alt=""
                           width={step.width}
                           height={step.height}
@@ -175,7 +181,7 @@ export function Showcase() {
               >
                 <span className="scene-thumb-disc">
                   <Image
-                    src={s.thumbnail}
+                    src={hashedSrc(s.thumbnail)}
                     alt=""
                     width={128}
                     height={128}

@@ -84,39 +84,13 @@ main {
   font-weight: var(--weight-strong);
 }
 
-/* ---------- the aura (motion-id: aura-drift, aura-world, aura-scroll) ----------
+/* ---------- the aura (motion-id: aura-drift, aura-scroll) ----------
    Behind every page, three wide fields of light drift on slow, unrelated
-   periods: warm ring light spilling from the portrait's corner, the color
-   of the world in view across the middle, and an ember of the accent low
-   down. The whole aura also slides gently as the page scrolls, so the light
-   moves with the visitor. Transforms only, on a fixed layer: compositor
-   work, no repaint of the page. Opaque sections (Selected work) cover it. */
-
-/* The cool field's color crossfades between worlds (a registered color can
-   transition). */
-@property --aura-cool {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-
-/* motion-id: aura-world */
-html {
-  --aura-cool: var(--aura-support);
-  transition: --aura-cool var(--dur-world) var(--ease-breathe);
-}
-
-html:has(.showcase[data-world="estate"], main[data-world="estate"]) {
-  --aura-cool: var(--aura-estate);
-}
-
-html:has(.showcase[data-world="idearank"], main[data-world="idearank"]) {
-  --aura-cool: var(--aura-idearank);
-}
-
-html:has(.showcase[data-world="form"], main[data-world="form"]) {
-  --aura-cool: var(--aura-form);
-}
+   periods: warm ring light spilling from the portrait's corner, cool light
+   across the middle, and an ember of the accent low down. The whole aura
+   also slides gently as the page scrolls, so the light moves with the
+   visitor. Transforms only, on a fixed layer: compositor work, no repaint of
+   the page. Opaque sections (Selected work) cover it. */
 
 .aura {
   position: fixed;
@@ -160,11 +134,6 @@ html:has(.showcase[data-world="form"], main[data-world="form"]) {
   --size: 95vmax;
   top: 18vh;
   left: -34vmax;
-  background: radial-gradient(
-    closest-side in oklab,
-    var(--aura-cool),
-    transparent
-  );
   animation: aura-drift-b var(--dur-drift-2) var(--ease-breathe) infinite
     alternate;
 }
@@ -267,10 +236,6 @@ html:has(.showcase[data-world="form"], main[data-world="form"]) {
 
 /* Reduced motion: the light stays, still. */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    transition: none;
-  }
-
   .aura,
   .aura-light {
     animation: none;
@@ -1591,6 +1556,19 @@ html:has(.showcase[data-inside]:not([data-up]))
   }
 }
 
+/* Out of sight, the endless loops hold still: the other scenes' windows, and
+   the whole section while it is off screen (MotionRuntime). The browser
+   can't hand an animation nobody sees to the compositor, so it would restyle
+   it on every frame. */
+.scene-media:not([data-on], [data-out]) .scene-site,
+.scene-media:not([data-on], [data-out]) .scene-dust::before,
+.scene-media:not([data-on], [data-out]) .scene-dust::after,
+.showcase-pin[data-offscreen] .scene-site,
+.showcase-pin[data-offscreen] .scene-dust::before,
+.showcase-pin[data-offscreen] .scene-dust::after {
+  animation-play-state: paused;
+}
+
 @keyframes dust-twinkle {
   from {
     opacity: 0.35;
@@ -1725,7 +1703,7 @@ html:has(.showcase[data-inside]:not([data-up]))
 }
 
 /* The ring answers the room's light: where the background's beam lands on
-   it, its glow rises (--ring-lit, 0..1, set each frame by the background
+   it, its glow rises (--ring-lit, 0..1, set on the ring by the background
    shader; 0 without it, so nothing shows). Compositor-only (opacity). */
 .hero-portrait .portrait-ring::after {
   content: "";
@@ -3396,6 +3374,10 @@ html:has(.showcase[data-inside]:not([data-up]))
 @media (prefers-reduced-motion: no-preference) {
   .contact-open-arc {
     animation: orb-spin var(--dur-orbit) linear infinite;
+  }
+  /* Off screen (MotionRuntime), its loops hold still. */
+  .contact-orb[data-offscreen] :is(.contact-open-arc, .contact-orb-ring) {
+    animation-play-state: paused;
   }
 }
 
@@ -5685,6 +5667,7 @@ a:focus-visible:not(.btn, .nav-email, .scene-live) {
     }
     html[data-handoff] .hero-portrait .portrait-ring {
       visibility: hidden;
+      animation-play-state: paused;
     }
   }
 }

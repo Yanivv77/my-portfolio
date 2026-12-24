@@ -87,7 +87,7 @@ phones show only the current project's name under them (`.showcase-nav` in
    "next case study", the sitemap and the share image follow from it.
 3. `src/lib/case-visuals.ts`: a new `World`, its artwork in `ART`, and its two
    steps, round button and teaser in `VISUALS`.
-4. `src/lib/color-tokens.ts`: `world-`, `glow-` and `aura-` colors, a small step
+4. `src/lib/color-tokens.ts`: `world-` and `glow-` colors, a small step
    of the same navy with the same orange glow.
 5. `src/app/globals.css`: every `data-world` block, including the phone ones
    that place the artwork (`object-position` and `--cx`).

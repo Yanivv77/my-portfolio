@@ -72,12 +72,10 @@ export const showcase = {
 
 /**
  * The aura behind every page: each field of light drifts on its own slow
- * period (unrelated lengths, so the pattern never visibly repeats), and the
- * cool field changes color with the world in view.
+ * period (unrelated lengths, so the pattern never visibly repeats).
  */
 export const aura = {
   driftS: [23, 31, 37],
-  worldS: 1.6,
   /**
    * The shader aura, the site's instrument (WebGL, over the CSS fields).
    * The signal on the lit rule moves on a critically damped spring to a
@@ -187,6 +185,5 @@ export const motionCssVars = {
   "--dur-drift-1": `${aura.driftS[0]}s`,
   "--dur-drift-2": `${aura.driftS[1]}s`,
   "--dur-drift-3": `${aura.driftS[2]}s`,
-  "--dur-world": `${aura.worldS}s`,
   "--dur-float": `${floatS}s`,
 } as const;

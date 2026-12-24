@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import type { Visual as VisualData } from "@/lib/case-studies/schema";
+import { hashedSrc } from "@/lib/media";
 import { showTodos } from "@/lib/todo";
 import { Rich } from "./Rich";
 
@@ -36,7 +37,7 @@ export function Visual({
       style={{ aspectRatio: `${visual.width} / ${visual.height}` }}
     >
       <Image
-        src={visual.src}
+        src={hashedSrc(visual.src)}
         width={visual.width}
         height={visual.height}
         alt={visual.alt}
