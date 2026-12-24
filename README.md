@@ -1,7 +1,7 @@
 # Yaniv Bialik: portfolio
 
-The source of my portfolio: a full-stack developer's site with four case studies
-(Israeli Real-Estate Valuation, AI Customer Support, IdeaRank, FormCraftAI), each told through its
+The source of my portfolio: a full-stack developer's site with three case studies
+(Israeli Real-Estate Valuation, AI Customer Support, FormCraftAI), each told through its
 problem, the system's architecture and decisions, its results and the ways it fails.
 
 ## Stack
@@ -71,7 +71,9 @@ docs/notes/         working notes: briefs, audits, missing content
 ## Adding a project to Selected work
 
 The number of scenes comes from the data, so nothing counts them by hand.
-Search for `idearank` to see every place a project is registered.
+Search for `idearank` to see every place a project is registered. IdeaRank
+itself is in Other work for now: its files stay, but it's left out of the list in
+`src/lib/case-studies/index.ts` and `next.config.ts` redirects its page.
 
 From five projects on, the round buttons take rows of three on wide screens, and
 phones show only the current project's name under them (`.showcase-nav` in

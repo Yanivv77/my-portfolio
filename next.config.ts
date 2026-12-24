@@ -11,14 +11,17 @@ const nextConfig: NextConfig = {
   experimental: { viewTransition: true },
   // No "X-Powered-By: Next.js" on every response.
   poweredByHeader: false,
-  // Replaced case studies: Siftt's old links land on Selected work, Scout's
-  // on the case study that took its place.
+  // Case studies no longer shown: Siftt's old links land on Selected work.
+  // IdeaRank's, and Scout's that led to it, land on Other work, where it is
+  // listed for now; when it returns, drop its redirect and point Scout's
+  // back to it.
   async redirects() {
     return [
       { source: "/work/siftt", destination: "/#work", permanent: false },
+      { source: "/work/scout", destination: "/#other-work", permanent: false },
       {
-        source: "/work/scout",
-        destination: "/work/idearank",
+        source: "/work/idearank",
+        destination: "/#other-work",
         permanent: false,
       },
     ];

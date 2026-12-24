@@ -89,6 +89,14 @@ const raw = {
   },
   otherWork: [
     {
+      name: "IdeaRank",
+      // From its case study (case-studies/idearank.ts), hidden for now.
+      year: "2026",
+      line: "Idea boards for groups. People post ideas and vote, and their votes decide the order. AI only helps with the words.",
+      href: "https://test-app-theta-lilac.vercel.app",
+      hrefLabel: "Live",
+    },
+    {
       name: "Hebrew Shorts Generator",
       // GitHub: repo created 2026-05-22; line from its README description.
       year: "2026",

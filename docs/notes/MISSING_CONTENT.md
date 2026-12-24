@@ -85,7 +85,9 @@ These aren't placeholders, but please confirm or correct them:
 | 31  | failure-modes                                          | What you changed                                                                                                                                                                   |
 | 32  | learnings                                              | 2–3 things you'd tell someone building document AI for finance                                                                                                                     |
 
-## IdeaRank (`/work/idearank`, Home card)
+## IdeaRank (in Other work for now)
+
+**Update 2026-12-24:** moved from Selected work to Other work for now; its files stay. To bring it back, see the comment in `src/lib/case-studies/index.ts`.
 
 Nothing is required. The before and learnings sections were left out on purpose (2026-12-23). Optional: take the clean-up and themes screens again with a real AI answer, which needs a Groq key.
 
