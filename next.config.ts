@@ -7,8 +7,6 @@ const nextConfig: NextConfig = {
   images: { qualities: [60, 75] },
   // Allow cross-origin dev requests from the WSL2 host IP (Next 16 blocks these by default).
   allowedDevOrigins: ["172.27.40.71"],
-  // React <ViewTransition> on navigations: the card → case-study morph.
-  experimental: { viewTransition: true },
   // No "X-Powered-By: Next.js" on every response.
   poweredByHeader: false,
   // Case studies no longer shown: Siftt's old links land on Selected work.

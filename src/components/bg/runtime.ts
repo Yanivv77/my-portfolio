@@ -405,8 +405,7 @@ export async function runConcept(
     // The first screen's copy block: the headline and its text siblings.
     const h1 = document.querySelector("main h1");
     let hr:
-      | { left: number; top: number; right: number; bottom: number }
-      | undefined;
+      { left: number; top: number; right: number; bottom: number } | undefined;
     for (const el of Array.from(h1?.parentElement?.children ?? [])) {
       if (
         el.matches("img, picture, video, canvas, figure") ||
