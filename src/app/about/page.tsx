@@ -12,7 +12,7 @@ import { ogBase, siteConfig } from "@/lib/site";
 import { showTodos, stripTodos } from "@/lib/todo";
 
 const description =
-  "Yaniv Bialik's résumé: full-stack developer, 3+ years of production SaaS across the frontend, the backend and the AI. Experience at Siftt, PlasBit and ZioNet.";
+  "Yaniv Bialik's résumé: full-stack developer with 4 years of experience at Siftt.Ai, PlasBit and ZioNet.";
 
 export const metadata: Metadata = {
   title: "About",

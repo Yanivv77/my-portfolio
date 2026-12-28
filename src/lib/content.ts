@@ -73,14 +73,13 @@ const raw = {
     name: "Yaniv Bialik",
     role: "Full-stack developer",
     // Title, years and stack as the CV states them ("Full Stack Developer",
-    // "3+ years building production SaaS", its headline stack).
-    experience: "3+ years, production SaaS",
+    // "4 years of professional experience", its headline stack).
+    experience: "4 years of experience",
     stack: ["Python", "Node.js", "TypeScript", "React", "Next.js"],
     positioning: "I build production SaaS end to end, AI included",
     positioningEmphasis: "end to end",
-    // Book format: "Currently at X, previously Y." Facts from the resume.
-    current:
-      "Most recently at Siftt, AI underwriting for commercial real estate. Before that, PlasBit and ZioNet.",
+    // Employers only. Facts from the resume.
+    current: "Experience at Siftt.Ai, PlasBit and ZioNet.",
     email: "yanivv77@gmail.com",
     socials: [
       { label: "GitHub", href: "https://github.com/Yanivv77" },
@@ -117,8 +116,8 @@ const raw = {
     // The portrait (public/media/me/portrait.jpg) is rendered by the shared
     // <Portrait /> on Home and About.
     intro: [
-      "I’m a full-stack developer who builds AI for production: document extraction, LLM pipelines and support agents that know when to hand off. I’ve shipped SaaS for 3+ years, across the frontend, the backend and the AI.",
-      "Most of that time has been in real-estate tech. At Siftt.Ai I took an AI underwriting platform for commercial real estate from its first investor demo to a product clients use.",
+      "I’m a full-stack developer with 4 years of professional experience. In my own projects I build LLM pipelines and a support agent that knows when to hand off to a person.",
+      "At Siftt.Ai I built the first working demo of an AI-native platform and carried it into production.",
     ],
     principles: [
       {
@@ -142,7 +141,7 @@ const raw = {
       {
         company: "Siftt.Ai",
         role: "Full Stack Developer",
-        period: "Mar 2025 to Aug 2026",
+        period: "2025 to 2026",
         context:
           "AI-native commercial real estate platform, from early demos to client-facing product flows.",
         highlights: [
@@ -156,7 +155,7 @@ const raw = {
       {
         company: "PlasBit",
         role: "Frontend Developer",
-        period: "Jan 2024 to Mar 2025",
+        period: "2024 to 2025",
         context:
           "Crypto payment platform: frontend feature delivery, refactoring, bug fixing and release support.",
         highlights: [
@@ -168,7 +167,7 @@ const raw = {
       {
         company: "ZioNet",
         role: "Full Stack Developer",
-        period: "Jun 2022 to Nov 2023",
+        period: "2022 to 2023",
         context:
           "Software house: full-stack work on client projects across web applications and backend services.",
         highlights: [
