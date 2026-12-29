@@ -52,6 +52,25 @@ export const support = {
       "The photo shrinks into the banner of the real dashboard, and its charts fill in. The figures are sample data.",
     ],
   },
+  film: {
+    title: "A hot battery at ten at night",
+    body: "The shop is closed and a customer’s battery is swollen and hot. The AI replies with a fixed warning to stop using it, then hands the email to a person. A routine question about frame size gets a direct answer.",
+    mp4: "/media/work/support/film-he.mp4",
+    poster: {
+      src: "/media/work/support/film-he-poster.jpg",
+      width: 720,
+      height: 1280,
+      alt: "A presenter in an office, under the Hebrew title “22:00. Who answers the customer?”",
+    },
+    subtitles: "/media/work/support/film-he.en.vtt",
+    note: "20 seconds, in Hebrew with English subtitles. The shop’s emails are sample data.",
+    transcript: [
+      "A presenter: “It’s ten at night, you’ve closed the shop, and suddenly, an email from a customer: his battery is boiling hot! Okay, so who answers him now?”",
+      "The email goes into the project’s live demo, and the battery safety rule lights up. “It caught that this is dangerous.”",
+      "The holding reply tells the customer to stop using and charging the battery. The result reads “The AI would hand this to a person.”",
+      "“And if it’s just an ordinary question?” Noa, 183 cm tall, asks which size of the Carmel C1 fits. The AI replies on its own: size L.",
+    ],
+  },
   meta: {
     role: "Built the AI email pipeline and the back-office app",
     team: "Solo",

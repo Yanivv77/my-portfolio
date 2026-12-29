@@ -45,6 +45,20 @@ export const demoSchema = z.discriminatedUnion("status", [
   }),
 ]);
 
+/** A short film with speech, played on request (the demo is the silent loop). */
+export const filmSchema = z.object({
+  title: text,
+  body: text,
+  mp4: localPath.endsWith(".mp4"),
+  poster: imageSchema,
+  /** English subtitles. */
+  subtitles: localPath.endsWith(".vtt"),
+  /** Shown beside the film, e.g. its language and that its data is made up. */
+  note: text,
+  /** Text alternative: what the film shows, step by step. */
+  transcript: z.array(text).min(2),
+});
+
 const linkSchema = z.object({
   label: text,
   href: z.union([z.url({ protocol: /^https$/ }), todoMarker]),
@@ -86,6 +100,8 @@ export const caseStudySchema = z
       summary: text,
     }),
     demo: demoSchema,
+    /** Closes the problem section. */
+    film: filmSchema.optional(),
     /**
      * Optional "bottom line up front" headings: the section's main point as a
      * sentence. Sections without one fall back to a plain label ("The problem").
@@ -207,6 +223,7 @@ export type CaseStudy = z.infer<typeof caseStudySchema>;
 export type Visual = z.infer<typeof visualSchema>;
 export type ImageAsset = z.infer<typeof imageSchema>;
 export type Demo = z.infer<typeof demoSchema>;
+export type Film = z.infer<typeof filmSchema>;
 
 /** The template renders these blocks, in this order, as `data-section`. */
 export const SECTION_ORDER = [

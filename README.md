@@ -108,6 +108,7 @@ phones show only the current project's name under them (`.showcase-nav` in
 | `hero/<artwork>.jpg`           | 1920 × 1080: dark slate-blue, one orange object in a ring, ~65% across  |
 | `work/<slug>/demo.mp4`         | 10 to 30 s, silent, about 3 MB or less                                  |
 | `work/<slug>/poster.png`       | One frame of the demo, at the demo's size                               |
+| `work/<slug>/film-*.mp4`       | Optional, with speech: 720 × 1280, about 2 MB, English `.vtt` subtitles |
 | `work/<slug>/<screen>.png`     | 1920 × 1080: at least three real screens                                |
 
 **Checks**

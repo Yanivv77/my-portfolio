@@ -20,6 +20,7 @@ import { hashedSrc } from "@/lib/media";
 import { ogBase, siteConfig } from "@/lib/site";
 import { AgentReplay } from "./_components/AgentReplay";
 import { Diagram } from "./_components/Diagram";
+import { Film } from "./_components/Film";
 import { SectionNav } from "./_components/SectionNav";
 
 export const dynamicParams = false;
@@ -431,6 +432,7 @@ export default async function CaseStudyPage({ params }: Props) {
                     ))}
                   </ul>
                 ) : null}
+                {study.film ? <Film film={study.film} /> : null}
               </Section>
 
               {showBefore ? (

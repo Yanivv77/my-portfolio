@@ -3870,6 +3870,42 @@ html:has(.showcase[data-inside]:not([data-up], [data-start]))
   max-width: 48rem;
 }
 
+/* ---------- case study: film ----------
+   An upright film beside what it says; on phones the text goes under it. */
+.film {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+.film-video {
+  width: 100%;
+  max-width: 18rem;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: var(--radius);
+  background: var(--bg-sunk);
+  box-shadow: var(--edge);
+}
+
+.film .cs-subheading {
+  margin-top: 0;
+}
+
+.film .film-note {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--fg-muted);
+}
+
+@media (min-width: 640px) {
+  .film {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+}
+
 .cs-grid {
   display: grid;
   gap: clamp(var(--space-6), 5vw, var(--space-8));
